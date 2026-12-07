@@ -21,3 +21,9 @@ lib/
 *.lib
 *.aps
 *.user  # project.vcxproj.user
+
+# Signed distribution / MSIX output (scripts\build-dist.ps1)
+dist/
+*.pfx
+*.msix
+*.appx

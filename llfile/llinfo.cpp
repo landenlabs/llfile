@@ -57,6 +57,16 @@
 
 #pragma comment(lib, "version.lib")
 
+// Authenticode signature verification (WIN32_LEAN_AND_MEAN excludes wincrypt.h)
+#include <wincrypt.h>
+#include <wintrust.h>
+#include <softpub.h>
+#include <mscat.h>
+#include <bcrypt.h>
+
+#pragma comment(lib, "wintrust.lib")
+#pragma comment(lib, "crypt32.lib")
+
 
 // ---------------------------------------------------------------------------
 
@@ -64,6 +74,8 @@ static const char sHelp[] =
 " Size " LLVERSION "\n"
 "\n"
 "  List information about executables and dlls\n"
+"  Includes version strings, PE header info, download zone (Mark-of-the-Web),\n"
+"  requested elevation (manifest) and Authenticode signature status.\n"
 "\n"
 "  !0eSyntax:!0f\n"
 "    [<switches>]... \n"
@@ -75,6 +87,12 @@ static const char sHelp[] =
 "  !0eExamples:!0f\n"
 "   ; List executable properties if machine type is 64 bit\n"
 "   x -G=\"Machine: 64\" *.exe \n"
+"   ; List executables downloaded from the internet\n"
+"   x -G=\"Downloaded: Yes\" *.exe \n"
+"   ; List unsigned executables\n"
+"   x -G=\"Signed: No\" *.exe \n"
+"   ; List executables which require admin\n"
+"   x -G=\"Elevation: requireAdministrator\" *.exe \n"
 "\n"
 "\n";
 
@@ -183,6 +201,309 @@ bool PrintBinaryInfo(std::ostream& out, const char* filePath) {
     CloseHandle(hMapping);
     CloseHandle(hFile);
     return okay;
+}
+
+// ---------------------------------------------------------------------------
+static std::wstring ToWide(const char* str) {
+    int len = MultiByteToWideChar(CP_ACP, 0, str, -1, NULL, 0);
+    if (len <= 0)
+        return std::wstring();
+    std::wstring wide(len, L'\0');
+    MultiByteToWideChar(CP_ACP, 0, str, -1, &wide[0], len);
+    wide.resize(len - 1);
+    return wide;
+}
+
+static std::string ToNarrow(const wchar_t* wstr, int wlen = -1) {
+    int len = WideCharToMultiByte(CP_ACP, 0, wstr, wlen, NULL, 0, NULL, NULL);
+    if (len <= 0)
+        return std::string();
+    std::string narrow(len, '\0');
+    WideCharToMultiByte(CP_ACP, 0, wstr, wlen, &narrow[0], len, NULL, NULL);
+    if (wlen == -1)
+        narrow.resize(len - 1);
+    return narrow;
+}
+
+static std::string TrimEol(std::string str) {
+    while (!str.empty() && (str.back() == '\r' || str.back() == '\n' || str.back() == ' ' || str.back() == '\0'))
+        str.pop_back();
+    return str;
+}
+
+// ---------------------------------------------------------------------------
+// Mark-of-the-Web: browsers/downloaders attach an NTFS alternate data stream
+// named "Zone.Identifier" containing [ZoneTransfer] ZoneId=N, HostUrl=...
+bool PrintZoneInfo(std::ostream& out, const char* filePath) {
+    std::string adsPath = std::string(filePath) + ":Zone.Identifier";
+    HANDLE hFile = CreateFile(adsPath.c_str(), GENERIC_READ,
+        FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
+    if (hFile == INVALID_HANDLE_VALUE) {
+        out << "\tDownloaded: No\n";
+        return false;
+    }
+
+    std::vector<char> buffer(16 * 1024);
+    DWORD bytesRead = 0;
+    ReadFile(hFile, buffer.data(), (DWORD)buffer.size(), &bytesRead, NULL);
+    CloseHandle(hFile);
+
+    std::string content;
+    if (bytesRead >= 2 && (BYTE)buffer[0] == 0xFF && (BYTE)buffer[1] == 0xFE) {
+        // UTF-16LE with BOM
+        content = ToNarrow((const wchar_t*)(buffer.data() + 2), (int)((bytesRead - 2) / sizeof(wchar_t)));
+    } else {
+        content.assign(buffer.data(), bytesRead);
+    }
+
+    static const char* sZoneNames[] = { "Local machine", "Local intranet", "Trusted sites", "Internet", "Restricted sites" };
+    std::string zoneId, hostUrl, referrerUrl;
+    std::istringstream lines(content);
+    std::string line;
+    while (std::getline(lines, line)) {
+        line = TrimEol(line);
+        if (_strnicmp(line.c_str(), "ZoneId=", 7) == 0)
+            zoneId = line.substr(7);
+        else if (_strnicmp(line.c_str(), "HostUrl=", 8) == 0)
+            hostUrl = line.substr(8);
+        else if (_strnicmp(line.c_str(), "ReferrerUrl=", 12) == 0)
+            referrerUrl = line.substr(12);
+    }
+
+    out << "\tDownloaded: Yes, Zone.Identifier";
+    if (!zoneId.empty()) {
+        int zone = atoi(zoneId.c_str());
+        out << " ZoneId=" << zoneId;
+        if (zone >= 0 && zone < (int)ARRAYSIZE(sZoneNames))
+            out << " (" << sZoneNames[zone] << ")";
+    }
+    out << std::endl;
+    if (!hostUrl.empty())
+        out << "\tHostUrl: " << hostUrl << std::endl;
+    if (!referrerUrl.empty())
+        out << "\tReferrerUrl: " << referrerUrl << std::endl;
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// Find attribute value inside the xml tag which starts at tagPos, ex: level="asInvoker"
+static std::string GetXmlAttr(const std::string& xml, size_t tagPos, const char* attr) {
+    size_t tagEnd = xml.find('>', tagPos);
+    std::string tag = xml.substr(tagPos, (tagEnd == std::string::npos) ? std::string::npos : tagEnd - tagPos);
+    size_t pos = tag.find(attr);
+    if (pos == std::string::npos)
+        return std::string();
+    pos = tag.find_first_of("\"'", pos + strlen(attr));
+    if (pos == std::string::npos)
+        return std::string();
+    char quote = tag[pos];
+    size_t end = tag.find(quote, pos + 1);
+    if (end == std::string::npos)
+        return std::string();
+    return tag.substr(pos + 1, end - pos - 1);
+}
+
+// Requested elevation comes from the embedded application manifest
+// <requestedExecutionLevel level="asInvoker|highestAvailable|requireAdministrator" uiAccess="false"/>
+bool PrintElevationInfo(std::ostream& out, const char* filePath) {
+    HMODULE hMod = LoadLibraryEx(filePath, NULL, LOAD_LIBRARY_AS_DATAFILE | LOAD_LIBRARY_AS_IMAGE_RESOURCE);
+    if (hMod == NULL)
+        return false;
+
+    std::string manifest;
+    // Resource id 1 = exe manifest, 2 = dll isolation manifest, 3 = dll (no isolation)
+    for (WORD id = 1; id <= 3 && manifest.empty(); id++) {
+        HRSRC hRes = FindResource(hMod, MAKEINTRESOURCE(id), MAKEINTRESOURCE(24) /* RT_MANIFEST */);
+        if (hRes != NULL) {
+            HGLOBAL hData = LoadResource(hMod, hRes);
+            const char* pData = (const char*)LockResource(hData);
+            DWORD size = SizeofResource(hMod, hRes);
+            if (pData != NULL && size != 0)
+                manifest.assign(pData, size);
+        }
+    }
+    FreeLibrary(hMod);
+
+    if (manifest.empty()) {
+        out << "\tElevation: asInvoker (default, no manifest)\n";
+        return true;
+    }
+
+    size_t pos = manifest.find("requestedExecutionLevel");
+    if (pos == std::string::npos) {
+        out << "\tElevation: asInvoker (default, not in manifest)\n";
+    } else {
+        std::string level = GetXmlAttr(manifest, pos, "level");
+        std::string uiAccess = GetXmlAttr(manifest, pos, "uiAccess");
+        const char* desc = "";
+        if (level == "requireAdministrator")
+            desc = " (requires admin, UAC prompt)";
+        else if (level == "highestAvailable")
+            desc = " (admin if user is an administrator)";
+        else if (level == "asInvoker")
+            desc = " (no elevation)";
+        out << "\tElevation: " << (level.empty() ? "unknown" : level) << desc << std::endl;
+        if (_stricmp(uiAccess.c_str(), "true") == 0)
+            out << "\tUIAccess: true\n";
+    }
+
+    // <autoElevate>true</autoElevate> (honored only for Windows-signed binaries)
+    size_t autoPos = manifest.find("autoElevate>");
+    if (autoPos != std::string::npos) {
+        size_t valBeg = autoPos + 12;
+        size_t valEnd = manifest.find('<', valBeg);
+        std::string value = manifest.substr(valBeg, (valEnd == std::string::npos) ? 0 : valEnd - valBeg);
+        if (value.find("true") != std::string::npos)
+            out << "\tAutoElevate: true\n";
+    }
+
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+static std::string CertName(PCCERT_CONTEXT pCert, DWORD flags) {
+    char name[512] = "";
+    CertGetNameString(pCert, CERT_NAME_SIMPLE_DISPLAY_TYPE, flags, NULL, name, sizeof(name));
+    return name;
+}
+
+static std::string FormatFileTime(const FILETIME& ft) {
+    SYSTEMTIME utc, local;
+    if (!FileTimeToSystemTime(&ft, &utc) || !SystemTimeToTzSpecificLocalTime(NULL, &utc, &local))
+        return std::string();
+    return std::format("{:04}-{:02}-{:02} {:02}:{:02}:{:02}",
+        local.wYear, local.wMonth, local.wDay, local.wHour, local.wMinute, local.wSecond);
+}
+
+static const char* TrustStatusMsg(LONG status) {
+    switch (status) {
+    case ERROR_SUCCESS:                 return "Valid";
+    case TRUST_E_NOSIGNATURE:           return "Not signed";
+    case TRUST_E_EXPLICIT_DISTRUST:     return "Invalid, explicitly distrusted";
+    case TRUST_E_SUBJECT_NOT_TRUSTED:   return "Invalid, not trusted";
+    case CRYPT_E_SECURITY_SETTINGS:     return "Invalid, blocked by security policy";
+    case CERT_E_UNTRUSTEDROOT:          return "Invalid, untrusted root certificate";
+    case CERT_E_CHAINING:               return "Invalid, cannot chain to trusted root";
+    case TRUST_E_BAD_DIGEST:            return "Invalid, file modified after signing";
+    case CERT_E_EXPIRED:                return "Invalid, certificate expired";
+    case CERT_E_REVOKED:                return "Invalid, certificate revoked";
+    case TRUST_E_CERT_SIGNATURE:        return "Invalid, bad certificate signature";
+    case CERT_E_WRONG_USAGE:            return "Invalid, certificate not valid for code signing";
+    default:                            return NULL;
+    }
+}
+
+// Run WinVerifyTrust and print signer details from the state data.
+static LONG VerifyTrust(std::ostream& out, WINTRUST_DATA& trustData, const char* how) {
+    GUID action = WINTRUST_ACTION_GENERIC_VERIFY_V2;
+    trustData.cbStruct = sizeof(trustData);
+    trustData.dwUIChoice = WTD_UI_NONE;
+    trustData.fdwRevocationChecks = WTD_REVOKE_NONE;
+    trustData.dwStateAction = WTD_STATEACTION_VERIFY;
+    trustData.dwProvFlags = WTD_CACHE_ONLY_URL_RETRIEVAL;  // No network access
+
+    LONG status = WinVerifyTrust((HWND)INVALID_HANDLE_VALUE, &action, &trustData);
+
+    if (status != TRUST_E_NOSIGNATURE) {
+        const char* msg = TrustStatusMsg(status);
+        out << "\tSigned: Yes (" << how << "), ";
+        if (msg != NULL)
+            out << msg;
+        else
+            out << std::format("Invalid, error 0x{:08X}", (unsigned long)status);
+        out << std::endl;
+
+        CRYPT_PROVIDER_DATA* pProvData = (trustData.hWVTStateData != NULL)
+            ? WTHelperProvDataFromStateData(trustData.hWVTStateData) : NULL;
+        CRYPT_PROVIDER_SGNR* pSigner = (pProvData != NULL)
+            ? WTHelperGetProvSignerFromChain(pProvData, 0, FALSE, 0) : NULL;
+        if (pSigner != NULL && pSigner->csCertChain > 0 && pSigner->pasCertChain[0].pCert != NULL) {
+            PCCERT_CONTEXT pLeaf = pSigner->pasCertChain[0].pCert;
+            PCCERT_CONTEXT pRoot = pSigner->pasCertChain[pSigner->csCertChain - 1].pCert;
+            bool selfSigned = CertCompareCertificateName(X509_ASN_ENCODING,
+                &pLeaf->pCertInfo->Subject, &pLeaf->pCertInfo->Issuer) != FALSE;
+
+            out << "\tSigner: " << CertName(pLeaf, 0) << std::endl;
+            out << "\tIssuer: " << CertName(pLeaf, CERT_NAME_ISSUER_FLAG) << std::endl;
+            if (pRoot != NULL && pRoot != pLeaf)
+                out << "\tRoot CA: " << CertName(pRoot, 0) << std::endl;
+            out << "\tSelf-signed: " << (selfSigned ? "Yes" : "No") << std::endl;
+            out << "\tCert Expires: " << FormatFileTime(pLeaf->pCertInfo->NotAfter) << std::endl;
+            if (pSigner->csCounterSigners > 0 && pSigner->pasCounterSigners != NULL)
+                out << "\tTimestamp: " << FormatFileTime(pSigner->pasCounterSigners[0].sftVerifyAsOf) << std::endl;
+            else
+                out << "\tTimestamp: None\n";
+        }
+    }
+
+    trustData.dwStateAction = WTD_STATEACTION_CLOSE;
+    WinVerifyTrust((HWND)INVALID_HANDLE_VALUE, &action, &trustData);
+    return status;
+}
+
+// Check for a signature in a system security catalog (how most Windows files are signed).
+static bool VerifyCatalog(std::ostream& out, const std::wstring& wFilePath) {
+    bool found = false;
+    HANDLE hFile = CreateFileW(wFilePath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (hFile == INVALID_HANDLE_VALUE)
+        return false;
+
+    HCATADMIN hCatAdmin = NULL;
+    if (CryptCATAdminAcquireContext2(&hCatAdmin, NULL, BCRYPT_SHA256_ALGORITHM, NULL, 0)) {
+        DWORD cbHash = 0;
+        CryptCATAdminCalcHashFromFileHandle2(hCatAdmin, hFile, &cbHash, NULL, 0);
+        std::vector<BYTE> hash(cbHash);
+        if (cbHash != 0 && CryptCATAdminCalcHashFromFileHandle2(hCatAdmin, hFile, &cbHash, hash.data(), 0)) {
+            HCATINFO hCatInfo = CryptCATAdminEnumCatalogFromHash(hCatAdmin, hash.data(), cbHash, 0, NULL);
+            if (hCatInfo != NULL) {
+                CATALOG_INFO catInfo = { sizeof(catInfo) };
+                if (CryptCATCatalogInfoFromContext(hCatInfo, &catInfo, 0)) {
+                    std::wstring memberTag;
+                    for (BYTE b : hash)
+                        memberTag += std::format(L"{:02X}", b);
+
+                    WINTRUST_CATALOG_INFO wtCatalog = { sizeof(wtCatalog) };
+                    wtCatalog.pcwszCatalogFilePath = catInfo.wszCatalogFile;
+                    wtCatalog.pcwszMemberFilePath = wFilePath.c_str();
+                    wtCatalog.pcwszMemberTag = memberTag.c_str();
+                    wtCatalog.hMemberFile = hFile;
+                    wtCatalog.pbCalculatedFileHash = hash.data();
+                    wtCatalog.cbCalculatedFileHash = cbHash;
+                    wtCatalog.hCatAdmin = hCatAdmin;
+
+                    WINTRUST_DATA trustData = { 0 };
+                    trustData.dwUnionChoice = WTD_CHOICE_CATALOG;
+                    trustData.pCatalog = &wtCatalog;
+                    VerifyTrust(out, trustData, "catalog");
+                    out << "\tCatalog: " << ToNarrow(catInfo.wszCatalogFile) << std::endl;
+                    found = true;
+                }
+                CryptCATAdminReleaseCatalogContext(hCatAdmin, hCatInfo, 0);
+            }
+        }
+        CryptCATAdminReleaseContext(hCatAdmin, 0);
+    }
+    CloseHandle(hFile);
+    return found;
+}
+
+// Authenticode signature - embedded in the file, or via a system catalog.
+bool PrintSignatureInfo(std::ostream& out, const char* filePath) {
+    std::wstring wFilePath = ToWide(filePath);
+
+    WINTRUST_FILE_INFO fileInfo = { sizeof(fileInfo) };
+    fileInfo.pcwszFilePath = wFilePath.c_str();
+
+    WINTRUST_DATA trustData = { 0 };
+    trustData.dwUnionChoice = WTD_CHOICE_FILE;
+    trustData.pFile = &fileInfo;
+
+    LONG status = VerifyTrust(out, trustData, "embedded");
+    if (status == TRUST_E_NOSIGNATURE && !VerifyCatalog(out, wFilePath)) {
+        out << "\tSigned: No\n";
+        return false;
+    }
+    return true;
 }
 
 
@@ -306,6 +627,9 @@ int LLInfo::ProcessEntry(
  
     if (PrintVersionStrings(sout, m_srcPath) ) {
         PrintBinaryInfo(sout, m_srcPath);
+        PrintZoneInfo(sout, m_srcPath);
+        PrintElevationInfo(sout, m_srcPath);
+        PrintSignatureInfo(sout, m_srcPath);
 
         std::string str = sout.str();
         int flags = m_grepLinePat.flags();

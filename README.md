@@ -39,4 +39,11 @@ The following are OLD screen shots
 
 ![http://landenlabs.com/console/llfile/lg-help.png](http://landenlabs.com/console/llfile/lg-help.png)
 
+### Install on Windows (signed release)
 
+Download `llfile-<version>-x64.zip` from the [release](https://github.com/landenlabs/llfile/releases),
+unblock it, extract it, and run `powershell -ExecutionPolicy Bypass -File .\install-msix.ps1`.
+`llfile.exe` and its MSIX package are signed with a self-signed `CN=LanDen Labs` certificate, which
+the script trusts with one UAC prompt. The package puts the `llfile` command on your PATH.
+`uninstall-msix.ps1` removes it again. See [how-to-install.md](how-to-install.md);
+`scripts\build-dist.ps1` builds the signed zip locally.
