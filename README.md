@@ -47,3 +47,12 @@ unblock it, extract it, and run `powershell -ExecutionPolicy Bypass -File .\inst
 the script trusts with one UAC prompt. The package puts the `llfile` command on your PATH.
 `uninstall-msix.ps1` removes it again. See [how-to-install.md](how-to-install.md);
 `scripts\build-dist.ps1` builds the signed zip locally.
+
+### Privacy
+
+llfile does not collect, store, or transmit any personal data and makes no network connections.
+See the [Privacy Policy](https://landenlabs.github.io/llfile/privacy.html)
+(source: [docs/privacy.html](docs/privacy.html)).
+
+To publish it with GitHub Pages: repository **Settings → Pages → Build and deployment**,
+set Source to **Deploy from a branch**, Branch to `main`, folder `/docs`, then Save.
