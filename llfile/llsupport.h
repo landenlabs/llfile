@@ -62,7 +62,7 @@
 #define QUOTE(x) Q(x)
 
  // C++ version _CPPLIB_VER 
-#define VERSION "v6.05.25"
+#define VERSION "v6.12.10"
 #define LLVERSION VERSION LLBLDBITS LLCHAR " C++_" QUOTE(_CPPLIB_VER) " " __DATE__
 
 
