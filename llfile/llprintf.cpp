@@ -1146,7 +1146,7 @@ int LLPrintf::Run(const char* cmdOpts, int argc, const char* pDirs[])
 					//  p -I=unix.txt -1=dos.txt  -p="%s\r\n" 
 					//  p -I=dos.txt  -1=unix.txt -p="%s\n"
 					if (outFile == "-")
-						_setmode( _fileno( stdout ), _O_BINARY );
+						LLConsole::SetBinary(LLConsole::eStdOut);
 					else
 					{
 						if (NULL == freopen(outFile.c_str(), "wb", stdout))

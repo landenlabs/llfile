@@ -720,8 +720,8 @@ int LLReplace::Run(const char* cmdOpts, int argc, const char* pDirs[])
     if (inFileList.empty())
     {
         // Grep from standard-in
-		_setmode(_fileno(stdin), _O_BINARY);
-		_setmode(_fileno(stdout), _O_BINARY);
+		LLConsole::SetBinary(LLConsole::eStdIn);
+		LLConsole::SetBinary(LLConsole::eStdOut);
         m_matchCnt += FindGrep(cin); 
     }
     else

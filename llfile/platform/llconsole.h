@@ -42,4 +42,7 @@ namespace LLConsole
     bool KeyHit();
 
     void Beep(unsigned freqHz, unsigned durationMs);
+
+    // Binary (untranslated) stdin/stdout: no CR LF <-> LF conversion. POSIX: no-op.
+    void SetBinary(Stream stream);
 }

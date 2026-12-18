@@ -8,6 +8,9 @@
 
 #ifdef HAVE_WIN
 #include <conio.h>
+#include <fcntl.h>
+#include <io.h>
+#include <stdio.h>
 
 static HANDLE StdHandle(LLConsole::Stream stream)
 {
@@ -106,6 +109,14 @@ bool LLConsole::KeyHit()
 {
 #ifdef HAVE_WIN
     return _kbhit() != 0;
+#endif
+}
+
+// ---------------------------------------------------------------------------
+void LLConsole::SetBinary(Stream stream)
+{
+#ifdef HAVE_WIN
+    _setmode(_fileno(stream == eStdIn ? stdin : (stream == eStdErr ? stderr : stdout)), _O_BINARY);
 #endif
 }
 

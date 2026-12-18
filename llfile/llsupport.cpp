@@ -1461,7 +1461,7 @@ bool CreateDirectories(const char* directories, int nDirs, bool doIt)
 
     if ( !doIt)
     {
-        if (_access(ourDir, 6) == -1 && errno == ENOENT)
+        if (!LLPath::PathExists(ourDir))
             LLMsg::Out() << "MkDir " << ourDir << std::endl;
         return false;
     }
