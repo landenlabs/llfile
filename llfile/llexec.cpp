@@ -328,12 +328,15 @@ int LLExec::ProcessEntry(
     }
 
     // TODO - deal with this and using base class MakeDstPath()
+    // Always quote a path holding cmd.exe separators, so a file named "x & evil.exe"
+    // can't run a second command. (Paths inserted via * or # are quoted by the template.)
+    const bool quote = m_quote || strpbrk(m_srcPath.c_str(), "&|<>^") != NULL;
     if (!srcAdded && m_appendCount > 0)
     {
-        command += m_quote ? " \"" : " ";
+        command += quote ? " \"" : " ";
         command += m_srcPath;
 
-        if (m_quote)
+        if (quote)
             command += "\"";
     }
 
@@ -342,10 +345,10 @@ int LLExec::ProcessEntry(
         if (m_gotAppCount++ != 0)
         {
             command = m_lastCmd;
-            command += m_quote ? " \"" : " ";
+            command += quote ? " \"" : " ";
             command += m_srcPath;
 
-            if (m_quote)
+            if (quote)
                 command += "\"";
         }
 
