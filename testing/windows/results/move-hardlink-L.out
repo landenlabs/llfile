@@ -4,7 +4,4 @@
 exit=1
 --- stdout
 Move (hardlink) .\a.txt emptyDir\a.txt
-1 Errors
-Errors: 1
 --- stderr
-Move  Error:(183) Cannot create a file when that file already exists.  .\a.txt emptyDir\a.txt

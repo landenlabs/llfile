@@ -495,10 +495,13 @@ int LLMove::ProcessEntry(
                         break;
                     }
                 }
-                else if ((m_moveFlags & MOVEFILE_CREATE_HARDLINK) == 0 )  // ignore check for src if hardlinked
+                else
                 {
+					// Success. A hard link leaves the source in place by design; for a real move,
+					// a source that still exists means MoveFileEx copied but couldn't delete it.
 					BY_HANDLE_FILE_INFORMATION srcFileInfo;
-					bool srcExists = LLSup::GetFileInfo(m_srcPath, srcFileInfo);
+					bool srcExists = (m_moveFlags & MOVEFILE_CREATE_HARDLINK) == 0
+					    && LLSup::GetFileInfo(m_srcPath, srcFileInfo);
 					if (srcExists)
 					{
 						bool showWarning = true;
