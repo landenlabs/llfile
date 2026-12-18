@@ -43,7 +43,7 @@ static WORD sFgColor = FOREGROUND_RED|FOREGROUND_GREEN|FOREGROUND_BLUE;
 
 std::ostream& SetColor(std::ostream& out, WORD fg, WORD bg)
 {
-    HANDLE hOut = INVALID_HANDLE_VALUE;
+    LLHandle hOut = INVALID_HANDLE_VALUE;
     if ((void*)std::cout.rdbuf() == (void*)out.rdbuf())
         hOut = GetStdHandle(STD_OUTPUT_HANDLE); 
     else if ((void*)std::cerr.rdbuf() == (void*)out.rdbuf())
@@ -295,7 +295,7 @@ BaseMsg::~BaseMsg()
                 msg.resize(pos);
             OutputDebugString(msg.c_str());
 
-            HANDLE outHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+            LLHandle outHandle = GetStdHandle(STD_OUTPUT_HANDLE);
             SetConsoleTextAttribute(outHandle, FOREGROUND_RED + FOREGROUND_INTENSITY);
             LLMsg::Err() << msg;
             SetConsoleTextAttribute(outHandle, LLMsg::FOREGROUND_WHITE);

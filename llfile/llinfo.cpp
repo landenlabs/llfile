@@ -34,9 +34,7 @@
 #include "llinfo.h"
 
 #include <string>
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte                     // Fix for c++ v17
+#include "llplatform.h"
 #include <winioctl.h>
 #include <format>
 
@@ -50,7 +48,7 @@
 #pragma comment(lib, "wbemuuid.lib")
 #pragma comment(lib, "setupapi.lib")
 
-#include <windows.h>
+#include "llplatform.h"
 #include <iostream>
 #include <vector>
 #include <ctime>
@@ -160,7 +158,7 @@ bool PrintVersionStrings(std::ostream& out, const char* filePath) {
 
 bool PrintBinaryInfo(std::ostream& out, const char* filePath) {
     bool okay = false;
-    HANDLE hFile = CreateFile(filePath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    LLHandle hFile = CreateFile(filePath, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return false;
 
@@ -170,7 +168,7 @@ bool PrintBinaryInfo(std::ostream& out, const char* filePath) {
         return false;
     }
 
-    HANDLE hMapping = CreateFileMapping(hFile, NULL, PAGE_READONLY, 0, 0, NULL);
+    LLHandle hMapping = CreateFileMapping(hFile, NULL, PAGE_READONLY, 0, 0, NULL);
     if (hMapping == NULL) {
         CloseHandle(hFile);
         return false;
@@ -254,7 +252,7 @@ static std::string TrimEol(std::string str) {
 // named "Zone.Identifier" containing [ZoneTransfer] ZoneId=N, HostUrl=...
 bool PrintZoneInfo(std::ostream& out, const char* filePath) {
     std::string adsPath = std::string(filePath) + ":Zone.Identifier";
-    HANDLE hFile = CreateFile(adsPath.c_str(), GENERIC_READ,
+    LLHandle hFile = CreateFile(adsPath.c_str(), GENERIC_READ,
         FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE, NULL, OPEN_EXISTING, 0, NULL);
     if (hFile == INVALID_HANDLE_VALUE) {
         out << "\tDownloaded: No\n";
@@ -385,7 +383,7 @@ static std::string CertName(PCCERT_CONTEXT pCert, DWORD flags) {
     return name;
 }
 
-static std::string FormatFileTime(const FILETIME& ft) {
+static std::string FormatFileTime(const LLFileTime& ft) {
     SYSTEMTIME utc, local;
     if (!FileTimeToSystemTime(&ft, &utc) || !SystemTimeToTzSpecificLocalTime(NULL, &utc, &local))
         return std::string();
@@ -462,7 +460,7 @@ static LONG VerifyTrust(std::ostream& out, WINTRUST_DATA& trustData, const char*
 // Check for a signature in a system security catalog (how most Windows files are signed).
 static bool VerifyCatalog(std::ostream& out, const std::wstring& wFilePath) {
     bool found = false;
-    HANDLE hFile = CreateFileW(wFilePath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    LLHandle hFile = CreateFileW(wFilePath.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
         return false;
 
@@ -632,7 +630,7 @@ int LLInfo::Run(const char* cmdOpts, int argc, const char* pDirs[])
 // ---------------------------------------------------------------------------
 int LLInfo::ProcessEntry(
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)      // 0...n is directory depth, -n end-of nth diretory
 {
     if (!FilterDir(pDir, pFileData, depth))

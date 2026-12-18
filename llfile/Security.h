@@ -30,9 +30,7 @@
 
 #pragma once
 
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 
 namespace LLSec
 {
@@ -40,7 +38,7 @@ namespace LLSec
 // http://msdn.microsoft.com/en-us/library/windows/desktop/aa446619(v=vs.85).aspx
 
 bool SetPrivilege(
-    HANDLE hToken,              // access token handle
+    LLHandle hToken,              // access token handle
     const char* lpszPrivilege,  // name of privilege to enable/disable
     bool bEnablePrivilege       // to enable or disable privilege
     );

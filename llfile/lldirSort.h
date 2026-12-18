@@ -41,8 +41,8 @@
 struct LLDirEntry;
 class LLDirSort;
 
-typedef void (*FillEntryData_t)(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const LLDirSort& dirSort);
-typedef void (*FillFindData_t)(WIN32_FIND_DATA& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort);
+typedef void (*FillEntryData_t)(LLDirEntry& dirEntry, const LLFindData& findData, const LLDirSort& dirSort);
+typedef void (*FillFindData_t)(LLFindData& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort);
 
 typedef LLPool<LLDirEntry>  LLDirEntryPool;
 
@@ -53,7 +53,7 @@ class LLDirSort;
 struct LLDirEntry
 {
     LLDirEntry(const char* fileName, const char* dir, int baseDirLen,
-        const WIN32_FIND_DATA&, FillEntryData_t fillEntryData,
+        const LLFindData&, FillEntryData_t fillEntryData,
         LLDirSort& dirSort);
 
     ~LLDirEntry()
@@ -68,7 +68,7 @@ struct LLDirEntry
     union
     {
         LARGE_INTEGER   li;
-        FILETIME        ft;
+        LLFileTime        ft;
     } lvalue[4];    // ctime, atime, mtime, size;
 
     void *operator new(size_t /* size */, LLDirEntryPool& pool, size_t ourSize)
@@ -89,7 +89,7 @@ private:
 typedef int (*DirCb)(
         void* cbData,
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth);
 
 
@@ -112,7 +112,7 @@ public:
     static int SortCb(
         void* cbData,
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth);
 
     /// Set sort options,

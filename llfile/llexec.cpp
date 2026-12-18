@@ -236,7 +236,7 @@ int LLExec::Run(const char* cmdOpts, int argc, const char* pDirs[])
 	{
 		char currentDir[LL_MAX_PATH];
 		GetCurrentDirectory(ARRAYSIZE(currentDir), currentDir);
-		WIN32_FIND_DATA data;
+		LLFindData data;
 		ClearMemory(&data, sizeof(data));
 		strcpy(data.cAlternateFileName, "none");
 		data.dwFileAttributes = FILE_ATTRIBUTE_NORMAL;
@@ -300,7 +300,7 @@ void Explore(HWND mainWnd, const char* doc)
 // ---------------------------------------------------------------------------
 int LLExec::ProcessEntry(
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)      // 0...n is directory depth, -n end-of nth diretory
 {
     int retStatus = sIgnore;

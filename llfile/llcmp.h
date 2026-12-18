@@ -90,7 +90,7 @@ public:
     static int StaticRun(const char* cmdOpts, int argc, const char* pDirs[]);
     int Run(const char* cmdOpts, int argc, const char* pDirs[]);
 
-    int ProcessEntry(const char* pDir, const WIN32_FIND_DATA* pFileData, int depth);
+    int ProcessEntry(const char* pDir, const LLFindData* pFileData, int depth);
 
     void DoCmp(CmpMatch cmpMatch);
     void SortDirEntries();
@@ -177,13 +177,13 @@ private:
 	IgnoreChar          m_ignoreChar;	// Text compare
 
     double              m_minPercentChg;
-    WIN32_FIND_DATA     m_minFileData0;
-    WIN32_FIND_DATA     m_minFileDataN;
+    LLFindData     m_minFileData0;
+    LLFindData     m_minFileDataN;
     std::string         m_minFile0;
     std::string         m_minFileN;
     double              m_maxPercentChg;
-    WIN32_FIND_DATA     m_maxFileData0;
-    WIN32_FIND_DATA     m_maxFileDataN;
+    LLFindData     m_maxFileData0;
+    LLFindData     m_maxFileDataN;
     std::string         m_maxFile0;
     std::string         m_maxFileN;
     LONGLONG            m_sizeFile0;

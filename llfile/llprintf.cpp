@@ -1239,7 +1239,7 @@ int LLPrintf::Run(const char* cmdOpts, int argc, const char* pDirs[])
 // ---------------------------------------------------------------------------
 int LLPrintf::ProcessEntry(
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)      // 0...n is directory depth, -n end-of nth diretory
 {
     int retStatus = sIgnore;
@@ -1364,7 +1364,7 @@ size_t LLPrintf::PrintFile(
 	const char* pFmt,
 	const char* pDir,
 	const char* srcPath,
-	const WIN32_FIND_DATA* pFileData,
+	const LLFindData* pFileData,
 	int depth)      // 0...n is directory depth
 {
 	const char* lastDot = strchr(pFileData->cFileName, '.');

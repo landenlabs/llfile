@@ -122,7 +122,7 @@ public:
     static LLConfig* sConfigp;
 
 
-    static HANDLE ConsoleHnd();
+    static LLHandle ConsoleHnd();
 
     static void SetColor(WORD color);
 
@@ -134,12 +134,12 @@ public:
     // Parse base commands, return false is unknown command.
     bool ParseBaseCmds(const char*& cmdOpts);
 
-    virtual int ProcessEntry(const char* pDir, const WIN32_FIND_DATA* pFileData, int depth) = 0;
+    virtual int ProcessEntry(const char* pDir, const LLFindData* pFileData, int depth) = 0;
 
     static int EntryCb(
         void* cbData,
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)      // 0...n is directory depth, -n end-of nth diretory
     {
         LLBase* pBase = (LLBase*)cbData;
@@ -158,7 +158,7 @@ public:
     //      m_timeOp        Time, -T[acm]<op><value>  ; Test Time a=access, c=creation, m=modified\n
     //
     //  If pass, populate m_srcPath
-    bool FilterDir(const char* pDir, const WIN32_FIND_DATA* pFileData, int depth);
+    bool FilterDir(const char* pDir, const LLFindData* pFileData, int depth);
 
     // Increment m_countOut and return true if execeeded output limit.
     bool IsQuit() noexcept
@@ -180,8 +180,8 @@ public:
 
     // Populate m_dstPath, replace #n and *n patterns.
     //   If pFileData is not a directory then m_dstPath only contains pDstDir part.
-    void MakeDstPath(const char* pDstDir, const WIN32_FIND_DATA* pFileData, const char* pPattern);
-    bool MakeDstPathEx(const char* pDstDir, const WIN32_FIND_DATA* pFileData, const char* pPattern, bool createDirs = true);
+    void MakeDstPath(const char* pDstDir, const LLFindData* pFileData, const char* pPattern);
+    bool MakeDstPathEx(const char* pDstDir, const LLFindData* pFileData, const char* pPattern, bool createDirs = true);
 
     // Return true if  no grep specified or grep found a match.
     bool FilterGrep();
@@ -212,7 +212,7 @@ public:
     //          -TaL04:00:00    Select if access time Less than 4am today\n"
     LLSup::TimeFields   m_testTimeFields;       // -T[acm]<op><value>  ; Test Time a=access, c=creation, m=modified
     LLSup::SizeOp       m_timeOp;               //   op=(Greater|Less|Equal)  Value= now|+/-hours|yyyy:mm:dd:hh:mm:ss
-    FILETIME            m_testTime;             //   Value time parts significant from right to left, so mm:ss or hh:mm:ss, etc
+    LLFileTime            m_testTime;             //   Value time parts significant from right to left, so mm:ss or hh:mm:ss, etc
 
     lstring             m_separators;           // -B=<sep>...   Add additional field separators to use with #n selection
     std::string         m_inFile;               // -I=<inListOfFiles> or -I=-

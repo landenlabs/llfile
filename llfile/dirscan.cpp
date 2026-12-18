@@ -311,8 +311,8 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
         return 0;
     }
 
-    WIN32_FIND_DATA FileData;    // Data structure describes the file found
-    HANDLE  hSearch;             // Search handle returned by FindFirstFile
+    LLFindData FileData;    // Data structure describes the file found
+    LLHandle  hSearch;             // Search handle returned by FindFirstFile
     bool    is_more = true;
     size_t  fileCnt = 0;
     size_t  dirLen = strlen(m_dir);
@@ -429,7 +429,7 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
  
 // ---------------------------------------------------------------------------
 // Dangerous - uses partial filename to find matching wide character filename.
-WCHAR* DirectoryScan::getFullName_W(const char* inDir, size_t inDirLen, const WIN32_FIND_DATA* pFileData, WCHAR* dstW, size_t dstSizeW) {
+WCHAR* DirectoryScan::getFullName_W(const char* inDir, size_t inDirLen, const LLFindData* pFileData, WCHAR* dstW, size_t dstSizeW) {
     char bufMB[LL_MAX_PATH];
     strcpy(bufMB, inDir);
     bufMB[inDirLen] = sDirChr;
@@ -440,7 +440,7 @@ WCHAR* DirectoryScan::getFullName_W(const char* inDir, size_t inDirLen, const WI
         size_t wLen = 0;
         mbstowcs_s(&wLen, dstW, dstSizeW, bufMB, dstSizeW);
         WIN32_FIND_DATAW FileDataW;
-        HANDLE hSearch = FindFirstFileW(dstW, &FileDataW);
+        LLHandle hSearch = FindFirstFileW(dstW, &FileDataW);
         if (hSearch != INVALID_HANDLE_VALUE) {
             wLen = inDirLen;
             dstW[wLen++] = L'\\';
@@ -597,7 +597,7 @@ LONGLONG DirectoryScan::GetFileId(const char* srcFile)
     fileId.QuadPart = -1;
 
     BY_HANDLE_FILE_INFORMATION ByHandleFileInformation;
-    HANDLE fileHnd =
+    LLHandle fileHnd =
         CreateFile(srcFile, FILE_READ_ATTRIBUTES, 7, 0, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, 0);
     if (fileHnd != INVALID_HANDLE_VALUE)
     {

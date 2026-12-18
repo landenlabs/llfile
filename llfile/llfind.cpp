@@ -338,7 +338,7 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
     {
     case 'a':   // age,  -0=a
         {
-        FILETIME   ltzFT;
+        LLFileTime   ltzFT;
         SYSTEMTIME sysTime;
         FileTimeToLocalFileTime(&m_fileData.ftLastWriteTime, &ltzFT);    // convert UTC to local Timezone
         FileTimeToSystemTime(&ltzFT, &sysTime);
@@ -372,9 +372,9 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
  
 
 // ---------------------------------------------------------------------------
-static FILETIME operator-(const FILETIME& leftFt, const FILETIME& rightFt)
+static LLFileTime operator-(const LLFileTime& leftFt, const LLFileTime& rightFt)
 {
-    FILETIME fTime;
+    LLFileTime fTime;
     ULARGE_INTEGER v_ui;
 
     v_ui.LowPart = leftFt.dwLowDateTime;
@@ -396,7 +396,7 @@ static FILETIME operator-(const FILETIME& leftFt, const FILETIME& rightFt)
 #if 0
 // ---------------------------------------------------------------------------
 // returns a UNIX-like timestamp (in seconds since 1970) with sub-second resolution.
-static double time_d(const FILETIME& ft)
+static double time_d(const LLFileTime& ft)
 {
     // GetSystemTimeAsFileTime(&ft);
     const __int64* val = (const __int64*)&ft;
@@ -405,9 +405,9 @@ static double time_d(const FILETIME& ft)
 #endif
  
 // ---------------------------------------------------------------------------
-static std::ostream& Format(std::ostream& out, const FILETIME& utcFT)
+static std::ostream& Format(std::ostream& out, const LLFileTime& utcFT)
 {
-    // FILETIME   locTmFT;
+    // LLFileTime   locTmFT;
     SYSTEMTIME sysTime;
 
 
@@ -415,10 +415,10 @@ static std::ostream& Format(std::ostream& out, const FILETIME& utcFT)
     {
         SYSTEMTIME nowStUtc;
         GetSystemTime(&nowStUtc);
-        FILETIME nowFtUtc;
+        LLFileTime nowFtUtc;
         SystemTimeToFileTime(&nowStUtc, &nowFtUtc);
 
-        FILETIME deltaFt = nowFtUtc - utcFT;
+        LLFileTime deltaFt = nowFtUtc - utcFT;
         __int64* delta64 = (__int64*)&deltaFt;
         double seconds = static_cast<double>(*delta64) / 10000000.0;
         double minutes = seconds / 60.0;
@@ -457,7 +457,7 @@ const char* relative(const char* fullPath, const char* cwd) {
 // ---------------------------------------------------------------------------
 int LLFind::ProcessEntry(
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)      // 0...n is directory depth, -n end-of nth diretory
 {
     if (depth < 0)

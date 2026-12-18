@@ -257,6 +257,7 @@
     <ClInclude Include="..\llfile\llmove.h" />
     <ClInclude Include="..\llfile\llmsg.h" />
     <ClInclude Include="..\llfile\llpath.h" />
+    <ClInclude Include="..\llfile\llplatform.h" />
     <ClInclude Include="..\llfile\llreplace.h" />
     <ClInclude Include="..\llfile\llsize.h" />
     <ClInclude Include="..\llfile\llstring.h" />

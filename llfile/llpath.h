@@ -32,9 +32,7 @@
 #pragma once
 
 #include "llsupport.h"
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 
 class LLPath
 {

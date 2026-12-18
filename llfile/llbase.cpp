@@ -185,7 +185,7 @@ bool LLBase::ParseBaseCmds(const char*& cmdOpts)
 //  Updates m_isDir, m_srcPath and m_fileSize, m_countInDir, m_countInFiles
 bool LLBase::FilterDir(
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)
 {
     // if (depth < 0)
@@ -248,7 +248,7 @@ bool LLBase::FilterDir(
 
 void LLBase::MakeDstPath(
     const char* dstDir,
-    const WIN32_FIND_DATA* pFileData,
+    const LLFindData* pFileData,
     const char* pPattern)
 {
     m_dstPath = dstDir;
@@ -270,7 +270,7 @@ void LLBase::MakeDstPath(
 // ---------------------------------------------------------------------------
 bool LLBase::MakeDstPathEx(
     const char* dstDir,
-    const WIN32_FIND_DATA* pFileData,
+    const LLFindData* pFileData,
     const char* pPattern,
     bool createDirs)
 {
@@ -429,7 +429,7 @@ bool LLBase::PromptAnsQuit()
 }
 
 // ---------------------------------------------------------------------------
-HANDLE LLBase::ConsoleHnd()
+LLHandle LLBase::ConsoleHnd()
 {
     return GetStdHandle(STD_OUTPUT_HANDLE);
 }

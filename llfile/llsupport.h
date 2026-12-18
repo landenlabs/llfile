@@ -40,9 +40,7 @@
 #include <set>
 #include <string>
 #include <regex>
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 
 
 
@@ -172,8 +170,8 @@ inline bool CompareDeviceBits(DWORD file, DWORD show)
 
 // Read filenames from file and pass to callback
 // return 0 if all okay, else error.
-typedef int (*DoFileCb)(void* pLLDir, const char* pDir, const WIN32_FIND_DATA* pFileData, int depth);
-typedef int (*ErrFileCb)(void* pLLDir, const char* errFile, const WIN32_FIND_DATA* pFileData);
+typedef int (*DoFileCb)(void* pLLDir, const char* pDir, const LLFindData* pFileData, int depth);
+typedef int (*ErrFileCb)(void* pLLDir, const char* errFile, const LLFindData* pFileData);
 int ReadFileList(const char* fileName, DoFileCb, void* cbData, ErrFileCb = 0);
 
 enum SizeOp { eOpNone, eOpEqual, eOpGreater, eOpLess, eOpNotEqual };
@@ -184,14 +182,14 @@ const char* ParseSizeOp(const char* cmdOpts,  SizeOp& onlySizeOp, LONGLONG& only
 bool SizeOperation(LONGLONG fileSize, SizeOp,  LONGLONG onlySize);
 
 enum  TimeFields { eTestNoTime = 0, eTestAccessTime=1, eTestCreationTime=2, eTestModifyTime=4 };
-const char* ParseTimeOp(const char* cmdOpts, bool& valid, TimeFields&, SizeOp&, FILETIME& localTime);
-bool ParseTime(const char*& inStr, FILETIME& outFileUtcTime);
+const char* ParseTimeOp(const char* cmdOpts, bool& valid, TimeFields&, SizeOp&, LLFileTime& localTime);
+bool ParseTime(const char*& inStr, LLFileTime& outFileUtcTime);
 // Return true if time operation passes.
-bool TimeOperation(const WIN32_FIND_DATA* pDirEntry, SizeOp, TimeFields, FILETIME& refTime);
-FILETIME UnixTimeToFileTime(time_t t, FILETIME& fileTime);
-std::ostream& Format(std::ostream& out, const FILETIME& utcFT, bool localTz=true);
+bool TimeOperation(const LLFindData* pDirEntry, SizeOp, TimeFields, LLFileTime& refTime);
+LLFileTime UnixTimeToFileTime(time_t t, LLFileTime& fileTime);
+std::ostream& Format(std::ostream& out, const LLFileTime& utcFT, bool localTz=true);
 // UTC file time to local wall-clock time, using the UTC offset in effect on that date (DST aware).
-bool FileTimeToLocalSystemTime(const FILETIME& utcFT, SYSTEMTIME& localST);
+bool FileTimeToLocalSystemTime(const LLFileTime& utcFT, SYSTEMTIME& localST);
 
 
 // Get Fieinformation
@@ -200,9 +198,9 @@ void ChangeAttributes(const lstring& srcPath, const std::set<char>& chattr);
 
 // Set Destination modify time to Source modify time.
 bool SetFileModTime(const char* dstPath, const char* srcPath);
-bool SetFileModTime(const char* dstPath, const FILETIME& fileUtcTime);
+bool SetFileModTime(const char* dstPath, const LLFileTime& fileUtcTime);
 // Return difference (ft1-ft2) / resolution
-int FileTimeDifference(const FILETIME& ft1, const FILETIME& ft2, const ULONGLONG& resolution = 500e9);
+int FileTimeDifference(const LLFileTime& ft1, const LLFileTime& ft2, const ULONGLONG& resolution = 500e9);
 
 typedef std::vector<std::string> StringList;
 typedef std::vector<std::regex> RegexList;

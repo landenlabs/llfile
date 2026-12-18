@@ -39,7 +39,7 @@ LLPool<const char> LLString::m_pool;
 int (*CompareData)(const LLDirEntry* pDirLeft, const LLDirEntry* pDirRight) = 0;
 
 // ---------------------------------------------------------------------------
-void FillEntryName(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const LLDirSort& dirSort)
+void FillEntryName(LLDirEntry& dirEntry, const LLFindData& findData, const LLDirSort& dirSort)
 {
     dirEntry.lvalue[0].ft = findData.ftCreationTime;
     dirEntry.lvalue[1].ft = findData.ftLastAccessTime;
@@ -49,7 +49,7 @@ void FillEntryName(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const 
 }
 
 // ---------------------------------------------------------------------------
-void FillFindDataName(WIN32_FIND_DATA& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort)
+void FillFindDataName(LLFindData& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort)
 {
     findData.ftCreationTime   = dirEntry.lvalue[0].ft;
     findData.ftLastAccessTime = dirEntry.lvalue[1].ft;
@@ -126,7 +126,7 @@ int CompareDataTypeDec(const LLDirEntry* pDirLeft, const LLDirEntry* pDirRight)
 
 
 // ---------------------------------------------------------------------------
-void FillEntryAtime(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const LLDirSort& dirSort)
+void FillEntryAtime(LLDirEntry& dirEntry, const LLFindData& findData, const LLDirSort& dirSort)
 {
     // Sort on value[0], set to accessTime
     dirEntry.lvalue[0].ft = findData.ftLastAccessTime;
@@ -143,7 +143,7 @@ void FillEntryAtime(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const
 }
 
 // ---------------------------------------------------------------------------
-void FillFindDataAtime(WIN32_FIND_DATA& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort)
+void FillFindDataAtime(LLFindData& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort)
 {
     findData.ftLastAccessTime = dirEntry.lvalue[0].ft;
 
@@ -158,7 +158,7 @@ void FillFindDataAtime(WIN32_FIND_DATA& findData, const LLDirEntry& dirEntry, co
 }
 
 // ---------------------------------------------------------------------------
-void FillEntryCtime(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const LLDirSort& dirSort)
+void FillEntryCtime(LLDirEntry& dirEntry, const LLFindData& findData, const LLDirSort& dirSort)
 {
     // Sort on value[0], set to creationTime
     dirEntry.lvalue[0].ft = findData.ftCreationTime;
@@ -175,7 +175,7 @@ void FillEntryCtime(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const
 }
 
 // ---------------------------------------------------------------------------
-void FillFindDataCtime(WIN32_FIND_DATA& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort)
+void FillFindDataCtime(LLFindData& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort)
 {
     findData.ftCreationTime = dirEntry.lvalue[0].ft;
 
@@ -190,7 +190,7 @@ void FillFindDataCtime(WIN32_FIND_DATA& findData, const LLDirEntry& dirEntry, co
 }
 
 // ---------------------------------------------------------------------------
-void FillEntryMtime(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const LLDirSort& dirSort)
+void FillEntryMtime(LLDirEntry& dirEntry, const LLFindData& findData, const LLDirSort& dirSort)
 {
     assert(dirSort.m_values == 0 || dirSort.m_values == 1 || dirSort.m_values == 4);
 
@@ -212,7 +212,7 @@ void FillEntryMtime(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const
 }
 
 // ---------------------------------------------------------------------------
-void FillFindDataMtime(WIN32_FIND_DATA& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort)
+void FillFindDataMtime(LLFindData& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort)
 {
     assert(dirSort.m_values == 0 || dirSort.m_values == 1 || dirSort.m_values == 4);
 
@@ -242,7 +242,7 @@ int CompareDataFtimeDec(const LLDirEntry* pDirLeft, const LLDirEntry* pDirRight)
 }
 
 // ---------------------------------------------------------------------------
-void FillEntrySize(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const LLDirSort& dirSort)
+void FillEntrySize(LLDirEntry& dirEntry, const LLFindData& findData, const LLDirSort& dirSort)
 {
     // Sort on value[0], set to file size.
     dirEntry.lvalue[0].li.HighPart = findData.nFileSizeHigh;
@@ -259,7 +259,7 @@ void FillEntrySize(LLDirEntry& dirEntry, const WIN32_FIND_DATA& findData, const 
 }
 
 // ---------------------------------------------------------------------------
-void FillFindDataSize(WIN32_FIND_DATA& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort)
+void FillFindDataSize(LLFindData& findData, const LLDirEntry& dirEntry, const LLDirSort& dirSort)
 {
     findData.nFileSizeHigh = dirEntry.lvalue[0].li.HighPart;
     findData.nFileSizeLow = dirEntry.lvalue[0].li.LowPart;
@@ -294,7 +294,7 @@ LLDirEntry::LLDirEntry(
         const char* fileName,
         const char* dir,
         int baseDirLength,
-        const WIN32_FIND_DATA& findData,
+        const LLFindData& findData,
         FillEntryData_t fillEntryData,
         LLDirSort& dirSort) :
     pPrev(dirSort.m_pLast),
@@ -380,7 +380,7 @@ LLDirEntry::LLDirEntry(
 int LLDirSort::SortCb(
         void* cbData,
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)
 {
     static LLString commonDir(pDir);
@@ -549,7 +549,7 @@ void LLDirSort::ShowSorted(DirCb dirCb, void* cbData)
     //
     //  Display data
     //
-    WIN32_FIND_DATA findData;
+    LLFindData findData;
     ClearMemory(&findData, sizeof(findData));
 
     while (pDirEntry)

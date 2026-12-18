@@ -35,9 +35,7 @@
 #include <sstream>
 #include <set>
 
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 #include <winioctl.h>
 
 #include <sys/types.h>
@@ -867,7 +865,7 @@ void LLCmp::DeleteCmpFile(const char* fileToDel)
 std::ostream& LLCmp::PrintPath(const char* msg, const LLDirEntry* dirEntry0, const LLDirEntry* dirEntry1)
 {
 	int depth = 0;
-	WIN32_FIND_DATA fileData;
+	LLFindData fileData;
 	char filePath[LL_MAX_PATH];
 
 	LLMsg::Out() << msg;
@@ -1109,7 +1107,7 @@ int LLCmp::CompareFileSpecs(DirEntryList& dirEntryList)
     sprintf_s(filePath0, ARRAYSIZE(filePath0), "%s\\%s",
             dirEntryList[0]->szDir,
             dirEntryList[0]->filenameLStr);
-    WIN32_FIND_DATA fileData0;
+    LLFindData fileData0;
     m_dirSort.m_fillFindData(fileData0, *dirEntryList[0], m_dirSort);
 
     bool allEqual = true;
@@ -1133,7 +1131,7 @@ int LLCmp::CompareFileSpecs(DirEntryList& dirEntryList)
     large0.LowPart = fileData0.nFileSizeLow;
     large0.HighPart = fileData0.nFileSizeHigh;
 
-    WIN32_FIND_DATA fileDataN;
+    LLFindData fileDataN;
     LARGE_INTEGER largeN;
 
 
@@ -1408,7 +1406,7 @@ void  LLCmp::SortDirEntries()
 }
 
 // ---------------------------------------------------------------------------
-int LLCmp::ProcessEntry(const char* pDir, const WIN32_FIND_DATA* pFileData, int depth)
+int LLCmp::ProcessEntry(const char* pDir, const LLFindData* pFileData, int depth)
 {
     // Not called, entire dir tree is scanned and sorted and then DoCmp is called. 
     assert(0); 

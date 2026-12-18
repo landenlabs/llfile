@@ -32,9 +32,7 @@
 #pragma once
 
 #include <iostream>
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 
 #include "llbase.h"
 
@@ -76,7 +74,7 @@ public:
     std::string         m_replaceStr;
     lstring             m_tmpOutFilename;
 
-    WIN32_FIND_DATA     m_fileData;     // Dir entry for last file found.
+    LLFindData     m_fileData;     // Dir entry for last file found.
     LONGLONG            m_totalInSize;
     size_t              m_matchCnt;
     size_t              m_countInFiles;
@@ -120,9 +118,9 @@ protected:
 
 protected:
     // Return 1 if output anything, 0 if nothing, -1 if error.
-    virtual int ProcessEntry(const char* pDir, const WIN32_FIND_DATA* pFileData, int depth);
+    virtual int ProcessEntry(const char* pDir, const LLFindData* pFileData, int depth);
 
-    unsigned FindReplace(const WIN32_FIND_DATA* pFileData);
+    unsigned FindReplace(const LLFindData* pFileData);
     unsigned FindGrep();
     unsigned FindGrep(std::istream& in);
     void OutFileLine(size_t lineNum, unsigned matchCnt, size_t filePos = 0);

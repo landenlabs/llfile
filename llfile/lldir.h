@@ -32,9 +32,7 @@
 #pragma once
 
 #include <iostream>
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 
 #include "llbase.h"
 #include <set>
@@ -144,43 +142,43 @@ protected:
     size_t      m_fileCount;
     size_t      m_dirCount;
     LONGLONG    m_totalSize;
-    FILETIME    m_minCTime;
-    FILETIME    m_maxATime;
-    FILETIME    m_setUtcTime;
+    LLFileTime    m_minCTime;
+    LLFileTime    m_maxATime;
+    LLFileTime    m_setUtcTime;
 
 public:
     LLSup::StringList   m_invertedList;      // -V=<pathPat>[,<pathPat>
 
 private:
-    void ShowHeader(const char* pDir, const WIN32_FIND_DATA* pFileData);
+    void ShowHeader(const char* pDir, const LLFindData* pFileData);
     void WatchDir(int argc, const char* pDirs[]);
 
     std::ostream& ShowAttributes(
             std::ostream& out,
             const char * pDir,
-            const WIN32_FIND_DATA& fileData,
+            const LLFindData& fileData,
             bool showWords);
 
     std::ostream& ShowAttributeAsChar(
             std::ostream& out,
             const char * pDir,
-            const WIN32_FIND_DATA& fileData,
+            const LLFindData& fileData,
             bool showWords);
 
     // Return true if directory entry is a Soft Link (Reparse point), set outLinkPath to link target.
     bool GetSoftLink(
             std::string& outLinkPath,
             const char * pDir,
-            const WIN32_FIND_DATA& fileData);
+            const LLFindData& fileData);
 
     bool ShowAlternateDataStreams(
             const char * pDir,
-            const WIN32_FIND_DATA& fileData,
+            const LLFindData& fileData,
             int depth);
 
 protected:
     // Return 1 if output anything, 0 if nothing, -1 if error.
-    virtual int ProcessEntry(const char* pDir, const WIN32_FIND_DATA* pFileData, int depth);
+    virtual int ProcessEntry(const char* pDir, const LLFindData* pFileData, int depth);
 };
 
 

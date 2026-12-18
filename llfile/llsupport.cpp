@@ -31,9 +31,7 @@
 #include <vector>
 #include <algorithm>
 #include <assert.h>
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 #include <iostream>
 #include <fstream>
 #include <iomanip>
@@ -533,7 +531,7 @@ int ReadFileList(
 
     char fileName[LL_MAX_PATH];
     BY_HANDLE_FILE_INFORMATION fileInfo;
-    WIN32_FIND_DATA findData;
+    LLFindData findData;
 
     while (fgets(fileName, ARRAYSIZE(fileName), fin))
     {
@@ -581,7 +579,7 @@ int ReadFileList(
         {
             SYSTEMTIME nowStUtc;
             GetSystemTime(&nowStUtc);
-            FILETIME nowFtUtc;
+            LLFileTime nowFtUtc;
             SystemTimeToFileTime(&nowStUtc, &nowFtUtc);
 
             findData.dwFileAttributes = 0;
@@ -705,7 +703,7 @@ bool SetFileModTime(const char *path)
     if (fh.NotValid())
         return false;
 
-    FILETIME modtime;
+    LLFileTime modtime;
     SYSTEMTIME st;
 
     if (GetFileTime(fh, NULL, NULL, &modtime) != 0)
@@ -723,7 +721,7 @@ bool SetFileModTime(const char *path)
 #endif
 
 //-----------------------------------------------------------------------------
-bool SetFileModTime(const char* dstPath, const FILETIME& fileUtcTime)
+bool SetFileModTime(const char* dstPath, const LLFileTime& fileUtcTime)
 {
     Handle fh = CreateFile(dstPath, GENERIC_READ | FILE_WRITE_ATTRIBUTES, 0, NULL, OPEN_EXISTING, 0, NULL);
     if (fh.NotValid())
@@ -742,7 +740,7 @@ bool SetFileModTime(const char* dstPath, const char* srcPath)
     if (srcHnd.NotValid())
         return false;
 
-    FILETIME modtime;
+    LLFileTime modtime;
 
     BY_HANDLE_FILE_INFORMATION srcFileInfo;
     // if (GetFileTime(srcHnd, NULL, NULL, &modtime) != 0)
@@ -768,7 +766,7 @@ bool SetFileModTime(const char* dstPath, const char* srcPath)
 
 //-----------------------------------------------------------------------------
 // Return difference (ft1-ft2)%mod
-int FileTimeDifference(const FILETIME& ft1, const FILETIME& ft2, const ULONGLONG& resolution)
+int FileTimeDifference(const LLFileTime& ft1, const LLFileTime& ft2, const ULONGLONG& resolution)
 {
     LARGE_INTEGER LIft1, LIft2;
     LIft1.HighPart = ft1.dwHighDateTime;
@@ -782,7 +780,7 @@ int FileTimeDifference(const FILETIME& ft1, const FILETIME& ft2, const ULONGLONG
 }
 
 //-----------------------------------------------------------------------------
-inline FILETIME UnixTimeToFileTime(time_t t, FILETIME& fileTime)
+inline LLFileTime UnixTimeToFileTime(time_t t, LLFileTime& fileTime)
 {
     // Note that LONGLONG is a 64-bit value
     LONGLONG ll;
@@ -801,7 +799,7 @@ inline FILETIME UnixTimeToFileTime(time_t t, FILETIME& fileTime)
 //      yyyy:mm:dd:hh:mm:ss     ; fields used from ss to yyyy, ex: hh:mm:ss
 //
 //
-bool ParseTime(const char*& inStr, FILETIME& outFileUtcTime)
+bool ParseTime(const char*& inStr, LLFileTime& outFileUtcTime)
 {
     time_t utcSeconds = time(0);
 
@@ -905,7 +903,7 @@ bool ParseTime(const char*& inStr, FILETIME& outFileUtcTime)
 }
 
 // ---------------------------------------------------------------------------
-bool FileTimeToLocalSystemTime(const FILETIME& utcFT, SYSTEMTIME& localST)
+bool FileTimeToLocalSystemTime(const LLFileTime& utcFT, SYSTEMTIME& localST)
 {
     // FileTimeToLocalFileTime applies the current UTC offset, so a summer date
     // viewed in winter would be off by an hour. Convert via the time zone rules instead.
@@ -915,7 +913,7 @@ bool FileTimeToLocalSystemTime(const FILETIME& utcFT, SYSTEMTIME& localST)
 }
 
 // ---------------------------------------------------------------------------
-std::ostream& Format(std::ostream& out, const FILETIME& utcFT, bool asLocal)
+std::ostream& Format(std::ostream& out, const LLFileTime& utcFT, bool asLocal)
 {
     SYSTEMTIME sysTime;
 
@@ -957,7 +955,7 @@ const char* ParseTimeOp(
         bool& valid,
         TimeFields& fields,
         SizeOp& timeOp,
-        FILETIME& utcTime)
+        LLFileTime& utcTime)
 {
     valid = false;
     fields = eTestNoTime;
@@ -1031,7 +1029,7 @@ const char* ParseTimeOp(
 
 //-----------------------------------------------------------------------------
 // Use to debug time test
-int CompareFileTimeDbg(const FILETIME* ft1, const FILETIME* ft2, const WIN32_FIND_DATA* pDirEntry)
+int CompareFileTimeDbg(const LLFileTime* ft1, const LLFileTime* ft2, const LLFindData* pDirEntry)
 {
     int diff = CompareFileTime(ft1, ft2);
 
@@ -1050,10 +1048,10 @@ int CompareFileTimeDbg(const FILETIME* ft1, const FILETIME* ft2, const WIN32_FIN
 // If multiple time fields, return true if any pass. 
 
 bool TimeOperation(
-    const WIN32_FIND_DATA* pDirEntry,
+    const LLFindData* pDirEntry,
     SizeOp timeOp,
     TimeFields fields,
-    FILETIME& refFtime)
+    LLFileTime& refFtime)
 {
     bool isAccTm = (fields & eTestAccessTime) != 0;
     bool isCrtTm = (fields & eTestCreationTime) != 0;
@@ -1704,8 +1702,8 @@ static  DWORD __stdcall ProgressCb(
     LARGE_INTEGER streamCopied,
     DWORD streamNumber,
     DWORD reason,
-    HANDLE srcFile,
-    HANDLE dstFile,
+    LLHandle srcFile,
+    LLHandle dstFile,
     LPVOID data)
 {
     if (totalFilesSize.QuadPart != 0 && totalFilesSize.QuadPart < 100000)
@@ -1721,7 +1719,7 @@ static  DWORD __stdcall ProgressCb(
 			(uint)(totalCopied.QuadPart*100/totalFilesSize.QuadPart));
 
 #if 0
-    HANDLE consoleHandle = (HANDLE)data;
+    LLHandle consoleHandle = (LLHandle)data;
     DWORD written;
 
     CONSOLE_SCREEN_BUFFER_INFO consoleScreenBufferInfo;
@@ -1736,7 +1734,7 @@ static  DWORD __stdcall ProgressCb(
 }
 
 //-----------------------------------------------------------------------------
-int CopyDirTreeCb(void * pData, const char* pDir, const WIN32_FIND_DATA * pFileData, int depth)
+int CopyDirTreeCb(void * pData, const char* pDir, const LLFindData * pFileData, int depth)
 {
     int outCnt = 0;
     CopyDirTreeData* pCopyData = (CopyDirTreeData*)pData;

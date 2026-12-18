@@ -34,9 +34,7 @@
 #include "llsize.h"
 
 #include <string>
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte                     // Fix for c++ v17
+#include "llplatform.h"
 #include <winioctl.h>
 #include <format>
 
@@ -73,7 +71,7 @@ static const char sHelp[] =
 
 bool IsProcessElevated() {
     BOOL isElevated = FALSE;
-    HANDLE hToken = NULL;
+    LLHandle hToken = NULL;
 
     // Get a handle to the access token for the current process
     if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &hToken)) {
@@ -503,7 +501,7 @@ int ListStorageDevicesWithAdmin() {
 
     for (int i = 0; i < 64; ++i) { // Check up to 64 physical drives
         std::string devicePath = std::format("\\\\.\\PhysicalDrive{}", i);
-        HANDLE hDevice = CreateFileA(
+        LLHandle hDevice = CreateFileA(
             devicePath.c_str(),
             GENERIC_READ,
             FILE_SHARE_READ | FILE_SHARE_WRITE,
@@ -657,7 +655,7 @@ std::vector<StorageDevice> getStorageDevicesWithAdmin() {
             std::string devicePath = "\\\\.\\" + std::string(deviceInstanceId);
 
             // Getting disk size
-            HANDLE hDevice = CreateFileA(
+            LLHandle hDevice = CreateFileA(
                 devicePath.c_str(),
                 GENERIC_READ,
                 FILE_SHARE_READ | FILE_SHARE_WRITE,
@@ -829,7 +827,7 @@ int LLSize::Run(const char* cmdOpts, int argc, const char* pDirs[])
 // ---------------------------------------------------------------------------
 int LLSize::ProcessEntry(
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)      // 0...n is directory depth, -n end-of nth diretory
 {
        return sIgnore;     // ignore end-of-directory

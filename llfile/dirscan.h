@@ -30,9 +30,7 @@
 
 #pragma once
 
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 #include <vector>
 #include <string>
 #include <ctype.h>
@@ -69,7 +67,7 @@ public:
     size_t GetFilesInDirectory2(int depth=0);
     
     // Convert MB dir name to Wide char, return nullptr if fails.
-    static WCHAR* getFullName_W(const char* dirPath, size_t dirLen, const WIN32_FIND_DATA* FileData, WCHAR* dstW, size_t dstSizeW);
+    static WCHAR* getFullName_W(const char* dirPath, size_t dirLen, const LLFindData* FileData, WCHAR* dstW, size_t dstSizeW);
 
 
     // If m_fileFirst true, then process only files in first pass, directories only
@@ -88,7 +86,7 @@ public:
     bool        m_disableWow64Redirection;
     PVOID       m_oldWow64Redirection;
 
-    typedef int (*Add_cb)(void *, const char* pDir, const WIN32_FIND_DATA * pFileData, int depth);
+    typedef int (*Add_cb)(void *, const char* pDir, const LLFindData * pFileData, int depth);
     Add_cb      m_add_cb;
     void *      m_cb_data;
 

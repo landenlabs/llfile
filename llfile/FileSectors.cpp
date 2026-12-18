@@ -30,7 +30,7 @@
 struct DICT *DumpFile(char *Path, char *filename, __int64 Bytes) {
     PGET_RETRIEVAL_DESCRIPTOR   fileMappings;
     IO_STATUS_BLOCK             ioStatus;
-    HANDLE                      sourceFile;
+    LLHandle                      sourceFile;
     DWORD                       status;
     ULONGLONG                   startVcn;
     ULONGLONG                   numClusters=0;

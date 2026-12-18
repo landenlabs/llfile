@@ -31,9 +31,7 @@
 
 #pragma once
 
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 #include "Handle.h"
 
 class MemMapFile

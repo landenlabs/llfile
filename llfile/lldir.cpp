@@ -61,9 +61,7 @@
 #define NOSYSPARAMSINFO
 #define NOWINABLE
 
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 #include <winioctl.h>
 #include <aclapi.h>
 #include <authz.h>
@@ -255,9 +253,9 @@ struct Usage
 std::vector<Usage> sDepthUsage;
 
 // ---------------------------------------------------------------------------
-static FILETIME operator-(const FILETIME& leftFt, const FILETIME& rightFt)
+static LLFileTime operator-(const LLFileTime& leftFt, const LLFileTime& rightFt)
 {
-    FILETIME fTime;
+    LLFileTime fTime;
     ULARGE_INTEGER v_ui;
 
     v_ui.LowPart = leftFt.dwLowDateTime;
@@ -279,7 +277,7 @@ static FILETIME operator-(const FILETIME& leftFt, const FILETIME& rightFt)
 #if 0
 // ---------------------------------------------------------------------------
 // returns a UNIX-like timestamp (in seconds since 1970) with sub-second resolution.
-static double time_d(const FILETIME& ft)
+static double time_d(const LLFileTime& ft)
 {
 	// GetSystemTimeAsFileTime(&ft);
 	const __int64* val = (const __int64*)&ft;
@@ -288,7 +286,7 @@ static double time_d(const FILETIME& ft)
 #endif
 
 // ---------------------------------------------------------------------------
-static std::ostream& Format(std::ostream& out, const FILETIME& utcFT)
+static std::ostream& Format(std::ostream& out, const LLFileTime& utcFT)
 {
     SYSTEMTIME sysTime;
 
@@ -297,10 +295,10 @@ static std::ostream& Format(std::ostream& out, const FILETIME& utcFT)
 	{
 		SYSTEMTIME nowStUtc;
 		GetSystemTime(&nowStUtc);
-		FILETIME nowFtUtc;
+		LLFileTime nowFtUtc;
 		SystemTimeToFileTime(&nowStUtc, &nowFtUtc);
 
-		FILETIME deltaFt = nowFtUtc - utcFT;
+		LLFileTime deltaFt = nowFtUtc - utcFT;
 		__int64* delta64 = (__int64*)&deltaFt;
 		double seconds = static_cast<double>(*delta64) / 10000000.0;
 		double minutes = seconds / 60.0;
@@ -383,7 +381,7 @@ static std::ostream& Format(std::ostream& out, const FILETIME& utcFT)
 std::ostream& LLDir::ShowAttributes(
         std::ostream& out,
         const char * pDir,
-        const WIN32_FIND_DATA& fileData,
+        const LLFindData& fileData,
         bool showWords)
 {
     DWORD fileAttribute = fileData.dwFileAttributes;
@@ -463,7 +461,7 @@ std::ostream& LLDir::ShowAttributes(
 std::ostream& LLDir::ShowAttributeAsChar(
         std::ostream& out,
         const char * pDir,
-        const WIN32_FIND_DATA& fileData,
+        const LLFindData& fileData,
         bool showWords)
 {
     DWORD fileAttribute = fileData.dwFileAttributes;
@@ -500,7 +498,7 @@ std::ostream& LLDir::ShowAttributeAsChar(
 bool LLDir::GetSoftLink(
         std::string& outLinkPath,
         const char * pDir,
-        const WIN32_FIND_DATA& fileData)
+        const LLFindData& fileData)
 {
     bool isLink = false;
     DWORD fileAttribute = fileData.dwFileAttributes;
@@ -599,7 +597,7 @@ bool LLDir::GetSoftLink(
 
 bool LLDir::ShowAlternateDataStreams(
         const char * pDir,
-        const WIN32_FIND_DATA& fileData,
+        const LLFindData& fileData,
         int depth)
 {
     // DWORD fileAttribute = fileData.dwFileAttributes;
@@ -629,7 +627,7 @@ bool LLDir::ShowAlternateDataStreams(
 
     ShowStream(false);
 
-    WIN32_FIND_DATA& modFileData = (WIN32_FIND_DATA&)fileData;
+    LLFindData& modFileData = (LLFindData&)fileData;
     modFileData.dwFileAttributes |= FILE_ATTRIBUTE_HIDDEN;
     uint filenameLen = strlen(fileData.cFileName);
 
@@ -772,7 +770,7 @@ LLDir::LLDir()
 }
 
 // ---------------------------------------------------------------------------
-static int InvertEntryCb(void* cbData,  const char* pDir,  const WIN32_FIND_DATA* pFileData,
+static int InvertEntryCb(void* cbData,  const char* pDir,  const LLFindData* pFileData,
                 int depth)      // 0...n is directory depth, -n end-of nth diretory
 {
     LLBase* pBase= (LLBase*)cbData;
@@ -785,7 +783,7 @@ static int InvertEntryCb(void* cbData,  const char* pDir,  const WIN32_FIND_DATA
     {
         bool okay;
         std::string dir;
-        WIN32_FIND_DATA data;
+        LLFindData data;
     } s_dirEntries[s_MaxDir];
 
 
@@ -1237,7 +1235,7 @@ int LLDir::Run(const char* cmdOpts, int argc, const char* pDirs[])
 
 int LLDir::DirFile(const char* fullFile, int depth)
 {
-    WIN32_FIND_DATA fileData;
+    LLFindData fileData;
     char name[LL_MAX_PATH];
     char dir[LL_MAX_PATH];
 
@@ -1454,7 +1452,7 @@ void LLDir::WatchDir(int argc, const char* pDirs[])
     if ( !Quiet())
         LLMsg::Out() << "\nBegin to monitor " << argc << " directories\n\n";
 
-    HANDLE* pThread = new HANDLE[argc];
+    LLHandle* pThread = new LLHandle[argc];
     DWORD*  pThreadId = new DWORD[argc];
     MonitorDirInfo* pDirInfo = new MonitorDirInfo[argc];
 
@@ -1524,7 +1522,7 @@ void ColorEnd(bool colorOn, DWORD fileAttribute)
 #pragma warning(push)
 #pragma warning(disable : 4996)
 
-void LLDir::ShowHeader(const char* pDir, const WIN32_FIND_DATA* pFileData)
+void LLDir::ShowHeader(const char* pDir, const LLFindData* pFileData)
 {
     char pad[80];
 
@@ -1569,7 +1567,7 @@ void LLDir::ShowHeader(const char* pDir, const WIN32_FIND_DATA* pFileData)
 
 int LLDir::ProcessEntry(
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)      // 0...n is directory depth, -n end-of nth diretory
 {
     int retStatus = sIgnore;

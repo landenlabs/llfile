@@ -30,9 +30,7 @@
 
 #include "Security.h"
 
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "llplatform.h"
 #include <stdio.h>
 #include <accctrl.h>
 #include <aclapi.h>
@@ -49,7 +47,7 @@ namespace LLSec
 #pragma comment(lib, "advapi32.lib")
 
 bool SetPrivilege(
-    HANDLE hToken,              // access token handle
+    LLHandle hToken,              // access token handle
     const char* lpszPrivilege,  // name of privilege to enable/disable
     bool bEnablePrivilege)      // to enable or disable privilege
 {
@@ -102,7 +100,7 @@ bool TakeOwnership(const char* lpszOwnFile)
 {
     bool bRetval = false;
 
-    HANDLE hToken = NULL;
+    LLHandle hToken = NULL;
     PSID pSIDAdmin = NULL;
     PSID pSIDEveryone = NULL;
     PACL pACL = NULL;
@@ -284,7 +282,7 @@ int RemoveFile(const char* filePath, bool DelToRecycleBin, bool force)
 bool IsElevated( )
 {
     bool fRet = false;
-    HANDLE hToken = NULL;
+    LLHandle hToken = NULL;
 
     if (OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &hToken))
     {
@@ -370,7 +368,7 @@ void WhoUsesFile( LPCTSTR lpFileName, BOOL bFullPathCheck )
         if ( INtDll:wNTMajorVersion == 4 && _tcsicmp( processName, _T("services.exe" ) ) == 0 )
             continue;
 
-        hi.GetName( (HANDLE)h.HandleNumber, name, h.ProcessID );
+        hi.GetName( (LLHandle)h.HandleNumber, name, h.ProcessID );
 
         if ( bFullPathCheck )
             bShow =    _tcsicmp( name, deviceFileName ) == 0;

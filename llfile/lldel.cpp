@@ -332,7 +332,7 @@ static int reportProcessOpenFile(const char* filePath) {
 // ---------------------------------------------------------------------------
 int LLDel::ProcessEntry(
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)      // 0...n is directory depth, -n end-of nth diretory
 {
     int retStatus = sIgnore;

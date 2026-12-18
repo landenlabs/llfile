@@ -43,7 +43,7 @@ public:
         m_handle(other.Duplicate())
     { }
 
-    Handle(HANDLE handle) noexcept :
+    Handle(LLHandle handle) noexcept :
         m_handle(handle)
     { }
 
@@ -57,7 +57,7 @@ public:
         return *this;
     }
 
-    Handle& operator=(HANDLE other)
+    Handle& operator=(LLHandle other)
     {
         if (m_handle != other)
         {
@@ -77,7 +77,7 @@ public:
     bool NotValid() const noexcept
     { return !IsValid(); }
 
-    operator HANDLE() const noexcept
+    operator LLHandle() const noexcept
     { return m_handle; }
 
     void Close() noexcept
@@ -90,11 +90,11 @@ public:
     }
 
 protected:
-    HANDLE Duplicate() const noexcept
+    LLHandle Duplicate() const noexcept
     {
         if (IsValid())
         {
-            HANDLE handle;
+            LLHandle handle;
             if (::DuplicateHandle(
                     ::GetCurrentProcess(),
                     m_handle,
@@ -112,5 +112,5 @@ protected:
     }
 
 protected:
-    HANDLE m_handle;
+    LLHandle m_handle;
 };

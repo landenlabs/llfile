@@ -403,7 +403,7 @@ int LLReplace::Run(const char* cmdOpts, int argc, const char* pDirs[])
 #if 0
 	// Try and detect redirection and auto disable File, Match and Line numbers.
 	bool isOutConsole = _isatty(_fileno(stdout));
-	HANDLE stdoutHnd = GetStdHandle(STD_OUTPUT_HANDLE);
+	LLHandle stdoutHnd = GetStdHandle(STD_OUTPUT_HANDLE);
 	DWORD outType = GetFileType(stdoutHnd); // FILE_TYPE_PIPE
 	if (outType == FILE_TYPE_PIPE)
 		isOutConsole = false;
@@ -752,7 +752,7 @@ int LLReplace::Run(const char* cmdOpts, int argc, const char* pDirs[])
     {
     case 'a':   // age,  -0=a
         {
-        FILETIME   ltzFT;
+        LLFileTime   ltzFT;
         SYSTEMTIME sysTime;
         FileTimeToLocalFileTime(&m_fileData.ftLastWriteTime, &ltzFT);    // convert UTC to local Timezone
         FileTimeToSystemTime(&ltzFT, &sysTime);
@@ -796,7 +796,7 @@ int LLReplace::Run(const char* cmdOpts, int argc, const char* pDirs[])
 // ---------------------------------------------------------------------------
 int LLReplace::ProcessEntry(
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)      // 0...n is directory depth, -n end-of nth diretory
 {
     if (depth < 0)
@@ -1263,7 +1263,7 @@ void LLReplace::ColorizeReplace(const std::string& str)
 }
 
 // ---------------------------------------------------------------------------
-unsigned LLReplace::FindReplace(const WIN32_FIND_DATA* pFileData)
+unsigned LLReplace::FindReplace(const LLFindData* pFileData)
 {
     if (pFileData->nFileSizeLow == 0 && pFileData->nFileSizeHigh == 0)
         return 0;

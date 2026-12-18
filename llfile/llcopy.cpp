@@ -284,8 +284,8 @@ static DWORD WINAPI CopyProgressCb(
     LARGE_INTEGER streamCopied,
     DWORD streamNumber,
     DWORD reason,
-    HANDLE srcFile,
-    HANDLE m_dstPath,
+    LLHandle srcFile,
+    LLHandle m_dstPath,
     LPVOID data)
 {
     if (totalFilesSize.QuadPart < 100000)
@@ -340,7 +340,7 @@ static int ignore(bool verbose, const char* msg, const lstring& path)
 // ---------------------------------------------------------------------------
 int LLCopy::ProcessEntry(
         const char* pDir,
-        const WIN32_FIND_DATA* pFileData,
+        const LLFindData* pFileData,
         int depth)      // 0...n is directory depth, -n end-of nth diretory
 {
     int retStatus = sIgnore;
