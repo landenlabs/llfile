@@ -8,5 +8,5 @@ delete .\c.log
 delete dir1\h.cpp
 delete dir2\sub2\i.txt
 
-;Deleted 4 Files, 135 bytes
+;Deleted 4 Files, 220 bytes
 --- stderr

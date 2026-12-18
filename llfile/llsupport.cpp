@@ -527,10 +527,18 @@ int ReadFileList(
         if (*fileName == '\0')
             continue;
 
+        // Query the full path; split at the LAST separator into directory + name.
+        // (Was split at the first '\' and then opened only the directory part, so entries in
+        // subdirectories always failed and were reported with size 0 and the current time.)
+        char fullName[LL_MAX_PATH];
+        strcpy_s(fullName, ARRAYSIZE(fullName), fileName);
         strcpy_s(findData.cFileName, ARRAYSIZE(findData.cFileName), fileName);
         const char* pDir = ".";
 
-        char* pEndDir = strchr(fileName, '\\');
+        char* pEndDir = strrchr(fileName, '\\');
+        char* pEndDir2 = strrchr(fileName, '/');
+        if (pEndDir2 > pEndDir)
+            pEndDir = pEndDir2;
         if (pEndDir)
         {
             *pEndDir = '\0';
@@ -538,7 +546,9 @@ int ReadFileList(
             pDir = fileName;
         }
 
-        Handle hFile = CreateFile(fileName, FILE_READ_ATTRIBUTES, 7, 0, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, 0);
+        // FILE_FLAG_BACKUP_SEMANTICS so directories in the list can be opened too.
+        Handle hFile = CreateFile(fullName, FILE_READ_ATTRIBUTES, 7, 0, OPEN_EXISTING,
+            FILE_FLAG_NO_BUFFERING | FILE_FLAG_BACKUP_SEMANTICS, 0);
         if (hFile.IsValid() && GetFileInformationByHandle(hFile, &fileInfo) != 0)
         {
             findData.dwFileAttributes = fileInfo.dwFileAttributes;
@@ -551,7 +561,7 @@ int ReadFileList(
             // LLMsg::Out() << "Filename:" << findData.cFileName << std::endl;
             int status = doFileCb(cbData, pDir, &findData, 0);
             if (status == sError && errFileCb)
-                errFileCb(cbData, fileName, &findData);
+                errFileCb(cbData, fullName, &findData);
         }
         else
         {
@@ -568,7 +578,7 @@ int ReadFileList(
             findData.nFileSizeLow = 0;
 
             if (errFileCb) {
-                errFileCb(cbData, fileName, NULL);
+                errFileCb(cbData, fullName, NULL);
             } else {
                 doFileCb(cbData, pDir, &findData, 0);
             }

@@ -10,7 +10,6 @@ D dir1\sub1\deep1  2023-10-04T13:59:11  Directory
 D dir2  2024-05-23T10:55:55  Directory
 D dir2\sub2  <NOW>  Directory
 D emptyDir  <NOW>  Directory
-D emptyDir\sub2  <NOW>  Directory
 D grep  2024-07-20T12:09:21  Directory
 D intl  2024-08-18T12:46:34  Directory
 D links  2024-09-16T13:23:47  Directory
@@ -47,8 +46,8 @@ F dir2\sub2\k.dat  12  2021-06-15T12:06:54  Archive  6c9dc57ad9b3bef8
 F empty.txt  0  2020-07-02T12:42:18  Archive  e3b0c44298fc1c14
 F emptyDir\a.txt  45  2020-01-10T09:00:00  Archive  be36342246de1ba3
 F emptyDir\c.log  90  2020-03-08T10:14:26  Archive  65ead1329ae0ad7d
-F emptyDir\h.cpp  65  <NOW>  Archive  27e0cb3d8be9e593
-F emptyDir\sub2\i.txt  20  <NOW>  Archive  3c20064e35b9d56b
+F emptyDir\h.cpp  65  2020-12-23T16:24:36  Archive  27e0cb3d8be9e593
+F emptyDir\i.txt  20  2021-05-17T11:29:41  Archive  3c20064e35b9d56b
 F filelist.txt  43  2020-11-24T15:47:23  Archive  37a9b3332ef3023b
 F grep\code.cpp  65  2022-11-19T15:12:48  Archive  6ab80faaf681b3da
 F grep\lines.txt  107  2022-08-24T13:21:09  Archive  92fd06b0add1b67a

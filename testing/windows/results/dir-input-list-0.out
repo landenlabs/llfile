@@ -12,11 +12,11 @@ Modification                     Size  A  File
 
  Directory:dir1
 Modification                     Size  A  File
-<NOW>                 0     h.cpp
+12/23/2020 04:24 PM                65     h.cpp
 
- Directory:dir2
+ Directory:dir2\sub2
 Modification                     Size  A  File
-<NOW>                 0     sub2\i.txt
+05/17/2021 11:29 AM                20     i.txt
 
  Directory:.
 Modification                     Size  A  File
@@ -41,5 +41,5 @@ Modification                     Size  A  File
 06/03/2020 12:05 PM                24     my file.txt
 05/05/2020 11:28 AM                72     README
 
-;Directories:8 Files:16 TotalSize:206,616 
+;Directories:8 Files:16 TotalSize:206,701 
 --- stderr
