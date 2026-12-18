@@ -753,7 +753,7 @@ LLDir::LLDir()
     m_chmod = 0;
 
     m_minCTime.dwHighDateTime = m_minCTime.dwLowDateTime = sMinus1;
-    m_maxATime.dwHighDateTime = m_minCTime.dwLowDateTime = 0;
+    m_maxATime.dwHighDateTime = m_maxATime.dwLowDateTime = 0;
 
     m_setUtcTime = LLTime::NowUtc();
 
