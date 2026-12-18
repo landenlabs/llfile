@@ -300,7 +300,7 @@ static DWORD WINAPI CopyProgressCb(
 
     double bytesPerSec = (ticks==0) ? 0.0 : ((pLLCopy->m_totalBytes + totalCopied.QuadPart) / MB) / ticks;
 
-    msgLen = sprintf_s(msg, sizeof(msg), "#%u %.2f MBytes/Sec,  %3u%%   ",
+    msgLen = snprintf(msg, sizeof(msg), "#%u %.2f MBytes/Sec,  %3u%%   ",
         (uint)pLLCopy->m_countOutFiles, bytesPerSec,
         (uint)(totalCopied.QuadPart*100/totalFilesSize.QuadPart));
 

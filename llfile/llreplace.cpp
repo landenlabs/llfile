@@ -498,14 +498,14 @@ int LLReplace::Run(const char* cmdOpts, int argc, const char* pDirs[])
 				if (eqPos != NULL)
 				{
 					int len = int(eqPos - cmdOpts + 2);
-					if (_strnicmp(cmdOpts+2, "after", len) == 0)
+					if (LLStrNICmp(cmdOpts+2, "after", len) == 0)
 					{
 						cmdOpts = LLSup::ParseString(cmdOpts+1, str, optReplaceMsg);
 						m_grepReplaceList.back().m_afterStr = str;
 						m_grepOpt.force ='l';		// force by-line
 						break;
 					}
-					else if (_strnicmp(cmdOpts+2, "before", len) == 0)
+					else if (LLStrNICmp(cmdOpts+2, "before", len) == 0)
 					{
 						cmdOpts = LLSup::ParseString(cmdOpts+1, str, optReplaceMsg);
 						m_grepReplaceList.back().m_beforeStr = str;
@@ -540,19 +540,19 @@ int LLReplace::Run(const char* cmdOpts, int argc, const char* pDirs[])
                 FILE* fin = stdin;
 
                 if (strcmp(matchFilename.c_str(), "-") == 0 ||
-                    0 == fopen_s(&fin, matchFilename.c_str(), "rt"))
+                    0 == LLFOpen(&fin, matchFilename.c_str(), "rt"))
                 {
                     const char sepTag[] = "Seperator:";
                     const unsigned sepLen = sizeof(sepTag) - 1;
                     char userSep[] = ",";
                     char lineBuf[LL_MAX_PATH];
-                    if (fgets(lineBuf, ARRAYSIZE(lineBuf), fin))
+                    if (fgets(lineBuf, std::size(lineBuf), fin))
                     {
                         unsigned lineLen = strlen(lineBuf);
                         if (strncmp(sepTag, lineBuf, sepLen) == 0 && lineLen > sepLen)
                         {
                             userSep[0] = lineBuf[sepLen];   // TODO - support multiple separators
-                            if (!fgets(lineBuf, ARRAYSIZE(lineBuf), fin))
+                            if (!fgets(lineBuf, std::size(lineBuf), fin))
                                 return sError;
                         }
                         else
@@ -591,7 +591,7 @@ int LLReplace::Run(const char* cmdOpts, int argc, const char* pDirs[])
                                 }
                                 m_grepReplaceList.push_back(grepRep);
                             }
-                        } while (fgets(lineBuf, ARRAYSIZE(lineBuf), fin));
+                        } while (fgets(lineBuf, std::size(lineBuf), fin));
 
                         std::cerr << " Grep patterns:" << m_grepReplaceList.size() << std::endl;
                     }
@@ -695,10 +695,10 @@ int LLReplace::Run(const char* cmdOpts, int argc, const char* pDirs[])
         FILE* fin = stdin;
 
         if (strcmp(m_inFile.c_str(), "-") == 0 ||
-            0 == fopen_s(&fin, m_inFile.c_str(), "rt"))
+            0 == LLFOpen(&fin, m_inFile.c_str(), "rt"))
         {
             char fileName[LL_MAX_PATH];
-            while (fgets(fileName, ARRAYSIZE(fileName), fin))
+            while (fgets(fileName, std::size(fileName), fin))
             {
                 TrimString(fileName);       // remove extra space or control characters.
                 if (*fileName == '\0')
@@ -1093,9 +1093,9 @@ unsigned LLReplace::FindGrep(std::istream& in)
      
                                  itemMatches = true;
                                  if (repLen > 0)
-                                     colorMap[(uint)match.position()] = ColorInfo((uint)repLen, MATCH_COLORS[patIdx % ARRAYSIZE(MATCH_COLORS)]);
+                                     colorMap[(uint)match.position()] = ColorInfo((uint)repLen, MATCH_COLORS[patIdx % std::size(MATCH_COLORS)]);
                                  else
-                                     colorMap[0] = ColorInfo(str.length(), MATCH_COLORS[patIdx % ARRAYSIZE(MATCH_COLORS)]);
+                                     colorMap[0] = ColorInfo(str.length(), MATCH_COLORS[patIdx % std::size(MATCH_COLORS)]);
                                  // std::advance (begIter, grepLinePat.length());
                                  // off += grepLinePat.length();
 								off += match.position() + 1;
@@ -1116,7 +1116,7 @@ unsigned LLReplace::FindGrep(std::istream& in)
                         std::regex_search(begIter, endIter, match, grepLinePat, flags))
                     {
                         itemMatches = true;
-                        colorMap[uint(match.position() + off)] = ColorInfo((uint)match.length(), MATCH_COLORS[patIdx % ARRAYSIZE(MATCH_COLORS)]);
+                        colorMap[uint(match.position() + off)] = ColorInfo((uint)match.length(), MATCH_COLORS[patIdx % std::size(MATCH_COLORS)]);
                         std::advance (begIter, match.length());
                         off += match.length();
                     }
@@ -1128,7 +1128,7 @@ unsigned LLReplace::FindGrep(std::istream& in)
                     {
                         itemMatches = true;
                         if (m_grepReplaceList.size() == 1)
-                            colorMap[0] = ColorInfo(str.length(), MATCH_COLORS[patIdx % ARRAYSIZE(MATCH_COLORS)]);
+                            colorMap[0] = ColorInfo(str.length(), MATCH_COLORS[patIdx % std::size(MATCH_COLORS)]);
                     }
                 }
 
@@ -1234,7 +1234,7 @@ void LLReplace::ColorizeReplace(const std::string& str)
 				int pos = -1;
 				while ((pos = (int)str.find(replaceStr, pos+1)) != (int)std::string::npos)
 				{
-					colorMap[pos] = ColorInfo(replaceStr.length(), MATCH_COLORS[patIdx % ARRAYSIZE(MATCH_COLORS)]);
+					colorMap[pos] = ColorInfo(replaceStr.length(), MATCH_COLORS[patIdx % std::size(MATCH_COLORS)]);
 				}
 			}
         }

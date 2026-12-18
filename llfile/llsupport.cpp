@@ -106,18 +106,10 @@ std::string GetEnvStr(const char* envName, const char* defStr)
 
     if (sEnvStr.empty())
     {
-        char* pEnv;
-        size_t envSize = 0;
-        _dupenv_s(&pEnv, &envSize, envName);
-        if (pEnv == NULL)
+        if (!LLGetEnv(envName, sEnvStr))
         {
             if (defStr != NULL)
                 sEnvStr = defStr;
-        }
-        else
-        {
-            sEnvStr = pEnv;
-            free(pEnv);
         }
     }
 
@@ -308,7 +300,7 @@ bool ReplaceDstWithSrc(
                 case 'l':   // lowercase name
                     dstFile.erase(dstIdx, 2);
                     dstIdx--;
-                    _strlwr_s(pModName, strlen(pModName)+1);
+                    LLStrLower(pModName);
                     break;
                 case 'q':   // quote
                     ReplaceString(dstFile, dstIdx, remLen, "\"", 1);
@@ -316,12 +308,12 @@ bool ReplaceDstWithSrc(
                 case 'u':   // uppercase name
                     dstFile.erase(dstIdx, 2);
                     dstIdx--;
-                    _strupr_s(pModName, strlen(pModName)+1);
+                    LLStrUpper(pModName);
                     break;
                 case 'c':   // capitalize name
                     dstFile.erase(dstIdx, 2);
                     dstIdx--;
-                    _strlwr_s(pModName, strlen(pModName)+1);
+                    LLStrLower(pModName);
                     *pModName = ToUpper(*pName);
                     break;
 				case '#':	// ##
@@ -384,7 +376,7 @@ bool SetColor(WORD& colorCfg, const char* colorOptStr)
     int idx;
 
     // Copy up to '|' or null.
-    for (idx = 0; idx < ARRAYSIZE(colorWord)-1 && (NotEOC(colorOptStr[idx]));  idx++)
+    for (idx = 0; idx < std::size(colorWord)-1 && (NotEOC(colorOptStr[idx]));  idx++)
     {
         colorWord[idx] = (char)tolower(colorOptStr[idx]);
     }
@@ -425,10 +417,10 @@ const char* RunExtension(std::string& exeName)
     // Expensive - search PATH for executable.
     char fullPath[LL_MAX_PATH];
     static const char* s_extns[] = { NULL, ".exe", ".com", ".cmd", ".bat", ".ps" };
-    for (unsigned idx = 0; idx != ARRAYSIZE(s_extns); idx++)
+    for (unsigned idx = 0; idx != std::size(s_extns); idx++)
     {
         s_extn = s_extns[idx];
-        DWORD foundPathLen = SearchPath(NULL, exeName.c_str(), s_extn, ARRAYSIZE(fullPath), fullPath, NULL);
+        DWORD foundPathLen = SearchPath(NULL, exeName.c_str(), s_extn, std::size(fullPath), fullPath, NULL);
         if (foundPathLen != 0)
             return s_extn;
     }
@@ -449,7 +441,7 @@ bool RunCommand(const char* command, DWORD* pExitCode, int waitMsec)
     static const char* s_extns[] = { ".cmd", ".bat", ".ps" };
     if (exeExtn != NULL)
     {
-        for (unsigned idx = 0; idx != ARRAYSIZE(s_extns); idx++)
+        for (unsigned idx = 0; idx != std::size(s_extns); idx++)
         {
             const char* extn = s_extns[idx];
             if (strcmp(exeExtn, extn) == 0)
@@ -526,14 +518,14 @@ int ReadFileList(
     FILE* fin = stdin;
 
     if (strcmp(fileListName, "-") != 0 &&
-        0 != fopen_s(&fin, fileListName, "rt"))
+        0 != LLFOpen(&fin, fileListName, "rt"))
         return errno;
 
     char fileName[LL_MAX_PATH];
     BY_HANDLE_FILE_INFORMATION fileInfo;
     LLFindData findData;
 
-    while (fgets(fileName, ARRAYSIZE(fileName), fin))
+    while (fgets(fileName, std::size(fileName), fin))
     {
         TrimString(fileName);       // remove extra space or control characters.
         if (*fileName == '\0')
@@ -543,8 +535,8 @@ int ReadFileList(
         // (Was split at the first '\' and then opened only the directory part, so entries in
         // subdirectories always failed and were reported with size 0 and the current time.)
         char fullName[LL_MAX_PATH];
-        strcpy_s(fullName, ARRAYSIZE(fullName), fileName);
-        strcpy_s(findData.cFileName, ARRAYSIZE(findData.cFileName), fileName);
+        LLStrCopy(fullName, std::size(fullName), fileName);
+        LLStrCopy(findData.cFileName, std::size(findData.cFileName), fileName);
         const char* pDir = ".";
 
         char* pEndDir = LLPath::FindLastDirChr(fileName);
@@ -554,7 +546,7 @@ int ReadFileList(
         if (pEndDir)
         {
             *pEndDir = '\0';
-            strcpy_s(findData.cFileName, ARRAYSIZE(findData.cFileName), pEndDir + 1);
+            LLStrCopy(findData.cFileName, std::size(findData.cFileName), pEndDir + 1);
             pDir = fileName;
         }
 
@@ -812,7 +804,7 @@ bool ParseTime(const char*& inStr, LLFileTime& outFileUtcTime)
     if (timePieces.size() <= 1)
     {
         const lstring tmStr = timePieces[0];
-        if (_stricmp(tmStr, "now") == 0 || _stricmp(tmStr, "latest") == 0)
+        if (LLStrICmp(tmStr, "now") == 0 || LLStrICmp(tmStr, "latest") == 0)
         {
             UnixTimeToFileTime(utcSeconds, outFileUtcTime);
             inStr += tmStr.length();
@@ -859,7 +851,7 @@ bool ParseTime(const char*& inStr, LLFileTime& outFileUtcTime)
         //      10:12:*:*  dd=10,hh=12,mm=no change,ss=no change.
 
         struct tm tmLocValues;
-        localtime_s(&tmLocValues, &utcSeconds);
+        LLLocalTime(&utcSeconds, &tmLocValues);
 
         int timeParts[6]; // year, month, day, hour, minute, seconds
         timeParts[0] = tmLocValues.tm_year + 1900;
@@ -930,8 +922,8 @@ std::ostream& Format(std::ostream& out, const LLFileTime& utcFT, bool asLocal)
     szLocalDate[0] = szLocalTime[0] = '\0';
 
     // GetDateFormat(LOCALE_SYSTEM_DEFAULT, DATE_SHORTDATE, &sysTime, NULL, szLocalDate, sizeof(szLocalDate) );
-    GetDateFormat(LOCALE_SYSTEM_DEFAULT, 0, &sysTime, "MM'/'dd'/'yyyy", szLocalDate, ARRAYSIZE(szLocalDate) );
-    GetTimeFormat(LOCALE_SYSTEM_DEFAULT, TIME_NOSECONDS, &sysTime, "hh':'mm tt", szLocalTime, ARRAYSIZE(szLocalTime) );
+    GetDateFormat(LOCALE_SYSTEM_DEFAULT, 0, &sysTime, "MM'/'dd'/'yyyy", szLocalDate, std::size(szLocalDate) );
+    GetTimeFormat(LOCALE_SYSTEM_DEFAULT, TIME_NOSECONDS, &sysTime, "hh':'mm tt", szLocalTime, std::size(szLocalTime) );
 
     out << PadRight(szLocalDate, sizeof(szLocalDate), 10, ' ')
         << ' '
@@ -1549,7 +1541,7 @@ int RemoveFile(const char* filePath, bool DelToRecycleBin, bool secureRemove)
         assert(len < LL_MAX_PATH);
         char filePathzz[LL_MAX_PATH];
 
-        strcpy_s(filePathzz, ARRAYSIZE(filePathzz), filePath);
+        LLStrCopy(filePathzz, std::size(filePathzz), filePath);
         if (len+2 < LL_MAX_PATH)
         {
             filePathzz[len+1] = '\0';
@@ -1600,7 +1592,7 @@ int RemoveDirectory(const char* dirPath, bool DelToRecycleBin)
         assert(len < LL_MAX_PATH);
         char dirPathzz[LL_MAX_PATH];
 
-        strcpy_s(dirPathzz, ARRAYSIZE(dirPathzz), dirPath);
+        LLStrCopy(dirPathzz, std::size(dirPathzz), dirPath);
         if (len+2 < LL_MAX_PATH)
         {
             dirPathzz[len+1] = '\0';
@@ -1626,7 +1618,7 @@ bool CreateDirectories(const char* directories, int nDirs, bool doIt)
 {
     bool madeDir = false;
     char ourDir[LL_MAX_PATH];
-    strcpy_s(ourDir, sizeof(ourDir), directories);
+    LLStrCopy(ourDir, sizeof(ourDir), directories);
     DWORD error = 0;
 
     // Remove some directories or paths.
@@ -1713,9 +1705,9 @@ static  DWORD __stdcall ProgressCb(
     DWORD msgLen = 0;
 
 	if (totalFilesSize.QuadPart == 0)
-		msgLen = sprintf_s(msg, sizeof(msg), "%u ",(uint)totalCopied.LowPart);
+		msgLen = snprintf(msg, sizeof(msg), "%u ",(uint)totalCopied.LowPart);
 	else
-		msgLen = sprintf_s(msg, sizeof(msg), "%u%% ",
+		msgLen = snprintf(msg, sizeof(msg), "%u%% ",
 			(uint)(totalCopied.QuadPart*100/totalFilesSize.QuadPart));
 
 #if 0
@@ -1741,13 +1733,13 @@ int CopyDirTreeCb(void * pData, const char* pDir, const LLFindData * pFileData, 
     bool isDir = ((pFileData->dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0);
 
     char srcFile[LL_MAX_PATH];
-    strcpy_s(srcFile, ARRAYSIZE(srcFile), pDir);
-    strcat_s(srcFile, ARRAYSIZE(srcFile), LLPath::sDirSlash);
-    strcat_s(srcFile, ARRAYSIZE(srcFile), pFileData->cFileName);
+    LLStrCopy(srcFile, std::size(srcFile), pDir);
+    LLStrCat(srcFile, std::size(srcFile), LLPath::sDirSlash);
+    LLStrCat(srcFile, std::size(srcFile), pFileData->cFileName);
 
     char dstFile[LL_MAX_PATH];
-    strcpy_s(dstFile, ARRAYSIZE(dstFile), pCopyData->m_dstDir);
-    strcat_s(dstFile, ARRAYSIZE(dstFile), srcFile + pCopyData->m_srcDirLen);
+    LLStrCopy(dstFile, std::size(dstFile), pCopyData->m_dstDir);
+    LLStrCat(dstFile, std::size(dstFile), srcFile + pCopyData->m_srcDirLen);
 
     if (isDir)
     {
@@ -2175,11 +2167,11 @@ const char* SizeToString(LONGLONG size)
     static char str[40];
 
     if (size > MB)
-        sprintf_s(str, sizeof(str), "%.1f(MB)", (double)size/MB);
+        snprintf(str, sizeof(str), "%.1f(MB)", (double)size/MB);
     else if (size > KB)
-        sprintf_s(str, sizeof(str), "%.1f(KB)", (double)size/KB);
+        snprintf(str, sizeof(str), "%.1f(KB)", (double)size/KB);
     else
-        sprintf_s(str, sizeof(str), "%u", (uint)(size));
+        snprintf(str, sizeof(str), "%u", (uint)(size));
 
     return str;
 }

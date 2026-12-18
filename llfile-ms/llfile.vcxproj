@@ -214,7 +214,6 @@
     <ClCompile Include="..\llfile\Compress\compress.cpp" />
     <ClCompile Include="..\llfile\Compress\minilzo.c" />
     <ClCompile Include="..\llfile\dirscan.cpp" />
-    <ClCompile Include="..\llfile\getopt.cpp" />
     <ClCompile Include="..\llfile\hash.cpp" />
     <ClCompile Include="..\llfile\llbase.cpp" />
     <ClCompile Include="..\llfile\llcmp.cpp" />
@@ -233,7 +232,6 @@
     <ClCompile Include="..\llfile\llreplace.cpp" />
     <ClCompile Include="..\llfile\llsize.cpp" />
     <ClCompile Include="..\llfile\llsupport.cpp" />
-    <ClCompile Include="..\llfile\LocaleFmt.cpp" />
     <ClCompile Include="..\llfile\llstring.cpp" />
     <ClCompile Include="..\llfile\MemMapFile.cpp" />
     <ClCompile Include="..\llfile\Security.cpp" />
@@ -242,7 +240,6 @@
     <ClInclude Include="..\llfile\comma.h" />
     <ClInclude Include="..\llfile\Compress\minilzo.h" />
     <ClInclude Include="..\llfile\dirscan.h" />
-    <ClInclude Include="..\llfile\getopt.h" />
     <ClInclude Include="..\llfile\Handle.h" />
     <ClInclude Include="..\llfile\hash.h" />
     <ClInclude Include="..\llfile\llbase.h" />
@@ -264,7 +261,6 @@
     <ClInclude Include="..\llfile\llprintf.h" />
     <ClInclude Include="..\llfile\llsupport.h" />
     <ClInclude Include="..\llfile\ll_stdhdr.h" />
-    <ClInclude Include="..\llfile\LocaleFmt.h" />
     <ClInclude Include="..\llfile\MemMapFile.h" />
     <ClInclude Include="..\llfile\Security.h" />
     <ClInclude Include="resource.h" />

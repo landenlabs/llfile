@@ -28,7 +28,9 @@
 // CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //-----------------------------------------------------------------------------
 
+#ifdef _MSC_VER
 #pragma warning(disable:4996)
+#endif
 
 #include <iostream>
 #include <assert.h>
@@ -589,7 +591,7 @@ no_more_flag_characters:;
                 if (*f == '#')
                 {
                     char nLineStr[20];
-                    sprintf_s(nLineStr, ARRAYSIZE(nLineStr), "%zu", nLine);
+                    snprintf(nLineStr, std::size(nLineStr), "%zu", nLine);
                     print_direc (direc_start, direc_length, 'u',
                         have_field_width, field_width,
                         have_precision, precision,
@@ -781,7 +783,7 @@ void PushParts(StringQueue& inList, const char* pPushArgs, const char* file)
                 if (0 == stat(file, &fileStat))
                 {
                     char buf[20];
-                    _snprintf(buf, ARRAYSIZE(buf), "%u", fileStat.st_size);
+                    snprintf(buf, std::size(buf), "%u", fileStat.st_size);
                     inList.push(buf);
                 }
                 else
@@ -793,7 +795,9 @@ void PushParts(StringQueue& inList, const char* pPushArgs, const char* file)
     }
 }
 
+#ifdef _MSC_VER
 #pragma warning(disable : 4706) // assignment within conditional expression
+#endif
 // ---------------------------------------------------------------------------
 static void FillListStr(
         StringQueue& inList,
@@ -828,7 +832,7 @@ static void FillListStream(
         sep = '\n';
 
     char buf[4096];
-    while (in.getline(buf, ARRAYSIZE(buf), sep).good())
+    while (in.getline(buf, std::size(buf), sep).good())
     {
         PushParts(inList, pushArgs, buf);
         // inList.push(buf);
@@ -952,7 +956,7 @@ int LLPrintf::Run(const char* cmdOpts, int argc, const char* pDirs[])
     time_t    now;
     struct tm today;
     time(&now);
-    localtime_s(&today, &now);
+    LLLocalTime(&now, &today);
 
     if (argc == 0 && *cmdOpts == '\0')
         cmdOpts = "?";
@@ -1120,7 +1124,7 @@ int LLPrintf::Run(const char* cmdOpts, int argc, const char* pDirs[])
 
         case 'z':   // gmt (z) time
             m_gmt = true;
-            gmtime_s(&today, &now);
+            LLGmTime(&now, &today);
         case 'l':   // local time
         case 't':
             cmdOpts = LLSup::ParseString(cmdOpts+1, m_timeFmt, sMissingTimeMsg);
@@ -1129,12 +1133,12 @@ int LLPrintf::Run(const char* cmdOpts, int argc, const char* pDirs[])
                 _invalid_parameter_handler oldHandler;
                 oldHandler = _set_invalid_parameter_handler(InvalidParameterHandler);
 
-                if (strftime(obuf, ARRAYSIZE(obuf), m_timeFmt, &today) > 0)
+                if (strftime(obuf, std::size(obuf), m_timeFmt, &today) > 0)
                     LLMsg::Out() <<  obuf;
 
                 _set_invalid_parameter_handler(oldHandler);
 
-                localtime_s(&today, &now);
+                LLLocalTime(&now, &today);
             }
             break;
 
@@ -1335,7 +1339,7 @@ int LLPrintf::ProcessEntry(
                 inList.push(ChangeCase(m_srcPath, caseFold));
                 break;
             case 's':
-                _snprintf(buf, ARRAYSIZE(buf), "%d", pFileData->nFileSizeLow);
+                snprintf(buf, std::size(buf), "%d", pFileData->nFileSizeLow);
                 inList.push(ChangeCase(buf, caseFold));
                 break;
             }
@@ -1428,7 +1432,7 @@ size_t LLPrintf::PrintFile(
 			inList.push(ChangeCase(srcPath, caseFold));
 			break;
 		case 's':
-			_snprintf(buf, ARRAYSIZE(buf), "%d", pFileData->nFileSizeLow);
+			snprintf(buf, std::size(buf), "%d", pFileData->nFileSizeLow);
 			inList.push(ChangeCase(buf, caseFold));
 			break;
 		}

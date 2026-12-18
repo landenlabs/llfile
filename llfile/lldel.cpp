@@ -362,13 +362,13 @@ int LLDel::ProcessEntry(
         // starting directory '.' last; removing it fails (it's our own cwd) and used to fall into
         // the in-use path below, which schedules a delete-on-reboot when running elevated.
         char fullPath[MAX_PATH], cwd[MAX_PATH];
-        if (GetFullPathName(m_srcPath, ARRAYSIZE(fullPath), fullPath, NULL) != 0 &&
-            GetCurrentDirectory(ARRAYSIZE(cwd), cwd) != 0)
+        if (GetFullPathName(m_srcPath, std::size(fullPath), fullPath, NULL) != 0 &&
+            GetCurrentDirectory(std::size(cwd), cwd) != 0)
         {
             auto trimSlash = [](char* p) { size_t n = strlen(p); if (n > 0 && LLPath::IsSlash(p[n-1])) p[n-1] = '\0'; };
             trimSlash(fullPath);
             trimSlash(cwd);
-            if (_stricmp(fullPath, cwd) == 0)
+            if (LLStrICmp(fullPath, cwd) == 0)
                 return sIgnore;
         }
     }
@@ -458,7 +458,7 @@ int LLDel::ProcessEntry(
                             if (m_echo)
                             {
                                 char errBuf[LL_MAX_PATH];
-                                strerror_s(errBuf, sizeof(errBuf), errno);
+                                LLStrError(errBuf, sizeof(errBuf), errno);
                                 SetColor(LLDel::sConfig.m_colorError);
                                 ErrorMsg() << " rmdir " << " error " << errBuf << " on " << m_srcPath << std::endl;
                                 SetColor(LLDel::sConfig.m_colorNormal);
@@ -503,14 +503,14 @@ int LLDel::ProcessEntry(
                     if (rmErr != 0)
                     {
                         WCHAR wBuf[LL_MAX_PATH];
-                        WCHAR* wPath = DirectoryScan::getFullName_W(pDir, strlen(pDir), pFileData, wBuf, ARRAYSIZE(wBuf));
+                        WCHAR* wPath = DirectoryScan::getFullName_W(pDir, strlen(pDir), pFileData, wBuf, std::size(wBuf));
 
                         if (m_echo)
                         {
                             std::string errmsg = LLMsg::GetErrorMsg(GetLastError());
 
                             char errBuf[LL_MAX_PATH];
-                            strerror_s(errBuf, sizeof(errBuf), _doserrno);
+                            LLStrError(errBuf, sizeof(errBuf), _doserrno);
                             SetColor(LLDel::sConfig.m_colorError);
                             if (rmErr == ESRCH || rmErr == ENOENT) {
                                 if (wPath != nullptr) {

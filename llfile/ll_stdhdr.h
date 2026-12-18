@@ -30,7 +30,9 @@
 
 #pragma once
 
+#ifdef _MSC_VER
 #pragma warning (disable:4100 4189 4267 4365 4514 4571 4625 4626 4640 4668 4710 4820 498 26493 26462 26496 26446 26485 4464)
+#endif
 #include <string>
 #include <iosfwd>
 

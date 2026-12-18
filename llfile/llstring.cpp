@@ -70,7 +70,9 @@ char* PadLeft(char* str, size_t maxLen, size_t padLen, char padChr)
 }
 
 //  warning C4706: assignment within conditional expression, line #56
+#ifdef _MSC_VER
 #pragma warning (disable : 4706)
+#endif
 
 //-----------------------------------------------------------------------------
 char* TrimString(char* str)

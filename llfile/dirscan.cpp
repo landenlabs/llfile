@@ -36,7 +36,9 @@
 // #include "llsupport.h"
 #include "llpath.h"
 
+#ifdef _MSC_VER
 #pragma warning(disable : 4706) // assignment within conditional expression
+#endif
 
 // Initialize static members
 //
@@ -317,8 +319,8 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
     size_t  fileCnt = 0;
     size_t  dirLen = strlen(m_dir);
 
-    strcat_s(m_dir, ARRAYSIZE(m_dir), sDirSlash);
-    strcat_s(m_dir, ARRAYSIZE(m_dir), "*");
+    LLStrCat(m_dir, std::size(m_dir), sDirSlash);
+    LLStrCat(m_dir, std::size(m_dir), "*");
     RemoveDup(m_dir+1, sDirChr);      // Okay for \\ to appear in front, remove others.
 
     // Start searching for folder (directories), starting with srcdir directory.
@@ -364,7 +366,7 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
                             m_add_cb(m_cb_data, m_dir, &FileData, depth);
 
                         m_dir[dirLen] = sDirChr;
-                        strcpy_s(m_dir + dirLen +1, ARRAYSIZE(m_dir) - dirLen - 1, FileData.cFileName);
+                        LLStrCopy(m_dir + dirLen +1, std::size(m_dir) - dirLen - 1, FileData.cFileName);
                         fileCnt += GetFilesInDirectory(depth+1);
                         m_dir[dirLen] = '\0';
                     }
@@ -387,7 +389,7 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
                     // Try and get alternate short name for files with restricted characters. 
                     // Did not work !
                     char filePath[LL_MAX_PATH];
-                    sprintf_s(filePath, ARRAYSIZE(filePath), "%s\\%s", m_dir, FileData.cFileName);
+                    snprintf(filePath, std::size(filePath), "%s\\%s", m_dir, FileData.cFileName);
                     int shortLen = GetShortPathName(filePath, NULL, 0);
                     char shortPath[LL_MAX_PATH];
                     shortLen = GetShortPathName(filePath, shortPath, shortLen);
@@ -437,7 +439,7 @@ WCHAR* DirectoryScan::getFullName_W(const char* inDir, size_t inDirLen, const LL
     lstring filename = pFileData->cFileName;
     for (int flen = filename.length()-1; flen > 3; flen--) {
         lstring filenamePart = filename.substr(0, flen) + "*";
-        strcpy_s(bufMB + inDirLen + 1, ARRAYSIZE(bufMB) - inDirLen - 1, filenamePart);
+        LLStrCopy(bufMB + inDirLen + 1, std::size(bufMB) - inDirLen - 1, filenamePart);
         size_t wLen = 0;
         mbstowcs_s(&wLen, dstW, dstSizeW, bufMB, dstSizeW);
         WIN32_FIND_DATAW FileDataW;
@@ -465,7 +467,7 @@ void DirectoryScan::Init(
     if (pCwd == NULL)
     {
 #if 1
-        GetCurrentDirectory(ARRAYSIZE(currentDir), currentDir);
+        GetCurrentDirectory(std::size(currentDir), currentDir);
         pCwd = currentDir;
 #else
         pCwd = ".\\";
@@ -551,7 +553,7 @@ void DirectoryScan::Init(
     if (*pBegDir)
         m_fileFilter = pBegDir;
 
-    strcpy_s(m_dir, ARRAYSIZE(m_dir), defDir);
+    LLStrCopy(m_dir, std::size(m_dir), defDir);
 
     if (m_disableWow64Redirection)
         Wow64DisableWow64FsRedirection(&m_oldWow64Redirection);
@@ -563,9 +565,9 @@ void DirectoryScan::Init(
 bool DirectoryScan::IsSameFile(const char* path1, const char* path2)
 {
     char fullPath1[LL_MAX_PATH];
-    DWORD len1 = GetFullPathName(path1, ARRAYSIZE(fullPath1), fullPath1, NULL);
+    DWORD len1 = GetFullPathName(path1, std::size(fullPath1), fullPath1, NULL);
     char fullPath2[LL_MAX_PATH];
-    DWORD len2 = GetFullPathName(path2, ARRAYSIZE(fullPath2), fullPath2, NULL);
+    DWORD len2 = GetFullPathName(path2, std::size(fullPath2), fullPath2, NULL);
 
     if (len1 == 0 || len2 == 0)
         return false;   // Bad paths.
@@ -582,7 +584,7 @@ bool DirectoryScan::IsSameFile(const char* path1, const char* path2)
 std::string DirectoryScan::GetFullPath(const char* path)
 {
     char fullPath[LL_MAX_PATH];
-    DWORD len = GetFullPathName(path, ARRAYSIZE(fullPath), fullPath, NULL);
+    DWORD len = GetFullPathName(path, std::size(fullPath), fullPath, NULL);
     if (len != 0)
         return std::string(fullPath);
     else

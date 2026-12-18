@@ -161,7 +161,7 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
 
     // Get current directory as default starting point.
     char currentDir[LL_MAX_PATH];
-    GetCurrentDirectory(ARRAYSIZE(currentDir), currentDir);
+    GetCurrentDirectory(std::size(currentDir), currentDir);
     m_pCwd = currentDir;
  
 
@@ -271,10 +271,10 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
         FILE* fin = stdin;
 
         if (strcmp(m_inFile.c_str(), "-") == 0 ||
-            0 == fopen_s(&fin, m_inFile.c_str(), "rt"))
+            0 == LLFOpen(&fin, m_inFile.c_str(), "rt"))
         {
             char fileName[LL_MAX_PATH];
-            while (fgets(fileName, ARRAYSIZE(fileName), fin))
+            while (fgets(fileName, std::size(fileName), fin))
             {
                 TrimString(fileName);       // remove extra space or control characters.
                 if (*fileName == '\0')
@@ -297,7 +297,7 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
             const char* sExeExtn[] = { "", ".exe", ".bat", ".cmd", ".com", ".ps1" };
             if (pos == std::string::npos) {
                 pos = lookFor.length();
-                extCnt = ARRAYSIZE(sExeExtn);
+                extCnt = std::size(sExeExtn);
             }
             unsigned len = 0;
             for (unsigned idx = 0; idx < extCnt; idx++) {
@@ -449,7 +449,7 @@ static std::ostream& Format(std::ostream& out, const LLFileTime& utcFT)
 // ---------------------------------------------------------------------------
 const char* relative(const char* fullPath, const char* cwd) {
     unsigned cwdLen = strlen(cwd);
-    return (_strnicmp(fullPath, cwd, cwdLen) == 0)
+    return (LLStrNICmp(fullPath, cwd, cwdLen) == 0)
         ? fullPath + cwdLen + 1
         : fullPath;
 }

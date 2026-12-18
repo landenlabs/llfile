@@ -28,7 +28,9 @@
 // CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //-----------------------------------------------------------------------------
 
+#ifdef _MSC_VER
 #pragma warning(disable: 4477)	// sprintf fmt %s requires char*
+#endif
 
 #include <iomanip>
 #include <assert.h>
@@ -148,18 +150,18 @@ DWORD SHARE_ALL = FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE;
 // ---------------------------------------------------------------------------
 static bool CmpMatchName(const LLDirEntry* p1, const LLDirEntry* p2, unsigned levels)
 {
-    bool equal = (_stricmp(p1->filenameLStr, p2->filenameLStr) == 0);
+    bool equal = (LLStrICmp(p1->filenameLStr, p2->filenameLStr) == 0);
     if (levels == 0 || !equal)
         return equal;
-    return (_stricmp(p1->szDir+p1->baseDirLen, p2->szDir+p2->baseDirLen) == 0);
+    return (LLStrICmp(p1->szDir+p1->baseDirLen, p2->szDir+p2->baseDirLen) == 0);
 }
 
 // ---------------------------------------------------------------------------
 static bool CmpMatchPath(const LLDirEntry* p1, const LLDirEntry* p2, unsigned /* levels */)
 {
-    if (_stricmp(p1->filenameLStr, p2->filenameLStr) == 0)
+    if (LLStrICmp(p1->filenameLStr, p2->filenameLStr) == 0)
     {
-        return (_stricmp(p1->szDir+p1->baseDirLen, p2->szDir+p2->baseDirLen) == 0);
+        return (LLStrICmp(p1->szDir+p1->baseDirLen, p2->szDir+p2->baseDirLen) == 0);
     }
 
     return false;
@@ -475,7 +477,7 @@ int LLCmp::Run(const char* cmdOpts, int argc, const char* pDirs[])
         LLMsg::Out() << "                             MD5, FileSize, File\n";
         while (pDirEntry)
         {
-			LLPath::JoinBuf(filePath, ARRAYSIZE(filePath), pDirEntry->szDir, pDirEntry->filenameLStr);
+			LLPath::JoinBuf(filePath, std::size(filePath), pDirEntry->szDir, pDirEntry->filenameLStr);
             if ( !LLSup::PatternListMatches(m_excludeList, filePath) &&
 				LLSup::PatternListMatches(m_includeFileList, pDirEntry->filenameLStr, true) &&
                 LLSup::CompareRhsBits(pDirEntry->dwFileAttributes, m_onlyRhs))
@@ -722,8 +724,8 @@ LLCmp::CompareResult LLCmp::CompareDataBinary(
                         compareInfo.differAt = filePos + idx;
                         compareInfo.diffCnt++;
                         DWORD whIdx = DWORD(compareInfo.differAt/whereSize);
-                        if (whIdx >= ARRAYSIZE(compareInfo.whereCnt))
-                            whIdx = ARRAYSIZE(compareInfo.whereCnt) - 1;   // fileSize2 not a multiple of 100 - clamp bucket
+                        if (whIdx >= std::size(compareInfo.whereCnt))
+                            whIdx = std::size(compareInfo.whereCnt) - 1;   // fileSize2 not a multiple of 100 - clamp bucket
                         compareInfo.whereCnt[whIdx]++;
 
                         if (quitAfter != 0)
@@ -870,7 +872,7 @@ std::ostream& LLCmp::PrintPath(const char* msg, const LLDirEntry* dirEntry0, con
 
 	LLMsg::Out() << msg;
 
-	LLPath::JoinBuf(filePath, ARRAYSIZE(filePath),
+	LLPath::JoinBuf(filePath, std::size(filePath),
 		dirEntry0->szDir,
 		dirEntry0->filenameLStr);
 	m_dirSort.m_fillFindData(fileData, *dirEntry0, m_dirSort);
@@ -878,7 +880,7 @@ std::ostream& LLCmp::PrintPath(const char* msg, const LLDirEntry* dirEntry0, con
         LLPrintf::PrintFile(m_pushArgs, m_printFmt, dirEntry0->szDir, filePath, &fileData, depth);
 
 	LLMsg::Out() << ", ";
-	LLPath::JoinBuf(filePath, ARRAYSIZE(filePath),
+	LLPath::JoinBuf(filePath, std::size(filePath),
 		dirEntry1->szDir,
 		dirEntry1->filenameLStr);
 	m_dirSort.m_fillFindData(fileData, *dirEntry1, m_dirSort);
@@ -898,13 +900,13 @@ int LLCmp::CompareFileData(DirEntryList& dirEntryList)
     if (dirEntryList.size() == 0)
         return resultStatus;
 
-    bool isLeft = (_strnicmp(m_dirs[0].c_str(),  dirEntryList[0]->szDir, m_dirs[0].length()) == 0);
+    bool isLeft = (LLStrNICmp(m_dirs[0].c_str(),  dirEntryList[0]->szDir, m_dirs[0].length()) == 0);
 
     if (dirEntryList.size() == 1 && m_matchMode == eNameAndData)
     {
         if ((isLeft && m_showSkipLeft) || ( !isLeft && m_showSkipRight))
         {
-            LLPath::JoinBuf(filePath1, ARRAYSIZE(filePath1),
+            LLPath::JoinBuf(filePath1, std::size(filePath1),
                 dirEntryList[0]->szDir,
                 dirEntryList[0]->filenameLStr);
             LLMsg::Out() << "Skip, " << filePath1 << std::endl;
@@ -916,10 +918,10 @@ int LLCmp::CompareFileData(DirEntryList& dirEntryList)
 
     for (size_t fileIdx = 1; fileIdx < dirEntryList.size(); fileIdx++)
     {
-        LLPath::JoinBuf(filePath1, ARRAYSIZE(filePath1),
+        LLPath::JoinBuf(filePath1, std::size(filePath1),
             dirEntryList[0]->szDir,
             dirEntryList[0]->filenameLStr);
-        LLPath::JoinBuf(filePath2, ARRAYSIZE(filePath2),
+        LLPath::JoinBuf(filePath2, std::size(filePath2),
             dirEntryList[fileIdx]->szDir,
             dirEntryList[fileIdx]->filenameLStr);
 
@@ -932,7 +934,7 @@ int LLCmp::CompareFileData(DirEntryList& dirEntryList)
         int group = 3;
         cmpResults.imbue(std::locale(std::locale(), new numfmt<char>(sep, group)));
 
-        isLeft = (_strnicmp(m_dirs[0].c_str(),  dirEntryList[0]->szDir, m_dirs[0].length()) == 0);
+        isLeft = (LLStrNICmp(m_dirs[0].c_str(),  dirEntryList[0]->szDir, m_dirs[0].length()) == 0);
 
         bool okayToSkip = ((isLeft && m_showSkipLeft) || ( !isLeft && m_showSkipRight));
 
@@ -1104,7 +1106,7 @@ int LLCmp::CompareFileSpecs(DirEntryList& dirEntryList)
     if (dirEntryList.size() == 0)
         return sIgnore;
 
-    LLPath::JoinBuf(filePath0, ARRAYSIZE(filePath0),
+    LLPath::JoinBuf(filePath0, std::size(filePath0),
             dirEntryList[0]->szDir,
             dirEntryList[0]->filenameLStr);
     LLFindData fileData0;
@@ -1113,7 +1115,7 @@ int LLCmp::CompareFileSpecs(DirEntryList& dirEntryList)
     bool allEqual = true;
     bool allDiff = true;
     bool isSkip = false;
-    bool isLeft = (_strnicmp(m_dirs[0].c_str(),  dirEntryList[0]->szDir, m_dirs[0].length()) == 0);
+    bool isLeft = (LLStrNICmp(m_dirs[0].c_str(),  dirEntryList[0]->szDir, m_dirs[0].length()) == 0);
     bool okayToSkip = ((isLeft && m_showSkipLeft) || ( !isLeft && m_showSkipRight));
 
     if (dirEntryList.size() == 1)
@@ -1165,7 +1167,7 @@ int LLCmp::CompareFileSpecs(DirEntryList& dirEntryList)
 
     for (size_t fileIdx = 1; fileIdx < dirEntryList.size(); fileIdx++)
     {
-        LLPath::JoinBuf(filePathN, ARRAYSIZE(filePath0),
+        LLPath::JoinBuf(filePathN, std::size(filePath0),
             dirEntryList[fileIdx]->szDir,
             dirEntryList[fileIdx]->filenameLStr);
         m_dirSort.m_fillFindData(fileDataN, *dirEntryList[fileIdx], m_dirSort);
@@ -1326,7 +1328,7 @@ const char* CompareDirLevels::GetDir(const LLDirEntry* pDirEnt)
     const char* pDirStr = pDirEnt->szDir;
     for (unsigned dirIdx = 0; dirIdx != s_dirs.size(); dirIdx++)
     {
-        if (_strnicmp(s_dirs[dirIdx].c_str(), pDirStr,  s_dirs[dirIdx].length()) == 0)
+        if (LLStrNICmp(s_dirs[dirIdx].c_str(), pDirStr,  s_dirs[dirIdx].length()) == 0)
         {
             pDirStr += s_dirs[dirIdx].length();
             if (*pDirStr != LLPath::sDirChr())
@@ -1356,15 +1358,15 @@ bool CompareDirLevels::Compare(LLDirEntry* pDirEnt1, LLDirEntry* pDirEnt2)
     // Also add s_dir list to this sorting object to peel off the root directories.
 
 
-    int nameCmp =  _stricmp(pDirEnt1->filenameLStr, pDirEnt2->filenameLStr);
+    int nameCmp =  LLStrICmp(pDirEnt1->filenameLStr, pDirEnt2->filenameLStr);
 	
 	if (nameCmp == 0)
 	{
 		const char* pDir1 = GetDir(pDirEnt1);
 		const char* pDir2 = GetDir(pDirEnt2);
-		nameCmp = _stricmp(pDir1, pDir2);
+		nameCmp = LLStrICmp(pDir1, pDir2);
 	}
-    int fullCmp =  (nameCmp != 0) ? nameCmp : _stricmp(pDirEnt1->szDir, pDirEnt2->szDir);
+    int fullCmp =  (nameCmp != 0) ? nameCmp : LLStrICmp(pDirEnt1->szDir, pDirEnt2->szDir);
     return fullCmp < 0;
 }
 
@@ -1436,7 +1438,7 @@ void  LLCmp::DoCmp(CmpMatch cmpMatch)
         pDirEntry = m_dirSort.m_pFirst;
         while (pDirEntry)
         {
-			LLPath::JoinBuf(filePath, ARRAYSIZE(filePath), pDirEntry->szDir, pDirEntry->filenameLStr);
+			LLPath::JoinBuf(filePath, std::size(filePath), pDirEntry->szDir, pDirEntry->filenameLStr);
 
             if ( !LLSup::PatternListMatches(m_excludeList, filePath) &&
                 LLSup::PatternListMatches(m_includeFileList, pDirEntry->filenameLStr, true) &&
@@ -1498,7 +1500,7 @@ void  LLCmp::DoCmp(CmpMatch cmpMatch)
 
             do
             {
-				LLPath::JoinBuf(filePath, ARRAYSIZE(filePath), pDirEntry->szDir, pDirEntry->filenameLStr);
+				LLPath::JoinBuf(filePath, std::size(filePath), pDirEntry->szDir, pDirEntry->filenameLStr);
                 if ( !LLSup::PatternListMatches(m_excludeList, filePath) &&
 					LLSup::PatternListMatches(m_includeFileList, pDirEntry->filenameLStr, true) &&
                     LLSup::CompareRhsBits(pDirEntry->dwFileAttributes, m_onlyRhs))

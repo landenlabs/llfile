@@ -118,7 +118,7 @@ bool PrintVersionStrings(std::ostream& out, const char* filePath) {
         const char* keys[] = {"CompanyName", "LegalTrademarks", "FileDescription", "Comments", "OriginalFileName", "FileVersion", "LegalCopyright", "ProductName", "ProductVersion"};
 
         for (auto key : keys) {
-            sprintf_s(subBlock, "\\StringFileInfo\\%04x%04x\\%s",
+            snprintf(subBlock, sizeof(subBlock), "\\StringFileInfo\\%04x%04x\\%s",
                        lpTranslate[0].wLanguage, lpTranslate[0].wCodePage, key);
 
             const char* lpBuffer = NULL;
@@ -278,11 +278,11 @@ bool PrintZoneInfo(std::ostream& out, const char* filePath) {
     std::string line;
     while (std::getline(lines, line)) {
         line = TrimEol(line);
-        if (_strnicmp(line.c_str(), "ZoneId=", 7) == 0)
+        if (LLStrNICmp(line.c_str(), "ZoneId=", 7) == 0)
             zoneId = line.substr(7);
-        else if (_strnicmp(line.c_str(), "HostUrl=", 8) == 0)
+        else if (LLStrNICmp(line.c_str(), "HostUrl=", 8) == 0)
             hostUrl = line.substr(8);
-        else if (_strnicmp(line.c_str(), "ReferrerUrl=", 12) == 0)
+        else if (LLStrNICmp(line.c_str(), "ReferrerUrl=", 12) == 0)
             referrerUrl = line.substr(12);
     }
 
@@ -290,7 +290,7 @@ bool PrintZoneInfo(std::ostream& out, const char* filePath) {
     if (!zoneId.empty()) {
         int zone = atoi(zoneId.c_str());
         out << " ZoneId=" << zoneId;
-        if (zone >= 0 && zone < (int)ARRAYSIZE(sZoneNames))
+        if (zone >= 0 && zone < (int)std::size(sZoneNames))
             out << " (" << sZoneNames[zone] << ")";
     }
     out << std::endl;
@@ -359,7 +359,7 @@ bool PrintElevationInfo(std::ostream& out, const char* filePath) {
         else if (level == "asInvoker")
             desc = " (no elevation)";
         out << "\tElevation: " << (level.empty() ? "unknown" : level) << desc << std::endl;
-        if (_stricmp(uiAccess.c_str(), "true") == 0)
+        if (LLStrICmp(uiAccess.c_str(), "true") == 0)
             out << "\tUIAccess: true\n";
     }
 

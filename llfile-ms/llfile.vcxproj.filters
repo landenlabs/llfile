@@ -54,9 +54,6 @@
     <ClCompile Include="..\llfile\llsupport.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="..\llfile\LocaleFmt.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="..\llfile\Compress\compress.cpp">
       <Filter>compress</Filter>
     </ClCompile>
@@ -76,9 +73,6 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\llfile\llmsg.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
-    <ClCompile Include="..\llfile\getopt.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="..\llfile\hash.cpp">
@@ -102,9 +96,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\llfile\dirscan.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\llfile\getopt.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\llfile\llcmp.h">
@@ -135,9 +126,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\llfile\llsupport.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="..\llfile\LocaleFmt.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="..\llfile\Compress\minilzo.h">

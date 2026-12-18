@@ -75,8 +75,8 @@ int CompareDataExtInc(const LLDirEntry* pDirLeft, const LLDirEntry* pDirRight)
             return CompareDataNameInc(pDirLeft, pDirRight);
         return (pLeftExt == 0) ? -1 : 1;
     }
-    int diffExt = _stricmp(pLeftExt, pRightExt);
-    return diffExt ? diffExt : _stricmp(pDirLeft->filenameLStr, pDirRight->filenameLStr);
+    int diffExt = LLStrICmp(pLeftExt, pRightExt);
+    return diffExt ? diffExt : LLStrICmp(pDirLeft->filenameLStr, pDirRight->filenameLStr);
 }
 
 // ---------------------------------------------------------------------------
@@ -88,7 +88,7 @@ int CompareDataExtDec(const LLDirEntry* pDirLeft, const LLDirEntry* pDirRight)
 // ---------------------------------------------------------------------------
 int CompareDataNameInc(const LLDirEntry* pDirLeft, const LLDirEntry* pDirRight)
 {
-    return _stricmp(pDirLeft->filenameLStr, pDirRight->filenameLStr);
+    return LLStrICmp(pDirLeft->filenameLStr, pDirRight->filenameLStr);
 }
 
 // ---------------------------------------------------------------------------
@@ -100,9 +100,9 @@ int CompareDataNameDec(const LLDirEntry* pDirLeft, const LLDirEntry* pDirRight)
 // ---------------------------------------------------------------------------
 int CompareDataPathInc(const LLDirEntry* pDirLeft, const LLDirEntry* pDirRight)
 {
-    // int dirCmp = _stricmp(pDirLeft->szDir, pDirRight->szDir);
-    // return (dirCmp == 0) ? _stricmp(pDirLeft->filenameLStr, pDirRight->filenameLStr) : dirCmp;
-    return _stricmp(pDirLeft->filenameLStr, pDirRight->filenameLStr);
+    // int dirCmp = LLStrICmp(pDirLeft->szDir, pDirRight->szDir);
+    // return (dirCmp == 0) ? LLStrICmp(pDirLeft->filenameLStr, pDirRight->filenameLStr) : dirCmp;
+    return LLStrICmp(pDirLeft->filenameLStr, pDirRight->filenameLStr);
 }
 
 // ---------------------------------------------------------------------------
@@ -555,7 +555,7 @@ void LLDirSort::ShowSorted(DirCb dirCb, void* cbData)
     while (pDirEntry)
     {
         // Copy sorted data in to findData structure
-        strncpy_s(findData.cFileName, ARRAYSIZE(findData.cFileName), pDirEntry->filenameLStr, _TRUNCATE);
+        LLStrCopy(findData.cFileName, std::size(findData.cFileName), pDirEntry->filenameLStr);
         findData.dwFileAttributes = pDirEntry->dwFileAttributes;
         m_fillFindData(findData, *pDirEntry, *this);
 

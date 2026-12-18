@@ -64,6 +64,16 @@ public:
     }
 
     // Return true if path points to a file.
+    // Drive and directory of path, up to and including the last separator ("" if none).
+    // Replaces _splitpath(path, nullptr, dir, ...), which dropped the drive.
+    static std::string GetDirectory(const char* path)
+    {
+        size_t pos = 0;
+        for (size_t idx = 0; path[idx] != '\0'; idx++)
+            if (IsSlash(path[idx]) || (idx == 1 && path[idx] == ':'))
+                pos = idx + 1;
+        return std::string(path, pos);
+    }
     static bool IsFile(const char* path) noexcept
     {
         const DWORD attr = GetFileAttributes(path);

@@ -423,9 +423,9 @@ std::ostream& LLDir::ShowAttributes(
             pWord = "Virtual";
 
         char wordPad[16];
-        strcpy_s(wordPad, ARRAYSIZE(wordPad), pWord);
+        LLStrCopy(wordPad, std::size(wordPad), pWord);
         wordPad[15] = '\0';
-        PadRight(wordPad, ARRAYSIZE(wordPad), 15, ' ');
+        PadRight(wordPad, std::size(wordPad), 15, ' ');
         out << wordPad;
     }
     else
@@ -508,9 +508,9 @@ bool LLDir::GetSoftLink(
         if (IsReparseTagMicrosoft(fileData.dwReserved0) != 0)
         {
             char fullFile[LL_MAX_PATH];
-            strcpy_s(fullFile, ARRAYSIZE(fullFile), pDir);
-            strcat_s(fullFile, ARRAYSIZE(fullFile), LLPath::sDirSlash);
-            strcat_s(fullFile, ARRAYSIZE(fullFile), fileData.cFileName);
+            LLStrCopy(fullFile, std::size(fullFile), pDir);
+            LLStrCat(fullFile, std::size(fullFile), LLPath::sDirSlash);
+            LLStrCat(fullFile, std::size(fullFile), fileData.cFileName);
 
             Handle reparseHnd =
                 CreateFile(fullFile, GENERIC_READ, FILE_SHARE_READ, NULL,
@@ -603,9 +603,9 @@ bool LLDir::ShowAlternateDataStreams(
     // DWORD fileAttribute = fileData.dwFileAttributes;
 
     char fullFile[LL_MAX_PATH];
-    strcpy_s(fullFile, ARRAYSIZE(fullFile), pDir);
-    strcat_s(fullFile, ARRAYSIZE(fullFile), LLPath::sDirSlash);
-    strcat_s(fullFile, ARRAYSIZE(fullFile), fileData.cFileName);
+    LLStrCopy(fullFile, std::size(fullFile), pDir);
+    LLStrCat(fullFile, std::size(fullFile), LLPath::sDirSlash);
+    LLStrCat(fullFile, std::size(fullFile), fileData.cFileName);
 
     Handle hFile =
         CreateFile(fullFile, GENERIC_READ, FILE_SHARE_READ, NULL,
@@ -1242,17 +1242,17 @@ int LLDir::DirFile(const char* fullFile, int depth)
     const char* namePos = LLPath::FindLastDirChr(fullFile);
     if (namePos != NULL)
     {
-        strncpy_s(dir, ARRAYSIZE(dir), fullFile, namePos - fullFile);
-        strcpy_s(name, ARRAYSIZE(name), namePos+1);
+        LLStrCopy(dir, std::size(dir), fullFile, namePos - fullFile);
+        LLStrCopy(name, std::size(name), namePos+1);
     }
     else
     {
-        GetCurrentDirectory(ARRAYSIZE(dir), dir);
-        strcpy_s(name, ARRAYSIZE(name), fullFile);
+        GetCurrentDirectory(std::size(dir), dir);
+        LLStrCopy(name, std::size(name), fullFile);
     }
 
     ClearMemory(&fileData, sizeof(fileData));
-    strcpy_s(fileData.cFileName, ARRAYSIZE(fileData.cFileName), name);
+    LLStrCopy(fileData.cFileName, std::size(fileData.cFileName), name);
 
     struct _stat64i32 fileStat;
     if (_stat(fullFile, &fileStat) == 0)
@@ -1395,7 +1395,7 @@ DWORD WINAPI MonitorDirThread(void* data)
                         time_t now;
                         struct tm today;
                         time(&now);
-                        localtime_s(&today, &now);
+                        LLLocalTime(&now, &today);
                         char obuf[512];
                         if (strftime(obuf, sizeof(obuf), "%m/%d/%y, %H:%M:%S, ", &today) > 0)
                             LLMsg::Out() <<  obuf;
@@ -1519,8 +1519,12 @@ void ColorEnd(bool colorOn, DWORD fileAttribute)
 }
 
 // ---------------------------------------------------------------------------
+#ifdef _MSC_VER
 #pragma warning(push)
+#endif
+#ifdef _MSC_VER
 #pragma warning(disable : 4996)
+#endif
 
 void LLDir::ShowHeader(const char* pDir, const LLFindData* pFileData)
 {
@@ -1532,19 +1536,19 @@ void LLDir::ShowHeader(const char* pDir, const LLFindData* pFileData)
     LLMsg::Out() << std::endl;
     LLMsg::Out() << " Directory:" << pDir << std::endl;
     if (m_showAttr)
-        LLMsg::Out() << PadRight(strcpy(pad, "Attributes"), ARRAYSIZE(pad), 15, ' ') << LLDir::sConfig.m_dirFieldSep;
+        LLMsg::Out() << PadRight(strcpy(pad, "Attributes"), std::size(pad), 15, ' ') << LLDir::sConfig.m_dirFieldSep;
     if (m_showCtime)
-        LLMsg::Out() << PadRight(strcpy(pad, "Creation"), ARRAYSIZE(pad), 20, ' ') << LLDir::sConfig.m_dirFieldSep;
+        LLMsg::Out() << PadRight(strcpy(pad, "Creation"), std::size(pad), 20, ' ') << LLDir::sConfig.m_dirFieldSep;
     if (m_showMtime)
-        LLMsg::Out() << PadRight(strcpy(pad, "Modification"), ARRAYSIZE(pad), 20, ' ') << LLDir::sConfig.m_dirFieldSep;
+        LLMsg::Out() << PadRight(strcpy(pad, "Modification"), std::size(pad), 20, ' ') << LLDir::sConfig.m_dirFieldSep;
     if (m_showAtime)
-        LLMsg::Out() << PadRight(strcpy(pad, "Access"), ARRAYSIZE(pad), 20, ' ') << LLDir::sConfig.m_dirFieldSep;
+        LLMsg::Out() << PadRight(strcpy(pad, "Access"), std::size(pad), 20, ' ') << LLDir::sConfig.m_dirFieldSep;
     if (m_showSize)
-        LLMsg::Out() << PadLeft(strcpy(pad, "Size"), ARRAYSIZE(pad), sConfig.m_fzWidth, ' ') << LLDir::sConfig.m_dirFieldSep;
+        LLMsg::Out() << PadLeft(strcpy(pad, "Size"), std::size(pad), sConfig.m_fzWidth, ' ') << LLDir::sConfig.m_dirFieldSep;
     if (m_showLink)
         LLMsg::Out() << "Lnk" << LLDir::sConfig.m_dirFieldSep;
     if (m_showFileId)
-        LLMsg::Out() << PadRight(strcpy(pad, " FileId"), ARRAYSIZE(pad), 9, ' ') << LLDir::sConfig.m_dirFieldSep;
+        LLMsg::Out() << PadRight(strcpy(pad, " FileId"), std::size(pad), 9, ' ') << LLDir::sConfig.m_dirFieldSep;
     // if (m_showStuff)
     //     LLMsg::Out() << LLDir::sConfig.m_dirFieldSep;
     if ( !m_showAttr && !m_quiet)
@@ -1558,7 +1562,9 @@ void LLDir::ShowHeader(const char* pDir, const LLFindData* pFileData)
     if ( !m_quiet)
         SetColor(sConfig.m_colorNormal);
 }
+#ifdef _MSC_VER
 #pragma warning(pop)
+#endif
 
 
 
@@ -1736,7 +1742,7 @@ int LLDir::ProcessEntry(
 
         if (m_chmod != 0)
         {
-            // sprintf_s(m_srcPath, sizeof(m_srcPath), "%s\\%s", pDir, pFileData->cFileName);
+            // snprintf(m_srcPath, sizeof(m_srcPath), "%s\\%s", pDir, pFileData->cFileName);
             if (_chmod(m_srcPath, m_chmod) == -1)
             {
                 perror(m_srcPath);
@@ -1758,7 +1764,7 @@ int LLDir::ProcessEntry(
         if (m_showHeader &&
             (strcmp(pDir, prevDir)!=0 || m_dirCount + m_fileCount == 0) )
         {
-            strcpy_s(prevDir, ARRAYSIZE(prevDir), pDir);
+            LLStrCopy(prevDir, std::size(prevDir), pDir);
             ShowHeader(pDir, pFileData);
         }
 
@@ -1795,7 +1801,7 @@ int LLDir::ProcessEntry(
             fileId.QuadPart = 0;
 
             BY_HANDLE_FILE_INFORMATION ByHandleFileInformation;
-            // sprintf_s(m_srcPath, sizeof(m_srcPath), "%s\\%s", pDir, pFileData->cFileName);
+            // snprintf(m_srcPath, sizeof(m_srcPath), "%s\\%s", pDir, pFileData->cFileName);
             Handle fileHnd =
                 CreateFile(m_srcPath, FILE_READ_ATTRIBUTES, 7, 0, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, 0);
             if (fileHnd.IsValid())
