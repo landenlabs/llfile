@@ -599,17 +599,11 @@ LONGLONG DirectoryScan::GetFileId(const char* srcFile)
     LARGE_INTEGER fileId;
     fileId.QuadPart = -1;
 
-    BY_HANDLE_FILE_INFORMATION ByHandleFileInformation;
-    LLHandle fileHnd =
-        CreateFile(srcFile, FILE_READ_ATTRIBUTES, 7, 0, OPEN_EXISTING, FILE_FLAG_NO_BUFFERING, 0);
-    if (fileHnd != INVALID_HANDLE_VALUE)
+    LLFileInfo fileInfo;
+    if (LLFs::GetFileInfo(srcFile, fileInfo, false))
     {
-        if (GetFileInformationByHandle(fileHnd, &ByHandleFileInformation))
-        {
-            fileId.LowPart  = ByHandleFileInformation.nFileIndexLow;
-            fileId.HighPart = ByHandleFileInformation.nFileIndexHigh;
-        }
-        CloseHandle(fileHnd);
+        fileId.LowPart  = fileInfo.nFileIndexLow;
+        fileId.HighPart = fileInfo.nFileIndexHigh;
     }
 
     return fileId.QuadPart;

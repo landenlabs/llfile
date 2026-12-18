@@ -198,7 +198,7 @@ std::ostream& Format(std::ostream& out, const LLFileTime& utcFT, bool localTz=tr
 
 
 // Get Fieinformation
-bool GetFileInfo(const char* path, BY_HANDLE_FILE_INFORMATION& fileInfo);
+bool GetFileInfo(const char* path, LLFileInfo& fileInfo);
 void ChangeAttributes(const lstring& srcPath, const std::set<char>& chattr);
 
 // Set Destination modify time to Source modify time.

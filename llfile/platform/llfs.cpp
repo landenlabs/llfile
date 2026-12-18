@@ -8,6 +8,35 @@
 #include "../llplatform.h"
 
 // ---------------------------------------------------------------------------
+bool LLFs::GetFileInfo(const char* path, LLFileInfo& info, bool allowDirs)
+{
+#ifdef HAVE_WIN
+    const DWORD SHARE_ALL = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+    HANDLE hnd = CreateFile(path, FILE_READ_ATTRIBUTES, SHARE_ALL, 0, OPEN_EXISTING,
+        allowDirs ? FILE_FLAG_BACKUP_SEMANTICS : 0, 0);
+    bool okay = (hnd != INVALID_HANDLE_VALUE) && GetFileInformationByHandle(hnd, &info) != 0;
+    if (hnd != INVALID_HANDLE_VALUE)
+        CloseHandle(hnd);
+    if (!okay)
+        memset(&info, 0, sizeof(info));
+    return okay;
+#endif
+}
+
+// ---------------------------------------------------------------------------
+bool LLFs::SetModTime(const char* path, const LLFileTime& utcTime)
+{
+#ifdef HAVE_WIN
+    HANDLE hnd = CreateFile(path, GENERIC_READ | FILE_WRITE_ATTRIBUTES, 0, NULL, OPEN_EXISTING, 0, NULL);
+    if (hnd == INVALID_HANDLE_VALUE)
+        return false;
+    bool okay = SetFileTime(hnd, NULL, NULL, &utcTime) != 0;
+    CloseHandle(hnd);
+    return okay;
+#endif
+}
+
+// ---------------------------------------------------------------------------
 LLAttr LLFs::GetAttributes(const char* path)
 {
 #ifdef HAVE_WIN

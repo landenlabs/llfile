@@ -327,7 +327,7 @@ int LLMove::ProcessEntry(
         }
     }
 
-    BY_HANDLE_FILE_INFORMATION dstFileInfo;
+    LLFileInfo dstFileInfo;
     bool dstExists = LLSup::GetFileInfo(m_dstPath, dstFileInfo);
     DWORD dstAttributes = dstFileInfo.dwFileAttributes;
 
@@ -343,7 +343,7 @@ int LLMove::ProcessEntry(
         unsigned dirPos = m_dstPath.rfind(LLPath::sDirChr());
         if (dirPos > 1 && m_dstPath[dirPos-1] != ':') {
             lstring dstDir = m_dstPath.substr(0, dirPos);
-            BY_HANDLE_FILE_INFORMATION dstDirInfo;
+            LLFileInfo dstDirInfo;
             bool dstDirExists = LLSup::GetFileInfo(dstDir, dstDirInfo);
             if (!dstDirExists) {
                 SetColor(FOREGROUND_RED); // TODO - add error color to LLMove::sConfig.m_colorError
@@ -354,7 +354,7 @@ int LLMove::ProcessEntry(
                 return sError;
             }
 
-            BY_HANDLE_FILE_INFORMATION srcFileInfo;
+            LLFileInfo srcFileInfo;
             bool srcExists = LLSup::GetFileInfo(m_srcPath, srcFileInfo);
             if (srcFileInfo.dwVolumeSerialNumber != dstDirInfo.dwVolumeSerialNumber) {
                 SetColor(FOREGROUND_RED); // TODO - add error color to LLMove::sConfig.m_colorError
@@ -501,7 +501,7 @@ int LLMove::ProcessEntry(
                 {
 					// Success. A hard link leaves the source in place by design; for a real move,
 					// a source that still exists means MoveFileEx copied but couldn't delete it.
-					BY_HANDLE_FILE_INFORMATION srcFileInfo;
+					LLFileInfo srcFileInfo;
 					bool srcExists = (m_moveFlags & MOVEFILE_CREATE_HARDLINK) == 0
 					    && LLSup::GetFileInfo(m_srcPath, srcFileInfo);
 					if (srcExists)

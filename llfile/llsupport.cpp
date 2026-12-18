@@ -492,7 +492,7 @@ int ReadFileList(
         return errno;
 
     char fileName[LL_MAX_PATH];
-    BY_HANDLE_FILE_INFORMATION fileInfo;
+    LLFileInfo fileInfo;
     LLFindData findData;
 
     while (fgets(fileName, std::size(fileName), fin))
@@ -520,10 +520,8 @@ int ReadFileList(
             pDir = fileName;
         }
 
-        // FILE_FLAG_BACKUP_SEMANTICS so directories in the list can be opened too.
-        Handle hFile = CreateFile(fullName, FILE_READ_ATTRIBUTES, 7, 0, OPEN_EXISTING,
-            FILE_FLAG_NO_BUFFERING | FILE_FLAG_BACKUP_SEMANTICS, 0);
-        if (hFile.IsValid() && GetFileInformationByHandle(hFile, &fileInfo) != 0)
+        // allowDirs so directories in the list can be opened too.
+        if (LLFs::GetFileInfo(fullName, fileInfo))
         {
             findData.dwFileAttributes = fileInfo.dwFileAttributes;
             findData.ftCreationTime = fileInfo.ftCreationTime;
@@ -607,7 +605,7 @@ int GetStringList(
 }
 
 //-----------------------------------------------------------------------------
-bool GetFileInfo(const char* path, BY_HANDLE_FILE_INFORMATION& fileInfo)
+bool GetFileInfo(const char* path, LLFileInfo& fileInfo)
 {
 	if (strcmp(path, "-") == 0)
 	{
@@ -615,22 +613,7 @@ bool GetFileInfo(const char* path, BY_HANDLE_FILE_INFORMATION& fileInfo)
 		return false;
 	}
 
-    bool okay = false;
-    DWORD SHARE_ALL = FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE;
-
-    Handle fileHnd = CreateFile(path, 0 /* GENERIC_READ */, SHARE_ALL, 0, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, 0);
-    bool  dstExists = fileHnd.IsValid();
-    if (dstExists)
-    {
-        if (GetFileInformationByHandle(fileHnd, &fileInfo) != FALSE)
-            okay = true;
-        else
-            ZeroMemory(&fileInfo, sizeof(fileInfo));
-
-        // CloseHandle(fileHnd);
-    }
-
-    return okay;
+    return LLFs::GetFileInfo(path, fileInfo);
 }
 
 //-----------------------------------------------------------------------------
@@ -654,70 +637,20 @@ void ChangeAttributes(const lstring& srcPath, const std::set<char>& chattr) {
    }
 }
 
-#if 0
-//-----------------------------------------------------------------------------
-bool SetFileModTime(const char *path)
-{
-    Handle fh = CreateFile(path, GENERIC_READ | FILE_WRITE_ATTRIBUTES, 0, NULL, OPEN_EXISTING, 0, NULL);
-    if (fh.NotValid())
-        return false;
-
-    LLFileTime modtime;
-
-    if (GetFileTime(fh, NULL, NULL, &modtime) != 0)
-    {
-        modtime = LLTime::NowUtc();
-        bool okay = (SetFileTime(fh, NULL, NULL, &modtime) != 0);
-        // CloseHandle(fh);
-        return okay;
-    }
-
-    return false;
-}
-#endif
-
 //-----------------------------------------------------------------------------
 bool SetFileModTime(const char* dstPath, const LLFileTime& fileUtcTime)
 {
-    Handle fh = CreateFile(dstPath, GENERIC_READ | FILE_WRITE_ATTRIBUTES, 0, NULL, OPEN_EXISTING, 0, NULL);
-    if (fh.NotValid())
-        return false;
-
-    bool okay = (SetFileTime(fh, NULL, NULL, &fileUtcTime) != 0);
-    // CloseHandle(fh);
-    return okay;
+    return LLFs::SetModTime(dstPath, fileUtcTime);
 }
 
 //-----------------------------------------------------------------------------
 // Set Destination modify time to Source modify time.
 bool SetFileModTime(const char* dstPath, const char* srcPath)
 {
-    Handle srcHnd = CreateFile(srcPath, GENERIC_READ, 0, NULL, OPEN_EXISTING, 0, NULL);
-    if (srcHnd.NotValid())
+    LLFileInfo srcFileInfo;
+    if (!LLFs::GetFileInfo(srcPath, srcFileInfo, false))
         return false;
-
-    LLFileTime modtime;
-
-    BY_HANDLE_FILE_INFORMATION srcFileInfo;
-    // if (GetFileTime(srcHnd, NULL, NULL, &modtime) != 0)
-    // {
-    if (GetFileInformationByHandle(srcHnd, &srcFileInfo))
-    {
-        modtime  = srcFileInfo.ftLastWriteTime;
-        // CloseHandle(srcHnd);
-
-        Handle dstHnd = CreateFile(dstPath, GENERIC_READ | FILE_WRITE_ATTRIBUTES, 0,
-                NULL, OPEN_EXISTING, 0, NULL);
-        if (dstHnd.NotValid())
-            return false;
-
-        bool okay = (SetFileTime(dstHnd, NULL, NULL, &modtime) != 0);
-        // CloseHandle(dstHnd);
-
-        return okay;
-    }
-
-    return false;
+    return LLFs::SetModTime(dstPath, srcFileInfo.ftLastWriteTime);
 }
 
 //-----------------------------------------------------------------------------

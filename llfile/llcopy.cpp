@@ -426,7 +426,7 @@ int LLCopy::ProcessEntry(
     }
 #endif
 
-    BY_HANDLE_FILE_INFORMATION dstFileInfo;
+    LLFileInfo dstFileInfo;
     bool dstExists = LLSup::GetFileInfo(m_dstPath, dstFileInfo);
     DWORD dstAttributes = dstFileInfo.dwFileAttributes;
 

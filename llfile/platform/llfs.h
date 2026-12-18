@@ -19,8 +19,21 @@
 #include <stdint.h>
 #include <string>
 
+#ifdef HAVE_WIN
+// Attributes, times, size, link count, volume and file index of an open file.
+// Phase 7 supplies a struct with the same field names.
+using LLFileInfo = BY_HANDLE_FILE_INFORMATION;
+#endif
+
 namespace LLFs
 {
+    // Information about a file or directory. On failure returns false and zeroes info.
+    // allowDirs=false fails for directories (GetFileId relies on that, see dirscan).
+    bool GetFileInfo(const char* path, LLFileInfo& info, bool allowDirs = true);
+
+    // Set the last-write time.
+    bool SetModTime(const char* path, const LLFileTime& utcTime);
+
     // Attributes of path, INVALID_FILE_ATTRIBUTES if it doesn't exist.
     LLAttr GetAttributes(const char* path);
     bool SetAttributes(const char* path, LLAttr attr);
