@@ -1,9 +1,24 @@
 # case: dir-recurse-R
 # run:  llfile -xd -~ -R dir1
 # cwd:  .
-exit=-1
+exit=4
 --- stdout
---- stderr
 
-Unknown command:R
-<no newline at end>
+
+ Directory:dir1
+Modification                     Size  A  File
+12/23/2020 04:24 PM                65     h.cpp
+12/30/2023 03:50 PM                 0  \  sub1
+
+ Directory:dir1\sub1
+Modification                     Size  A  File
+01/21/2021 09:01 AM                25     g.txt
+10/04/2023 01:59 PM                 0  \  deep1
+
+ Directory:dir1\sub1\deep1
+Modification                     Size  A  File
+02/19/2021 09:38 AM                13     f.txt
+03/20/2021 10:15 AM                10     f2.log
+
+;Directories:2 Files:4 TotalSize:113 
+--- stderr

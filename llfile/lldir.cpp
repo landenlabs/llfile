@@ -1085,6 +1085,10 @@ int LLDir::Run(const char* cmdOpts, int argc, const char* pDirs[])
             m_showWide = true;
             break;
 
+        case 'R':   // Recurse, same as -r (documented as "-r or -R")
+            m_dirScan.m_recurse = !m_dirScan.m_recurse;
+            break;
+
         case 'W':   // Watch directory, -W[admr]  or -W=[admr]
             {
                 m_watchDir = true;
