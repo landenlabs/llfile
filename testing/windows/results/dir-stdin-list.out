@@ -1,0 +1,18 @@
+# case: dir-stdin-list
+# run:  llfile -xd -~ -I=-
+# cwd:  .
+exit=3
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+01/10/2020 09:00 AM                45     a.txt
+03/08/2020 10:14 AM                90     c.log
+
+ Directory:dir1
+Modification                     Size  A  File
+<NOW>                 0     h.cpp
+
+;Directories:0 Files:3 TotalSize:135 
+--- stderr

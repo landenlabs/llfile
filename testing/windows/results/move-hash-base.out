@@ -1,0 +1,7 @@
+# case: move-hash-base
+# run:  llfile -xm dir1\sub1\*.txt emptyDir\#b.bak
+# cwd:  .
+exit=1
+--- stdout
+Move dir1\sub1\g.txt emptyDir\g.bak
+--- stderr

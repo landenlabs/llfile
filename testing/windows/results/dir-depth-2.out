@@ -1,0 +1,49 @@
+# case: dir-depth-2
+# run:  llfile -xd -~ -r -F -d=2
+# cwd:  .
+exit=19
+--- stdout
+
+
+ Directory:.\cmp\left
+Modification                     Size  A  File
+09/10/2021 01:57 PM                22     diff.txt
+01/04/2022 04:25 PM                14     leftonly.txt
+07/14/2021 12:43 PM                27     same.txt
+11/07/2021 03:11 PM                 7     size.txt
+04/30/2022 10:53 AM                 8     trail.txt
+03/03/2022 09:39 AM                15     ws.txt
+
+ Directory:.\cmp\left\sub
+Modification                     Size  A  File
+06/27/2022 12:07 PM                13     nested.txt
+
+ Directory:.\cmp\right
+Modification                     Size  A  File
+10/09/2021 02:34 PM                22     diff.txt
+02/02/2022 09:02 AM                15     rightonly.txt
+08/12/2021 01:20 PM                27     same.txt
+12/06/2021 03:48 PM                18     size.txt
+05/29/2022 11:30 AM                24     trail.txt
+04/01/2022 10:16 AM                14     ws.txt
+
+ Directory:.\cmp\right\sub
+Modification                     Size  A  File
+07/26/2022 12:44 PM                13     nested.txt
+
+ Directory:.\dir1\sub1
+Modification                     Size  A  File
+01/21/2021 09:01 AM                25     g.txt
+
+ Directory:.\dir1\sub1\deep1
+Modification                     Size  A  File
+02/19/2021 09:38 AM                13     f.txt
+03/20/2021 10:15 AM                10     f2.log
+
+ Directory:.\dir2\sub2
+Modification                     Size  A  File
+05/17/2021 11:29 AM                20     i.txt
+06/15/2021 12:06 PM                12     k.dat
+
+;Directories:0 Files:19 TotalSize:319 
+--- stderr

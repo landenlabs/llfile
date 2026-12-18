@@ -1,0 +1,14 @@
+# case: dir-pattern-question
+# run:  llfile -xd -~ ?.txt
+# cwd:  .
+exit=2
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+01/10/2020 09:00 AM                45     a.txt
+02/08/2020 09:37 AM                30     b.TXT
+
+;Directories:0 Files:2 TotalSize:75 
+--- stderr

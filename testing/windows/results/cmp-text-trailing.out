@@ -1,0 +1,10 @@
+# case: cmp-text-trailing
+# run:  llfile -xo -t -a left\trail.txt right\trail.txt
+# cwd:  cmp
+exit=0
+--- stdout
+Text Compare
+==, right\trail.txt, left\trail.txt
+
+ Equal Files:1 left\trail.txt, right\trail.txt
+--- stderr

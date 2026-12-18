@@ -1,0 +1,12 @@
+# case: exec-quote
+# run:  llfile -xe -Q "-c=cmd /c echo" "my file.txt"
+# cwd:  .
+exit=12
+--- stdout
+cmd /c echo ".\my file.txt"
+".\my file.txt"
+
+1 ExitOkay
+<TIME>
+<no newline at end>
+--- stderr

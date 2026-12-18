@@ -1,0 +1,56 @@
+# case: help-top
+# run:  llfile -?
+# cwd:  .
+exit=0
+--- stdout
+LLFile <VERSION>
+
+  Description:
+    LLFile is a collection of directory and file processing commands using a flexible pattern matching engine.
+
+  Web Site:
+    http://landenlabs.com/  
+
+  Commands:
+    Normally use use the -xi option to install the mapping to individual command short-cuts
+      LLFile -xi  
+    or use llfile -x<c> to use a command directly, for example:
+      LLFile -xg -G=Hello *.txt 
+
+  Short-cut file commands:
+    ld   or lldir      ; List Directory info 
+    cmp  or llcmp      ; Compare files or directories 
+    lc   or llcopy     ; Copy files 
+    lr   or lldel      ; Remove files 
+    lm   or llmove     ; Move (rename) files 
+    lf   or llfind     ; Find files 
+    lg   or llgrep     ; Grep find and replace 
+    le   or llexec     ; Execute command on files 
+    p    or printf     ; Print file names 
+    x    or llquery    ; Query (info) about executables 
+    s    or llsize     ; List device size 
+
+  Example:
+    ld                 ; List Directory information 
+    cmp file1 file2    ; Compare two files 
+    lc *.txt *1.bak    ; Copy files 
+
+  Command syntax (normally just use -xi and then use short-cut commands):
+    LLFile -x<c>
+
+  Where commands can be:
+     -xo      ; Compare
+     -xc      ; Copy
+     -xr      ; Delete
+     -xd      ; Dir
+     -xe      ; Execute
+     -xm      ; Move
+     -xf      ; Find
+     -xw      ; Where
+     -xp      ; Printf
+     -xg      ; Grep
+     -xx      ; Query
+     -xs      ; Size
+     -xi      ; Install
+     -xu      ; Uninstall
+--- stderr

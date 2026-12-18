@@ -1,0 +1,8 @@
+# case: dir-relative-age-find
+# run:  llfile -xf -t -~ *.log
+# cwd:  .
+exit=2
+--- stdout
+.\c.log
+.\dir1\sub1\deep1\f2.log
+--- stderr

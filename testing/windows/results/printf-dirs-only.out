@@ -1,0 +1,15 @@
+# case: printf-dirs-only
+# run:  llfile -xp -D -p=%s\n *
+# cwd:  .
+exit=12
+--- stdout
+
+.\attr
+.\cmp
+.\dir1
+.\dir2
+.\emptyDir
+.\grep
+.\intl
+.\links
+--- stderr

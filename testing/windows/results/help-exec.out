@@ -1,0 +1,76 @@
+# case: help-exec
+# run:  llfile -xe -?
+# cwd:  .
+exit=0
+--- stdout
+ Execute <VERSION>
+
+  Syntax:
+    [<switches>] -c "command" <Pattern>... 
+
+  Where switches are:
+   -?                  ; Show this help
+   -A=[nrhs]           ; Limit files by attribute (n=normal r=readonly, h=hidden, s=system)
+   -B=c                ; Add additional field separators to use with #n selection
+   -D                  ; Only process directories 
+   -e=[lgen]<value>[L<loopCnt> ;  Echo if exit status less, greater, equal notEqual to value 
+                       ;   Optionally continue Looping executing loopCnt while exit status okay 
+   -F                  ; Only process files 
+   -F=<filePat>,...    ; Limit to matching file patterns 
+   -f                  ; Force to execute on read-only files
+   -G=<grepPattern>    ; Execute only if file contains grepPattern 
+   -g=<grepOptions>    ;  default is search entire file, +n=first n lines 
+   -I=<file>           ; Read list of files from <file> or - for stdin 
+   -n                  ; No execution
+   -p                  ; prompt before executing command
+   -P=<srcPathPat>     ; RegEx pattern on source files full path, ex:-P=\\build\\.*[.]png  
+   -q                  ; Quiet, default is echo command
+   -Q                  ; Quote argument before executing 
+   -r                  ; Recurse into subdirectories
+   -X=<pathPat>,...    ; Exclude patterns  -X=*.lib,*.obj,*.exe
+                       ;  No space in patterns. Pattern applied against fullpath
+                       ;  So *\ma will exclude a directory ma or file ma 
+   -V                  ; verbose mode
+   -W[bta]=mseconds    ; Wait b=before,t=timeout,a=after milliseconds to exe commmand
+                       ;  Default for timeout -Wt=20000 
+   -Z=<op><value>       ; siZe op=(Greater|Less|Equal) value=num<units G|M|K>, ex -Zg100M 
+
+ Last argument:
+   -C=<count>          ; Number of files to append to command, default is 1 
+   -c=<command>        ; Execute command, default with file name append to command
+                       ; Use #<arg> to select parts of filename
+   WARNING: Remember to quote command if it has spaces. 
+            Also \" at the end of quoted command will not work, added another slash.
+              llexec -c "command arg1 \arg2 \arg3\\"  *.dat
+            Example to copy files and prefix destination name with save- 
+              llexec -F "-c=xcopy #q#f#q #qsave-#n#q"  
+            Example to prompt to set readonly attributes using attrib command 
+              llexec -p "-c=attrib +r " 
+            Example to change directory and execute command 
+              llecec -D "-c=cmd /c cd #d && p4 edit *" .\*\ 
+
+         #<arg> = where <arg> is a letter
+         d = directory
+         f = fullname include directories
+         b = base name
+         e = extension
+         n = base.ext 
+         l, u, c = lower, upper, captialize name for later use
+         q adds a quote 
+
+  Where Pattern is:
+    <file|Pattern> 
+    [<directory|pattern> \]... <file|Pattern|#n> 
+
+  Pattern:
+      * = zero or more characters
+      ? = any character
+
+  Examples:
+   Pipe output of ld into le to execute perforce edit on files 
+     ld -F=*.java -r .\ | le -I=- "-c=p4 edit "  
+   Loop trying to delete a file 
+     le -e=n0L100 "-c=lr foo.dat" 
+
+
+--- stderr

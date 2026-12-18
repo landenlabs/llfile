@@ -1,0 +1,25 @@
+# case: cmp-verbose
+# run:  llfile -xo -v left\* right\*
+# cwd:  cmp
+exit=6
+--- stdout
+Binary Compare
+!=, left\diff.txt, right\diff.txt, Differ At: 11 (50%) DiffCnt: 4 (18%)
+Differ at: 8 Data:  65 !=  66
+Differ at: 9 Data:  65 !=  66
+Differ at: 10 Data:  65 !=  66
+Differ at: 11 Data:  65 !=  66
+ Where:        ::|::        |          |          |          |          |          |          |          |          |
+Skip, left\leftonly.txt
+Skip, right\rightonly.txt
+!=, left\size.txt, right\size.txt, Differ At: 0 (0%) DiffCnt: 0 (0%)
+ File sizes differ: 7 != 18
+!=, left\trail.txt, right\trail.txt, Differ At: 0 (0%) DiffCnt: 0 (0%)
+ File sizes differ: 8 != 24
+!=, left\ws.txt, right\ws.txt, Differ At: 0 (0%) DiffCnt: 0 (0%)
+ File sizes differ: 15 != 14
+
+ Equal Files:1, Differ Files:4, SkippedLeft:1, SkippedRight:1 left\*, right\*
+--- stderr
+16%  Eq:0  25%  Eq:0, Ne:1  33%  Eq:0, Ne:1, SL:1  50%  Eq:0, Ne:1, SL:1, SR:1  66%  Eq:1, Ne:1, SL:1, SR:1  83%  Eq:1, Ne:2, SL:1, SR:1  100%  Eq:1, Ne:3, SL:1, SR:1  
+<no newline at end>

@@ -1,0 +1,12 @@
+# case: move-dryrun
+# run:  llfile -xm -n *.txt emptyDir\
+# cwd:  .
+exit=0
+--- stdout
+Move .\a.txt emptyDir\a.txt
+Move .\b.TXT emptyDir\b.TXT
+Move .\empty.txt emptyDir\empty.txt
+Move .\filelist.txt emptyDir\filelist.txt
+Move .\my file.txt emptyDir\my file.txt
+No items moved
+--- stderr

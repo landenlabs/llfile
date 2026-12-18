@@ -1,0 +1,26 @@
+# case: cmp-filename-only
+# run:  llfile -xo -F -a left\* right\*
+# cwd:  cmp
+exit=5
+--- stdout
+  First Size, [  2nd Size, 1st-2nd(% chg),]...  1st File Path
+          22	          22	          +0( +0.0%)	left\diff.txt
+          14                                 Skipped	left\leftonly.txt
+          15                                 Skipped	right\rightonly.txt
+          27	          27	          +0( +0.0%)	left\same.txt
+           7	          18	         -11(-157.1%)	left\size.txt
+           8	          24	         -16(-200.0%)	left\trail.txt
+          15	          14	          +1( +6.7%)	left\ws.txt
+Total
+          79	         105	         -26(-32.9%)
+Min change:-200.0%
+              8	left\trail.txt
+             24	right\trail.txt
+Max change:6.7%
+             15	left\ws.txt
+             14	right\ws.txt
+
+ Equal Files:2, Differ Files:3, SkippedLeft:1, SkippedRight:1 left\*, right\*
+--- stderr
+16%  Eq:0  25%  Eq:1  33%  Eq:1, SL:1  50%  Eq:1, SL:1, SR:1  66%  Eq:2, SL:1, SR:1  83%  Eq:2, Ne:1, SL:1, SR:1  100%  Eq:2, Ne:2, SL:1, SR:1  
+<no newline at end>

@@ -1,0 +1,7 @@
+# case: grep-lf-file
+# run:  llfile -xg -G=foo grep\unix.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\unix.txt:1M:lf only two foo
+--- stderr

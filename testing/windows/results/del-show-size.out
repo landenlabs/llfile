@@ -1,0 +1,13 @@
+# case: del-show-size
+# run:  llfile -xr -n -s *.txt
+# cwd:  .
+exit=0
+--- stdout
+delete               45 .\a.txt
+delete               30 .\b.TXT
+delete                0 .\empty.txt
+delete               43 .\filelist.txt
+delete               24 .\my file.txt
+
+;Deleted 0 Files, 0 bytes
+--- stderr

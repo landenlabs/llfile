@@ -360,3 +360,24 @@ capture odd behavior; mark unit tests `may_fail` as described in §5.6:
 | Date | Phase | Who/where | Notes |
 |---|---|---|---|
 | 2026-12-14 | plan | macOS | Plan written; no code changes yet. |
+| 2026-12-17 | 1 (golden) | Windows 11, en-US, EST | Golden harness done on branch `multi-os/phase1-tests`. **Layout changed:** `testing/` instead of `tests/`, results per platform in `testing/<platform>/results/` (Windows blessed in `testing/windows/results/`, macOS later in `testing/macos/results/`). 351 cases, blessed, two consecutive compare runs 351/351 clean. `.github/workflows/test.yml` added (not yet run on GitHub). No product code changed. **Still open in Phase 1:** doctest unit-test project (§5.6); CI green on GitHub. See `testing/README.md`. |
+
+### Findings while writing Phase 1 tests (record only, not fixed)
+
+New:
+- **File times shown with the current UTC offset, not the historical one.** `FileTimeToLocalFileTime`
+  (lldir.cpp:329, llfind.cpp:343, llreplace.cpp:757, llsupport.cpp:891) applies today's DST bias, so
+  a summer file shows 1 h off in winter, and the display changes with the season. (llinfo.cpp:372 uses
+  `SystemTimeToTzSpecificLocalTime` correctly.) The fixture works around it: see `testing/README.md`.
+- **`ld -I=<list>`: entries in subdirectories show size 0 and the current time** (`dir1\h.cpp`);
+  entries in the cwd are correct. Cases `dir-input-list*`, `dir-stdin-list`.
+- **`ld -R` → "Unknown command:R"**, although the help lists `-r or -R`. Case `dir-recurse-R`.
+- **`lc -O src readonly-dst` (no `-f`) hangs** waiting for a prompt even with stdin closed and no
+  console. Case `copy-readonly-dst` (5 s timeout, recorded as `exit=TIMEOUT`).
+- **`lm -L` reports error 183 after successfully creating the hard link** (exit 1). Case `move-hardlink-L`.
+- **`lm -cr` prints a spurious "ignore overwrite" warning** after a successful move. Case `move-dst-make-readonly`.
+
+Confirmed from §7: `-3` tee writes the file but nothing to stdout (`dir-tee-out`); `llprintf` `\g`
+prints `<` and precision is ignored (`printf-escapes`, `printf-precision`); `llcmp -t` treats extra
+trailing content as equal (`cmp-text-trailing`); `-o` alone never overwrites (`copy-older-o-dst-older`);
+`llsize` ignores file args (`size-file-arg`).

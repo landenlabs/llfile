@@ -1,0 +1,10 @@
+# case: grep-recurse-all
+# run:  llfile -xg -r -i -G=hello *
+# cwd:  .
+exit=4
+--- stdout
+.\a.txt:1M:Hello World
+.\b.TXT:1M:hello world
+.\dir1\h.cpp:1M:int main() { printf("hello\n"); return 0; }
+.\dir2\sub2\i.txt:1M:hello india
+--- stderr

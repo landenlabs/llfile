@@ -1,0 +1,20 @@
+# case: help-size
+# run:  llfile -xs -?
+# cwd:  .
+exit=0
+--- stdout
+ Size <VERSION>
+
+  List size of attached storage devices
+
+  Syntax:
+    [<switches>]... 
+
+  Where switches are:
+   -?                  ; Show this help
+
+  Examples:
+   s   
+
+
+--- stderr

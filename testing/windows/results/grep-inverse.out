@@ -1,0 +1,12 @@
+# case: grep-inverse
+# run:  llfile -xg -V=line grep\lines.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\lines.txt:2L:1M:Second Line
+grep\lines.txt:3L:2M:third LINE here
+grep\lines.txt:4L:3M:apple banana cherry
+grep\lines.txt:5L:4M:banana split
+grep\lines.txt:6L:5M:
+grep\lines.txt:7L:6M:number 42 and 7
+--- stderr

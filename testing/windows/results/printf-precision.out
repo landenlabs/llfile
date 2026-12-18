@@ -1,0 +1,7 @@
+# case: printf-precision
+# run:  llfile -xp -i=truncate -p=[%.3s]\n
+# cwd:  .
+exit=0
+--- stdout
+[truncate]
+--- stderr

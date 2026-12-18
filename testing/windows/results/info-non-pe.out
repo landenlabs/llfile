@@ -1,0 +1,8 @@
+# case: info-non-pe
+# run:  llfile -xx a.txt
+# cwd:  .
+exit=12
+--- stdout
+<TIME>
+<no newline at end>
+--- stderr

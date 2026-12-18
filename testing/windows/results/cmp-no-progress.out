@@ -1,0 +1,16 @@
+# case: cmp-no-progress
+# run:  llfile -xo -qp -a left\* right\*
+# cwd:  cmp
+exit=6
+--- stdout
+Binary Compare
+!=, left\diff.txt, right\diff.txt, Differ At: 8 (36%)
+Skip, left\leftonly.txt
+Skip, right\rightonly.txt
+==, left\same.txt, right\same.txt
+!=, left\size.txt, right\size.txt, Differ At: 0 (0%)
+!=, left\trail.txt, right\trail.txt, Differ At: 0 (0%)
+!=, left\ws.txt, right\ws.txt, Differ At: 0 (0%)
+
+ Equal Files:1, Differ Files:4, SkippedLeft:1, SkippedRight:1 left\*, right\*
+--- stderr

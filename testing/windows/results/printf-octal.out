@@ -1,0 +1,7 @@
+# case: printf-octal
+# run:  llfile -xp -i=x -p=%o\n
+# cwd:  .
+exit=0
+--- stdout
+0
+--- stderr

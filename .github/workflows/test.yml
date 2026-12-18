@@ -1,0 +1,33 @@
+name: Test
+
+# Separate from build.yml on purpose: build.yml publishes releases and must keep its tag-only trigger.
+on:
+  push:
+  pull_request:
+
+jobs:
+  test-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: microsoft/setup-msbuild@v2
+
+      - name: Build Release x64
+        run: msbuild llfile-ms\llfile.sln /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+
+      - name: Golden tests
+        shell: powershell
+        run: |
+          Set-Culture en-US
+          powershell -NoProfile -ExecutionPolicy Bypass -File testing\run-golden.ps1
+          $rc = $LASTEXITCODE
+          if ($rc) { Copy-Item "$env:TEMP\llfile-golden\_actual" golden-actual -Recurse }
+          exit $rc
+
+      - name: Upload actual output on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-actual
+          path: golden-actual

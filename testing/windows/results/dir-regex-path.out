@@ -1,0 +1,19 @@
+# case: dir-regex-path
+# run:  llfile -xd -~ -r -P=.*\\sub1\\.*
+# cwd:  .
+exit=3
+--- stdout
+
+
+ Directory:.\dir1\sub1
+Modification                     Size  A  File
+01/21/2021 09:01 AM                25     g.txt
+10/04/2023 01:59 PM                 0  \  deep1
+
+ Directory:.\dir1\sub1\deep1
+Modification                     Size  A  File
+02/19/2021 09:38 AM                13     f.txt
+03/20/2021 10:15 AM                10     f2.log
+
+;Directories:1 Files:3 TotalSize:48 
+--- stderr

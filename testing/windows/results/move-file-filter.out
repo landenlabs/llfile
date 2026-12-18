@@ -1,0 +1,8 @@
+# case: move-file-filter
+# run:  llfile -xm -r -F=*.log . emptyDir\
+# cwd:  .
+exit=0
+--- stdout
+No items moved
+--- stderr
+Move warning - ignore filtered out dir=

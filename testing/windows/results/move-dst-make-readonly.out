@@ -1,0 +1,8 @@
+# case: move-dst-make-readonly
+# run:  llfile -xm -cr a.txt emptyDir\
+# cwd:  .
+exit=1
+--- stdout
+Move .\a.txt emptyDir\a.txt
+--- stderr
+Move warning - ignore overwrite (see -O and -o) 

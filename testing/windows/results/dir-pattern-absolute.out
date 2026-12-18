@@ -1,0 +1,14 @@
+# case: dir-pattern-absolute
+# run:  llfile -xd -~ {ROOT}\dir2\*
+# cwd:  .
+exit=1
+--- stdout
+
+
+ Directory:<ROOT>\dir2
+Modification                     Size  A  File
+04/18/2021 10:52 AM                23     j.cpp
+01/28/2024 04:27 PM                 0  \  sub2
+
+;Directories:1 Files:1 TotalSize:23 
+--- stderr

@@ -1,0 +1,135 @@
+# case: dir-recurse-long-attr
+# run:  llfile -xd -~ -r -l -a
+# cwd:  .
+exit=45
+--- stdout
+
+
+ Directory:.
+Modification                     Size Lnk  A  File
+10/26/2020 03:10 PM                34   1     .hidden-name
+01/10/2020 09:00 AM                45   1     a.txt
+09/27/2020 02:33 PM               300   1     archive.tar.gz
+02/08/2020 09:37 AM                30   1     b.TXT
+08/29/2020 01:56 PM           204,800   1     big.dat
+03/08/2020 10:14 AM                90   1     c.log
+07/31/2020 01:19 PM             1,024   1     data.bin
+07/02/2020 12:42 PM                 0   1     empty.txt
+11/24/2020 03:47 PM                43   1     filelist.txt
+04/06/2020 10:51 AM                19   1     Makefile
+06/03/2020 12:05 PM                24   1     my file.txt
+05/05/2020 11:28 AM                72   1     README
+02/26/2024 09:04 AM                 0   1  \  attr
+
+ Directory:.\attr
+Modification                     Size Lnk  A  File
+03/15/2023 09:40 AM                 8   1  h  hidden.txt
+01/16/2023 04:26 PM                 8   1     normal.txt
+02/14/2023 09:03 AM                11   1  r  readonly.txt
+04/13/2023 10:17 AM                15   1  s  syshidden.txt
+
+ Directory:.
+Modification                     Size Lnk  A  File
+03/26/2024 09:41 AM                 0   1  \  cmp
+
+ Directory:.\cmp
+Modification                     Size Lnk  A  File
+11/02/2023 02:36 PM                 0   1  \  left
+
+ Directory:.\cmp\left
+Modification                     Size Lnk  A  File
+09/10/2021 01:57 PM                22   1     diff.txt
+01/04/2022 04:25 PM                14   1     leftonly.txt
+07/14/2021 12:43 PM                27   1     same.txt
+11/07/2021 03:11 PM                 7   1     size.txt
+04/30/2022 10:53 AM                 8   1     trail.txt
+03/03/2022 09:39 AM                15   1     ws.txt
+08/07/2023 12:45 PM                 0   1  \  sub
+
+ Directory:.\cmp\left\sub
+Modification                     Size Lnk  A  File
+06/27/2022 12:07 PM                13   1     nested.txt
+
+ Directory:.\cmp
+Modification                     Size Lnk  A  File
+12/01/2023 03:13 PM                 0   1  \  right
+
+ Directory:.\cmp\right
+Modification                     Size Lnk  A  File
+10/09/2021 02:34 PM                22   1     diff.txt
+02/02/2022 09:02 AM                15   1     rightonly.txt
+08/12/2021 01:20 PM                27   1     same.txt
+12/06/2021 03:48 PM                18   1     size.txt
+05/29/2022 11:30 AM                24   1     trail.txt
+04/01/2022 10:16 AM                14   1     ws.txt
+09/05/2023 01:22 PM                 0   1  \  sub
+
+ Directory:.\cmp\right\sub
+Modification                     Size Lnk  A  File
+07/26/2022 12:44 PM                13   1     nested.txt
+
+ Directory:.
+Modification                     Size Lnk  A  File
+04/24/2024 10:18 AM                 0   1  \  dir1
+
+ Directory:.\dir1
+Modification                     Size Lnk  A  File
+12/23/2020 04:24 PM                65   1     h.cpp
+12/30/2023 03:50 PM                 0   1  \  sub1
+
+ Directory:.\dir1\sub1
+Modification                     Size Lnk  A  File
+01/21/2021 09:01 AM                25   1     g.txt
+10/04/2023 01:59 PM                 0   1  \  deep1
+
+ Directory:.\dir1\sub1\deep1
+Modification                     Size Lnk  A  File
+02/19/2021 09:38 AM                13   1     f.txt
+03/20/2021 10:15 AM                10   1     f2.log
+
+ Directory:.
+Modification                     Size Lnk  A  File
+05/23/2024 10:55 AM                 0   1  \  dir2
+
+ Directory:.\dir2
+Modification                     Size Lnk  A  File
+04/18/2021 10:52 AM                23   1     j.cpp
+01/28/2024 04:27 PM                 0   1  \  sub2
+
+ Directory:.\dir2\sub2
+Modification                     Size Lnk  A  File
+05/17/2021 11:29 AM                20   1     i.txt
+06/15/2021 12:06 PM                12   1     k.dat
+
+ Directory:.
+Modification                     Size Lnk  A  File
+06/21/2024 11:32 AM                 0   1  \  emptyDir
+07/20/2024 12:09 PM                 0   1  \  grep
+
+ Directory:.\grep
+Modification                     Size Lnk  A  File
+11/19/2022 03:12 PM                65   1     code.cpp
+08/24/2022 01:21 PM               107   1     lines.txt
+12/18/2022 03:49 PM                31   1     map.txt
+10/21/2022 02:35 PM                28   1     unix.txt
+09/22/2022 01:58 PM                52   1     words.txt
+
+ Directory:.
+Modification                     Size Lnk  A  File
+08/18/2024 12:46 PM                 0   1  \  intl
+
+ Directory:.\intl
+Modification                     Size Lnk  A  File
+05/12/2023 10:54 AM                 6   1     café.txt
+
+ Directory:.
+Modification                     Size Lnk  A  File
+09/16/2024 01:23 PM                 0   1  \  links
+
+ Directory:.\links
+Modification                     Size Lnk  A  File
+06/10/2023 11:31 AM                13   2     hardlink.txt
+06/10/2023 11:31 AM                13   2     target.txt
+
+;Directories:15 Files:45 TotalSize:207,245 
+--- stderr

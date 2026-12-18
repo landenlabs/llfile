@@ -1,0 +1,9 @@
+# case: copy-file-filter
+# run:  llfile -xc -r -F=*.cpp . emptyDir\
+# cwd:  .
+exit=3
+--- stdout
+Copy .\dir1\h.cpp emptyDir\h.cpp
+Copy .\dir2\j.cpp emptyDir\j.cpp
+Copy .\grep\code.cpp emptyDir\code.cpp
+--- stderr

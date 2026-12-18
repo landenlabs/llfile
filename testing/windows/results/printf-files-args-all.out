@@ -1,0 +1,9 @@
+# case: printf-files-args-all
+# run:  llfile -xp -a=pdnres "-p=p=%s d=%s n=%s r=%s e=%s s=%s\n" dir1\*
+# cwd:  .
+exit=1
+--- stdout
+p= d= n= r= e= s=
+p=dir1\h.cpp d=dir1 n=h.cpp r=h e=cpp s=65
+p=dir1\sub1 d=dir1 n=sub1 r=sub1 e= s=0
+--- stderr

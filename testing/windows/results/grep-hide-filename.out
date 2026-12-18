@@ -1,0 +1,14 @@
+# case: grep-hide-filename
+# run:  llfile -xg -G=foo -g=Hf grep\*
+# cwd:  .
+exit=4
+--- stdout
+1M:int foo = 1;
+2M:int bar = foo + 2;
+3M:// TODO: fix foo
+1M:foo,FOO
+1M:lf only two foo
+1M:foo bar baz
+2M:foobar
+3M:barfoo
+--- stderr

@@ -1,0 +1,11 @@
+# case: cmp-delete-greatest
+# run:  llfile -xo -d=g left\size.txt right\size.txt
+# cwd:  cmp
+exit=1
+--- stdout
+Binary Compare
+!=, right\size.txt, left\size.txt, Differ At: 0 (0%)
+ Deleted right\size.txt
+
+, Differ Files:1 left\size.txt, right\size.txt
+--- stderr

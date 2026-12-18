@@ -1,0 +1,16 @@
+# case: dir-attr-words
+# run:  llfile -xd -~ -aw attr\*
+# cwd:  .
+exit=4
+--- stdout
+
+
+ Directory:attr
+Attributes      Modification                     Size File
+Hidden          03/15/2023 09:40 AM                 8 hidden.txt
+Archive         01/16/2023 04:26 PM                 8 normal.txt
+ReadOnly        02/14/2023 09:03 AM                11 readonly.txt
+System          04/13/2023 10:17 AM                15 syshidden.txt
+
+;Directories:0 Files:4 TotalSize:42 
+--- stderr

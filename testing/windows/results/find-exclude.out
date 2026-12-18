@@ -1,0 +1,25 @@
+# case: find-exclude
+# run:  llfile -xf -X=*\cmp\* *.txt
+# cwd:  .
+exit=19
+--- stdout
+.\a.txt
+.\attr\hidden.txt
+.\attr\normal.txt
+.\attr\readonly.txt
+.\attr\syshidden.txt
+.\b.TXT
+.\dir1\sub1\deep1\f.txt
+.\dir1\sub1\g.txt
+.\dir2\sub2\i.txt
+.\empty.txt
+.\filelist.txt
+.\grep\lines.txt
+.\grep\map.txt
+.\grep\unix.txt
+.\grep\words.txt
+.\intl\café.txt
+.\links\hardlink.txt
+.\links\target.txt
+.\my file.txt
+--- stderr

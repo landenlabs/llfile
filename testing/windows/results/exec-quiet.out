@@ -1,0 +1,16 @@
+# case: exec-quiet
+# run:  llfile -xe -q "-c=cmd /c echo" *.txt
+# cwd:  .
+exit=12
+--- stdout
+.\a.txt
+
+.\b.TXT
+
+.\empty.txt
+
+.\filelist.txt
+
+.\my file.txt
+
+--- stderr

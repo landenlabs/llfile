@@ -1,0 +1,10 @@
+# case: cmp-offset
+# run:  llfile -xo -o=10 -a left\diff.txt right\diff.txt
+# cwd:  cmp
+exit=1
+--- stdout
+Binary Compare
+!=, right\diff.txt, left\diff.txt, Differ At: 10 (45%)
+
+, Differ Files:1 left\diff.txt, right\diff.txt
+--- stderr

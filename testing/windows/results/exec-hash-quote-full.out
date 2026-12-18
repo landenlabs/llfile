@@ -1,0 +1,12 @@
+# case: exec-hash-quote-full
+# run:  llfile -xe "-c=cmd /c echo #q#f#q" "my file.txt"
+# cwd:  .
+exit=12
+--- stdout
+cmd /c echo ".\my file.txt"
+".\my file.txt"
+
+1 ExitOkay
+<TIME>
+<no newline at end>
+--- stderr

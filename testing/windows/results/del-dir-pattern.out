@@ -1,0 +1,8 @@
+# case: del-dir-pattern
+# run:  llfile -xr -n -r -D=sub* .
+# cwd:  .
+exit=0
+--- stdout
+
+;Deleted 0 Files, 0 bytes
+--- stderr

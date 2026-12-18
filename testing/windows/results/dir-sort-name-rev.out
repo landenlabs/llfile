@@ -1,0 +1,32 @@
+# case: dir-sort-name-rev
+# run:  llfile -xd -~ -S=-n
+# cwd:  .
+exit=12
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+05/05/2020 11:28 AM                72     README
+06/03/2020 12:05 PM                24     my file.txt
+04/06/2020 10:51 AM                19     Makefile
+09/16/2024 01:23 PM                 0  \  links
+08/18/2024 12:46 PM                 0  \  intl
+07/20/2024 12:09 PM                 0  \  grep
+11/24/2020 03:47 PM                43     filelist.txt
+06/21/2024 11:32 AM                 0  \  emptyDir
+07/02/2020 12:42 PM                 0     empty.txt
+05/23/2024 10:55 AM                 0  \  dir2
+04/24/2024 10:18 AM                 0  \  dir1
+07/31/2020 01:19 PM             1,024     data.bin
+03/26/2024 09:41 AM                 0  \  cmp
+03/08/2020 10:14 AM                90     c.log
+08/29/2020 01:56 PM           204,800     big.dat
+02/08/2020 09:37 AM                30     b.TXT
+02/26/2024 09:04 AM                 0  \  attr
+09/27/2020 02:33 PM               300     archive.tar.gz
+01/10/2020 09:00 AM                45     a.txt
+10/26/2020 03:10 PM                34     .hidden-name
+
+;Directories:8 Files:12 TotalSize:206,481 
+--- stderr

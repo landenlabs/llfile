@@ -1,0 +1,83 @@
+# case: dir-depth-less-2
+# run:  llfile -xd -~ -r -F -d=-2
+# cwd:  .
+exit=41
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+10/26/2020 03:10 PM                34     .hidden-name
+01/10/2020 09:00 AM                45     a.txt
+09/27/2020 02:33 PM               300     archive.tar.gz
+02/08/2020 09:37 AM                30     b.TXT
+08/29/2020 01:56 PM           204,800     big.dat
+03/08/2020 10:14 AM                90     c.log
+07/31/2020 01:19 PM             1,024     data.bin
+07/02/2020 12:42 PM                 0     empty.txt
+11/24/2020 03:47 PM                43     filelist.txt
+04/06/2020 10:51 AM                19     Makefile
+06/03/2020 12:05 PM                24     my file.txt
+05/05/2020 11:28 AM                72     README
+
+ Directory:.\attr
+Modification                     Size  A  File
+03/15/2023 09:40 AM                 8  h  hidden.txt
+01/16/2023 04:26 PM                 8     normal.txt
+02/14/2023 09:03 AM                11  r  readonly.txt
+04/13/2023 10:17 AM                15  s  syshidden.txt
+
+ Directory:.\cmp\left
+Modification                     Size  A  File
+09/10/2021 01:57 PM                22     diff.txt
+01/04/2022 04:25 PM                14     leftonly.txt
+07/14/2021 12:43 PM                27     same.txt
+11/07/2021 03:11 PM                 7     size.txt
+04/30/2022 10:53 AM                 8     trail.txt
+03/03/2022 09:39 AM                15     ws.txt
+
+ Directory:.\cmp\right
+Modification                     Size  A  File
+10/09/2021 02:34 PM                22     diff.txt
+02/02/2022 09:02 AM                15     rightonly.txt
+08/12/2021 01:20 PM                27     same.txt
+12/06/2021 03:48 PM                18     size.txt
+05/29/2022 11:30 AM                24     trail.txt
+04/01/2022 10:16 AM                14     ws.txt
+
+ Directory:.\dir1
+Modification                     Size  A  File
+12/23/2020 04:24 PM                65     h.cpp
+
+ Directory:.\dir1\sub1
+Modification                     Size  A  File
+01/21/2021 09:01 AM                25     g.txt
+
+ Directory:.\dir2
+Modification                     Size  A  File
+04/18/2021 10:52 AM                23     j.cpp
+
+ Directory:.\dir2\sub2
+Modification                     Size  A  File
+05/17/2021 11:29 AM                20     i.txt
+06/15/2021 12:06 PM                12     k.dat
+
+ Directory:.\grep
+Modification                     Size  A  File
+11/19/2022 03:12 PM                65     code.cpp
+08/24/2022 01:21 PM               107     lines.txt
+12/18/2022 03:49 PM                31     map.txt
+10/21/2022 02:35 PM                28     unix.txt
+09/22/2022 01:58 PM                52     words.txt
+
+ Directory:.\intl
+Modification                     Size  A  File
+05/12/2023 10:54 AM                 6     café.txt
+
+ Directory:.\links
+Modification                     Size  A  File
+06/10/2023 11:31 AM                13     hardlink.txt
+06/10/2023 11:31 AM                13     target.txt
+
+;Directories:0 Files:41 TotalSize:207,196 
+--- stderr

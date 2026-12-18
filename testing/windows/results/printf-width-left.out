@@ -1,0 +1,7 @@
+# case: printf-width-left
+# run:  llfile -xp -i=pad -p=[%-10s]\n
+# cwd:  .
+exit=0
+--- stdout
+[pad]
+--- stderr

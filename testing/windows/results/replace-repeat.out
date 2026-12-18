@@ -1,0 +1,6 @@
+# case: replace-repeat
+# run:  llfile -xg -G=aa -R=a -g=RUi cmp\left\diff.txt
+# cwd:  .
+exit=0
+--- stdout
+--- stderr

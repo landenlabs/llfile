@@ -1,0 +1,12 @@
+# case: exec-readonly-force
+# run:  llfile -xe -f "-c=cmd /c echo" attr\readonly.txt
+# cwd:  .
+exit=4
+--- stdout
+cmd /c echo attr\readonly.txt
+attr\readonly.txt
+
+1 ExitOkay
+<TIME>
+<no newline at end>
+--- stderr

@@ -1,0 +1,7 @@
+# case: printf-escapes
+# run:  llfile -xp -i=x -p=t\tq\qg\gl\lp\p%s\n
+# cwd:  .
+exit=0
+--- stdout
+t	q"g<l<p|x
+--- stderr

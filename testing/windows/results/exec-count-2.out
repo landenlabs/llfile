@@ -1,0 +1,15 @@
+# case: exec-count-2
+# run:  llfile -xe -C=2 "-c=cmd /c echo" *.txt
+# cwd:  .
+exit=12
+--- stdout
+cmd /c echo .\a.txt .\b.TXT
+.\a.txt .\b.TXT
+
+cmd /c echo .\empty.txt .\filelist.txt
+.\empty.txt .\filelist.txt
+
+2 ExitOkay
+<TIME>
+<no newline at end>
+--- stderr

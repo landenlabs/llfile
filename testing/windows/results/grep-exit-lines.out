@@ -1,0 +1,15 @@
+# case: grep-exit-lines
+# run:  llfile -xg -E=l -G=foo grep\*
+# cwd:  .
+exit=0
+--- stdout
+grep\code.cpp:1L:1M:int foo = 1;
+grep\code.cpp:2L:2M:int bar = foo + 2;
+grep\code.cpp:3L:3M:// TODO: fix foo
+grep\map.txt:2L:1M:foo,FOO
+grep\unix.txt:2L:1M:lf only two foo
+grep\words.txt:1L:1M:foo bar baz
+grep\words.txt:3L:2M:foobar
+grep\words.txt:4L:3M:barfoo
+;Line Count:22
+--- stderr

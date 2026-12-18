@@ -1,0 +1,17 @@
+# case: dir-test-mtime-less
+# run:  llfile -xd -~ -r -F -TmL2020:06:01:00:00:00
+# cwd:  .
+exit=5
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+01/10/2020 09:00 AM                45     a.txt
+02/08/2020 09:37 AM                30     b.TXT
+03/08/2020 10:14 AM                90     c.log
+04/06/2020 10:51 AM                19     Makefile
+05/05/2020 11:28 AM                72     README
+
+;Directories:0 Files:5 TotalSize:256 
+--- stderr

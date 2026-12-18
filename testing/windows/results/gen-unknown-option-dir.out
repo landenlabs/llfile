@@ -1,0 +1,9 @@
+# case: gen-unknown-option-dir
+# run:  llfile -xd -~ -k
+# cwd:  .
+exit=-1
+--- stdout
+--- stderr
+
+Unknown command:k
+<no newline at end>

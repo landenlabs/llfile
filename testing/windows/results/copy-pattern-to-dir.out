@@ -1,0 +1,11 @@
+# case: copy-pattern-to-dir
+# run:  llfile -xc *.txt emptyDir\
+# cwd:  .
+exit=5
+--- stdout
+Copy .\a.txt emptyDir\a.txt
+Copy .\b.TXT emptyDir\b.TXT
+Copy .\empty.txt emptyDir\empty.txt
+Copy .\filelist.txt emptyDir\filelist.txt
+Copy .\my file.txt emptyDir\my file.txt
+--- stderr

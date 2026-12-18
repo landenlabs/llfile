@@ -1,0 +1,11 @@
+# case: dir-usage-u
+# run:  llfile -xd -u
+# cwd:  .
+exit=12
+--- stdout
+
+  #Dirs,     #Files,   Min File Size,   Max File Size,      Total Size, Directory
+      8,         12,               0,         204,800,         206,481, .
+
+;Directories:8 Files:12 TotalSize:206,481 
+--- stderr

@@ -1,0 +1,11 @@
+# case: find-file-pattern
+# run:  llfile -xf -F=*.cpp,*.log *
+# cwd:  .
+exit=5
+--- stdout
+.\c.log
+.\dir1\h.cpp
+.\dir1\sub1\deep1\f2.log
+.\dir2\j.cpp
+.\grep\code.cpp
+--- stderr

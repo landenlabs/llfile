@@ -1,0 +1,7 @@
+# case: grep-nonascii
+# run:  llfile -xg -r -G=cafe intl
+# cwd:  .
+exit=1
+--- stdout
+intl\café.txt:1M:cafe
+--- stderr

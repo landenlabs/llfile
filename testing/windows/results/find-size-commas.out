@@ -1,0 +1,7 @@
+# case: find-size-commas
+# run:  llfile -xf -s -, big.dat
+# cwd:  .
+exit=1
+--- stdout
+          204800 .\big.dat
+--- stderr

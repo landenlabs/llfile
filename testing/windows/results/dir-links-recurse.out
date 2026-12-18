@@ -1,0 +1,14 @@
+# case: dir-links-recurse
+# run:  llfile -xd -~ -r links
+# cwd:  .
+exit=2
+--- stdout
+
+
+ Directory:links
+Modification                     Size  A  File
+06/10/2023 11:31 AM                13     hardlink.txt
+06/10/2023 11:31 AM                13     target.txt
+
+;Directories:0 Files:2 TotalSize:26 
+--- stderr

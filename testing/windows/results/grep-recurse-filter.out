@@ -1,0 +1,9 @@
+# case: grep-recurse-filter
+# run:  llfile -xg -r -G=hello -F=*.txt,*.cpp .
+# cwd:  .
+exit=3
+--- stdout
+.\b.TXT:1M:hello world
+.\dir1\h.cpp:1M:int main() { printf("hello\n"); return 0; }
+.\dir2\sub2\i.txt:1M:hello india
+--- stderr

@@ -1,0 +1,7 @@
+# case: copy-dst-make-readonly
+# run:  llfile -xc -cr a.txt emptyDir\
+# cwd:  .
+exit=1
+--- stdout
+Copy .\a.txt emptyDir\a.txt
+--- stderr

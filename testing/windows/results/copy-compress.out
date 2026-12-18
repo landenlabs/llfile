@@ -1,0 +1,8 @@
+# case: copy-compress
+# run:  llfile -xc -z big.dat emptyDir\
+# cwd:  .
+exit=1
+--- stdout
+Copy .\big.dat emptyDir\big.dat
+ lzo compression down to 11 % of original 23153
+--- stderr

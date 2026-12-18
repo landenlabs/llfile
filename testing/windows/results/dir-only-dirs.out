@@ -1,0 +1,20 @@
+# case: dir-only-dirs
+# run:  llfile -xd -~ -D
+# cwd:  .
+exit=0
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+02/26/2024 09:04 AM                 0  \  attr
+03/26/2024 09:41 AM                 0  \  cmp
+04/24/2024 10:18 AM                 0  \  dir1
+05/23/2024 10:55 AM                 0  \  dir2
+06/21/2024 11:32 AM                 0  \  emptyDir
+07/20/2024 12:09 PM                 0  \  grep
+08/18/2024 12:46 PM                 0  \  intl
+09/16/2024 01:23 PM                 0  \  links
+
+;Directories:8 Files:0 TotalSize:0 
+--- stderr

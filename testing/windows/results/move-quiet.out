@@ -1,0 +1,6 @@
+# case: move-quiet
+# run:  llfile -xm -q *.log emptyDir\
+# cwd:  .
+exit=1
+--- stdout
+--- stderr

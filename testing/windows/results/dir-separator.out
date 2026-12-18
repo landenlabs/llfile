@@ -1,0 +1,24 @@
+# case: dir-separator
+# run:  llfile -xd -~ -=| -F
+# cwd:  .
+exit=12
+--- stdout
+
+
+ Directory:.
+Modification        |            Size| A |File
+10/26/2020 03:10 PM |              34|   |.hidden-name
+01/10/2020 09:00 AM |              45|   |a.txt
+09/27/2020 02:33 PM |             300|   |archive.tar.gz
+02/08/2020 09:37 AM |              30|   |b.TXT
+08/29/2020 01:56 PM |         204,800|   |big.dat
+03/08/2020 10:14 AM |              90|   |c.log
+07/31/2020 01:19 PM |           1,024|   |data.bin
+07/02/2020 12:42 PM |               0|   |empty.txt
+11/24/2020 03:47 PM |              43|   |filelist.txt
+04/06/2020 10:51 AM |              19|   |Makefile
+06/03/2020 12:05 PM |              24|   |my file.txt
+05/05/2020 11:28 AM |              72|   |README
+
+;Directories:0 Files:12 TotalSize:206,481 
+--- stderr

@@ -1,0 +1,28 @@
+# case: info-self-downloaded
+# run:  llfile -xx -G=Downloaded {EXE}
+# cwd:  .
+exit=2
+--- stdout
+File: <EXE>
+	CompanyName: LanDen Labs
+	FileDescription: General Purpose File and Directory utility  (x64) char(utf-8) 
+	OriginalFileName: llfile.exe
+	FileVersion: 6.12.10.0
+	LegalCopyright: Copyright (C) 2026
+	ProductName: LanDen Labs (LL) File utility
+	ProductVersion: 6.12.10.0
+	Languages: 1
+	Code Pages: 3
+	Relocations: 0
+	Min extra: 0
+	Max extra: 65535
+	Stack Size: 0
+	Machine: 64-bit
+	Compiled: Thu Dec 17 22:18:47 2026
+	Downloaded: No
+	Elevation: asInvoker (default, no manifest)
+	Signed: No
+
+<TIME>
+<no newline at end>
+--- stderr

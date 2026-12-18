@@ -1,0 +1,13 @@
+# case: dir-names-n-recurse
+# run:  llfile -xd -n -r dir1
+# cwd:  .
+exit=4
+--- stdout
+
+h.cpp
+sub1
+g.txt
+deep1
+f.txt
+f2.log
+--- stderr

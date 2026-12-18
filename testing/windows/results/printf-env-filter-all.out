@@ -1,0 +1,9 @@
+# case: printf-env-filter-all
+# run:  llfile -xp -P=LLTEST -e=* -p=%s\n
+# cwd:  .
+exit=0
+--- stdout
+LLTEST_DIRS=<ROOT>\dir1;<ROOT>\dir2
+LLTEST_LIST=one;two;three
+LLTEST_VAR=golden-value
+--- stderr

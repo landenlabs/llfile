@@ -1,0 +1,11 @@
+# case: printf-files-dosslash
+# run:  llfile -xp -a=Xp -p=%s\n dir1/sub1/*
+# cwd:  .
+exit=1
+--- stdout
+
+dir1\sub1\deep1
+dir1\sub1\deep1
+dir1\sub1\g.txt
+dir1\sub1\g.txt
+--- stderr

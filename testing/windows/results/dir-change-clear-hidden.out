@@ -1,0 +1,13 @@
+# case: dir-change-clear-hidden
+# run:  llfile -xd -~ -ch attr\hidden.txt
+# cwd:  .
+exit=1
+--- stdout
+
+
+ Directory:attr
+Modification                     Size  A  File
+03/15/2023 09:40 AM                 8  h  hidden.txt
+
+;Directories:0 Files:1 TotalSize:8 
+--- stderr

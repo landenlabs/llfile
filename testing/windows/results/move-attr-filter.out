@@ -1,0 +1,9 @@
+# case: move-attr-filter
+# run:  llfile -xm -A=h attr\* emptyDir\
+# cwd:  .
+exit=2
+--- stdout
+Move attr\hidden.txt emptyDir\hidden.txt
+Move attr\syshidden.txt emptyDir\syshidden.txt
+--- stderr
+Move warning - ignore filtered out dir=

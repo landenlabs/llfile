@@ -1,0 +1,15 @@
+# case: printf-scan-regex
+# run:  llfile -xp "-p=date=%s level=%s\n" -I=c.log "-s=([0-9-]+) (\w+).*"
+# cwd:  .
+exit=0
+--- stdout
+date= level=
+date=2024-01-01 INFO start level=2024-01-01
+date=INFO level=
+date=2024-01-01 WARN disk level=2024-01-01
+date=WARN level=
+date=2024-01-02 ERROR fail level=2024-01-02
+date=ERROR level=
+date=2024-01-02 INFO stop level=2024-01-02
+date=INFO level=
+--- stderr

@@ -1,0 +1,9 @@
+# case: del-readonly-force
+# run:  llfile -xr -f attr\readonly.txt
+# cwd:  .
+exit=1
+--- stdout
+delete attr\readonly.txt
+
+;Deleted 1 Files, 11 bytes
+--- stderr

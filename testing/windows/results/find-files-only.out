@@ -1,0 +1,10 @@
+# case: find-files-only
+# run:  llfile -xf -F *
+# cwd:  dir1
+exit=4
+--- stdout
+.\h.cpp
+.\sub1\deep1\f.txt
+.\sub1\deep1\f2.log
+.\sub1\g.txt
+--- stderr

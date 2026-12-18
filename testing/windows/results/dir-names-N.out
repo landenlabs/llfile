@@ -1,0 +1,27 @@
+# case: dir-names-N
+# run:  llfile -xd -N
+# cwd:  .
+exit=12
+--- stdout
+
+.hidden-name
+a.txt
+archive.tar.gz
+attr
+b.TXT
+big.dat
+c.log
+cmp
+data.bin
+dir1
+dir2
+empty.txt
+emptyDir
+filelist.txt
+grep
+intl
+links
+Makefile
+my file.txt
+README
+--- stderr

@@ -1,0 +1,6 @@
+# case: copy-no-prompt-pp
+# run:  llfile -xc -pp a.txt attr\readonly.txt
+# cwd:  .
+exit=0
+--- stdout
+--- stderr

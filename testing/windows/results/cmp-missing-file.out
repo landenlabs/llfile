@@ -1,0 +1,13 @@
+# case: cmp-missing-file
+# run:  llfile -xo -a left\same.txt right\nothere.txt
+# cwd:  cmp
+exit=1
+--- stdout
+Binary Compare
+Skip, left\same.txt
+
+, SkippedLeft:1 left\same.txt, right\nothere.txt
+--- stderr
+Failed to open directory, The system cannot find the path specified. right\nothere.txt\*
+100%  Eq:0  
+<no newline at end>

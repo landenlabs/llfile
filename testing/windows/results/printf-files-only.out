@@ -1,0 +1,8 @@
+# case: printf-files-only
+# run:  llfile -xp -F -p=%s\n *
+# cwd:  dir1
+exit=1
+--- stdout
+
+.\h.cpp
+--- stderr

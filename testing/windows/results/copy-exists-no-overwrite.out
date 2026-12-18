@@ -1,0 +1,6 @@
+# case: copy-exists-no-overwrite
+# run:  llfile -xc a.txt c.log
+# cwd:  .
+exit=0
+--- stdout
+--- stderr

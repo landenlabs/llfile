@@ -1,0 +1,8 @@
+# case: move-older-o
+# run:  llfile -xm -o c.log a.txt
+# cwd:  .
+exit=0
+--- stdout
+No items moved
+--- stderr
+Move warning - ignore overwrite (see -O and -o) 

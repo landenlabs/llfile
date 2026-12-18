@@ -1,0 +1,14 @@
+# case: grep-hide-matchcnt
+# run:  llfile -xg -G=foo -g=Hm grep\*
+# cwd:  .
+exit=4
+--- stdout
+grep\code.cpp:int foo = 1;
+grep\code.cpp:int bar = foo + 2;
+grep\code.cpp:// TODO: fix foo
+grep\map.txt:foo,FOO
+grep\unix.txt:lf only two foo
+grep\words.txt:foo bar baz
+grep\words.txt:foobar
+grep\words.txt:barfoo
+--- stderr

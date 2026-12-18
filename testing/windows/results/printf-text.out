@@ -1,0 +1,7 @@
+# case: printf-text
+# run:  llfile -xp -i=Hello -p=%s\n
+# cwd:  .
+exit=0
+--- stdout
+Hello
+--- stderr

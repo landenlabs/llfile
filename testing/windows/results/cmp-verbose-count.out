@@ -1,0 +1,14 @@
+# case: cmp-verbose-count
+# run:  llfile -xo -V=3 left\diff.txt right\diff.txt
+# cwd:  cmp
+exit=1
+--- stdout
+Binary Compare
+!=, right\diff.txt, left\diff.txt, Differ At: 11 (50%) DiffCnt: 4 (18%)
+Differ at: 8 Data:  66 !=  65
+Differ at: 9 Data:  66 !=  65
+Differ at: 10 Data:  66 !=  65
+ Where:        ::|::        |          |          |          |          |          |          |          |          |
+
+, Differ Files:1 left\diff.txt, right\diff.txt
+--- stderr

@@ -1,0 +1,14 @@
+# case: grep-size
+# run:  llfile -xg -s -G=foo grep\*
+# cwd:  .
+exit=4
+--- stdout
+grep\code.cpp:1M:int foo = 1;
+grep\code.cpp:2M:int bar = foo + 2;
+grep\code.cpp:3M:// TODO: fix foo
+grep\map.txt:1M:foo,FOO
+grep\unix.txt:1M:lf only two foo
+grep\words.txt:1M:foo bar baz
+grep\words.txt:2M:foobar
+grep\words.txt:3M:barfoo
+--- stderr

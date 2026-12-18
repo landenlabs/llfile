@@ -1,0 +1,11 @@
+# case: find-no-recurse
+# run:  llfile -xf -r *.txt
+# cwd:  .
+exit=5
+--- stdout
+.\a.txt
+.\b.TXT
+.\empty.txt
+.\filelist.txt
+.\my file.txt
+--- stderr

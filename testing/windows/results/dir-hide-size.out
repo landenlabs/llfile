@@ -1,0 +1,32 @@
+# case: dir-hide-size
+# run:  llfile -xd -~ -s
+# cwd:  .
+exit=12
+--- stdout
+
+
+ Directory:.
+Modification          A  File
+10/26/2020 03:10 PM      .hidden-name
+01/10/2020 09:00 AM      a.txt
+09/27/2020 02:33 PM      archive.tar.gz
+02/26/2024 09:04 AM   \  attr
+02/08/2020 09:37 AM      b.TXT
+08/29/2020 01:56 PM      big.dat
+03/08/2020 10:14 AM      c.log
+03/26/2024 09:41 AM   \  cmp
+07/31/2020 01:19 PM      data.bin
+04/24/2024 10:18 AM   \  dir1
+05/23/2024 10:55 AM   \  dir2
+07/02/2020 12:42 PM      empty.txt
+06/21/2024 11:32 AM   \  emptyDir
+11/24/2020 03:47 PM      filelist.txt
+07/20/2024 12:09 PM   \  grep
+08/18/2024 12:46 PM   \  intl
+09/16/2024 01:23 PM   \  links
+04/06/2020 10:51 AM      Makefile
+06/03/2020 12:05 PM      my file.txt
+05/05/2020 11:28 AM      README
+
+;Directories:8 Files:12
+--- stderr

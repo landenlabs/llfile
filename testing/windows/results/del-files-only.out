@@ -1,0 +1,11 @@
+# case: del-files-only
+# run:  llfile -xr -F -r *.cpp
+# cwd:  .
+exit=3
+--- stdout
+delete .\dir1\h.cpp
+delete .\dir2\j.cpp
+delete .\grep\code.cpp
+
+;Deleted 3 Files, 153 bytes
+--- stderr

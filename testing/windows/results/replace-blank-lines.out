@@ -1,0 +1,7 @@
+# case: replace-blank-lines
+# run:  llfile -xg -G=\r\n\r\n -R=\r\n -g=Ui grep\lines.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\lines.txt:1M:75P:
+--- stderr

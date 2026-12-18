@@ -1,0 +1,6 @@
+# case: cmp-quiet-differ
+# run:  llfile -xo -q left\diff.txt right\diff.txt
+# cwd:  cmp
+exit=1
+--- stdout
+--- stderr

@@ -1,0 +1,9 @@
+# case: exec-hash-parts
+# run:  llfile -xe "-c=cmd /c echo b=#b e=#e n=#n" dir1\*
+# cwd:  .
+exit=-1073741819
+--- stdout
+cmd /c echo b=h e=cpp n=h.cpp
+b=h e=cpp n=h.cpp
+
+--- stderr

@@ -1,0 +1,66 @@
+# case: find-exit-files
+# run:  llfile -xf -E=F *
+# cwd:  .
+exit=45
+--- stdout
+.\.hidden-name
+.\a.txt
+.\archive.tar.gz
+.\attr
+.\attr\hidden.txt
+.\attr\normal.txt
+.\attr\readonly.txt
+.\attr\syshidden.txt
+.\b.TXT
+.\big.dat
+.\c.log
+.\cmp
+.\cmp\left
+.\cmp\left\diff.txt
+.\cmp\left\leftonly.txt
+.\cmp\left\same.txt
+.\cmp\left\size.txt
+.\cmp\left\sub
+.\cmp\left\sub\nested.txt
+.\cmp\left\trail.txt
+.\cmp\left\ws.txt
+.\cmp\right
+.\cmp\right\diff.txt
+.\cmp\right\rightonly.txt
+.\cmp\right\same.txt
+.\cmp\right\size.txt
+.\cmp\right\sub
+.\cmp\right\sub\nested.txt
+.\cmp\right\trail.txt
+.\cmp\right\ws.txt
+.\data.bin
+.\dir1
+.\dir1\h.cpp
+.\dir1\sub1
+.\dir1\sub1\deep1
+.\dir1\sub1\deep1\f.txt
+.\dir1\sub1\deep1\f2.log
+.\dir1\sub1\g.txt
+.\dir2
+.\dir2\j.cpp
+.\dir2\sub2
+.\dir2\sub2\i.txt
+.\dir2\sub2\k.dat
+.\empty.txt
+.\emptyDir
+.\filelist.txt
+.\grep
+.\grep\code.cpp
+.\grep\lines.txt
+.\grep\map.txt
+.\grep\unix.txt
+.\grep\words.txt
+.\intl
+.\intl\café.txt
+.\links
+.\links\hardlink.txt
+.\links\target.txt
+.\Makefile
+.\my file.txt
+.\README
+--- stderr

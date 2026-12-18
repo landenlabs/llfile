@@ -1,0 +1,14 @@
+# case: grep-hide-text
+# run:  llfile -xg -G=foo -g=Ht grep\*
+# cwd:  .
+exit=4
+--- stdout
+grep\code.cpp:1M:
+grep\code.cpp:2M:
+grep\code.cpp:3M:
+grep\map.txt:1M:
+grep\unix.txt:1M:
+grep\words.txt:1M:
+grep\words.txt:2M:
+grep\words.txt:3M:
+--- stderr

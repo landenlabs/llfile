@@ -1,0 +1,17 @@
+# case: cmp-one-file-many
+# run:  llfile -xo -a left\* right\same.txt
+# cwd:  cmp
+exit=5
+--- stdout
+Binary Compare
+Skip, left\diff.txt
+Skip, left\leftonly.txt
+==, left\same.txt, right\same.txt
+Skip, left\size.txt
+Skip, left\trail.txt
+Skip, left\ws.txt
+
+ Equal Files:1, SkippedLeft:5 left\*, right\same.txt
+--- stderr
+14%  Eq:0  28%  Eq:0, SL:1  57%  Eq:0, SL:2  71%  Eq:1, SL:2  85%  Eq:1, SL:3  100%  Eq:1, SL:4  
+<no newline at end>

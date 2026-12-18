@@ -1,0 +1,7 @@
+# case: move-readonly-src
+# run:  llfile -xm attr\readonly.txt emptyDir\
+# cwd:  .
+exit=1
+--- stdout
+Move attr\readonly.txt emptyDir\readonly.txt
+--- stderr

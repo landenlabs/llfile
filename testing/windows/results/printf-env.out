@@ -1,0 +1,8 @@
+# case: printf-env
+# run:  llfile -xp -e=LLTEST_VAR -p=%s\n
+# cwd:  .
+exit=0
+--- stdout
+
+golden-value
+--- stderr

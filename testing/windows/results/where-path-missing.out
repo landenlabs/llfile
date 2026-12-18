@@ -1,0 +1,6 @@
+# case: where-path-missing
+# run:  llfile -xw nothere.exe
+# cwd:  .
+exit=0
+--- stdout
+--- stderr

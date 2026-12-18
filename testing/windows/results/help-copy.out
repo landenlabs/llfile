@@ -1,0 +1,88 @@
+# case: help-copy
+# run:  llfile -xc -?
+# cwd:  .
+exit=0
+--- stdout
+ Copy <VERSION>
+
+  Syntax:
+    [<switches>] <fromPattern>...  <toPattern>
+
+  Destination controls:
+   -a                  ; Append to destination 
+   -cw or -cr          ; Change destination permission to writeable or readonly
+   -f                  ; Force copy even if destination is set to read only
+   -n                  ; No copy, just echo command
+   -o                  ; Only copy if destination is older than source (modify time)
+   -O                  ; Okay to over write existing destination regardless of time
+                       ;  Default is no overwrite 
+   -p                  ; Prompt before copy
+   -pp                 ; Prevent prompt on Override or readonly, just skip file 
+   -P=<srcPathPat>     ; RegEx regular expression pattern on source files
+   -z                  ; Un/Compress (compressed file ends in .lzo) 
+  Source selection:
+   -A=[nrhs]           ; Limit files by attribute (n=normal r=readonly, h=hidden, s=system)
+   -D                  ; Copy directory tree if destination does not exist
+   -r                  ; Recurse starting at from directory, matching file pattern
+   -I=<file>           ; Read list of files from <file> or - for stdin 
+   -W                  ; Watch (follow) source file 
+   -F=<filePat>,...    ; Limit to matching file patterns 
+   -X=<pathPat>,...    ; Exclude patterns  -X=*.lib,*.obj,*.exe
+                       ;  No space in patterns. Pattern applied against fullpath
+                       ;  So *\ma will exclude a directory ma or file ma 
+   -Z<op><value>       ; siZe op=(Greater|Less|Equal) value=num<units G|M|K>, ex -Zg100M 
+  Misc options:
+   -B=c                ; Add additional field separators to use with #n selection
+   -q                  ; Quiet, don't echo command (echo on by default)
+   -1=<output>         ; Redirect output to file 
+
+  Where fromPattern is:
+    <file|Pattern> 
+    [<directory|pattern> \]... <file|Pattern|#n> 
+
+  Pattern:
+      * = zero or more characters
+      ? = any character
+
+  Destination Pattern:
+     *n = Replace destination with source filename wildcard 'n', 1 is first 
+          Ex:  lc *\file-*-.*   file.*1 
+
+     #n = replace destination with source directory 'n'
+          where n is subdirectories n=1 first from left
+          -n counts from right
+
+     #l = where 'l' is a letter:
+         b = base name
+         e = extension
+         n = base.ext 
+         l, u, c = lower, upper, captialize name for later use
+
+  Example:
+      lc *      e:\tmp\            
+      lc *.obj  e:\tmp\            
+      lc -r c:\src\*.obj d:\src\*.obj  e:\dst\  
+      lc c:\t*\src\*  e:\tmp\    
+     ; Copy files from all val* directories and flatten into single destination directory 
+      lc -r .\val*\* dst\ 
+
+     ; Use # to select subdirectories or parts of source path name. Also to convert case.
+     ; When any # appear in line, use #n, #b, #e to specify target filename
+      lc c:\foo\bar\*\*.DAT  d:\far\#-1\#l#n 
+      lc c:\foo\bar\*.dat   d:\far\#b.tmp   ; change extension .dat to .tmp
+
+     ; Remove underscores from files
+      lc -B_ c:\*_*_*.dat   d:\*1*2*3.dat
+
+     ; Copy full recursive directory
+      lc -r srcDir  backup\*   ; With * clone directory tree into backup 
+      lc -r srcDir  backup\    ; Without * flatten files into backup 
+     ; Copy just dat files
+      lc -r srcDir\*.dat  backup\* 
+     ; Copy and compress files 
+      lc -rz \*.dat  compressed\* 
+     ; Uncompress files 
+      lc -rz compressed\*.lzo  srcDir\* 
+
+
+--- stderr

@@ -1,0 +1,91 @@
+# case: help-dir
+# run:  llfile -xd -?
+# cwd:  .
+exit=0
+--- stdout
+ List Directory <VERSION>
+
+  Syntax:
+    <filePattern> 
+    [<directory|pattern> \ ]... <filePattern> 
+
+  Pattern:
+      * = zero or more characters
+      ? = any character
+
+  Example:
+      *                ; List all filse in current directory
+      *.obj            ; List only files ending in .obj in current directory
+    -R c:\tmp\*.obj    ; List all .obj files in and under c:\tmp directory
+   c:\t*\src\*         ; List all files off directory starting with t
+                       ;  and having subdirectory src
+     -rpP=.*\\foo\\.*      ; List all files in path which contains subdirectory foo
+
+   -a                  ; Show attributes  (-aw  show as words, -as show security)
+   -cw or -cr          ; Change permission to writeable or readonly
+   -cH or -ch          ; Set or clear hidden
+   -ct                 ; Change time (modify)
+   -h or -H            ; Hide heading
+   -l                  ; Long format  <attributes> <size> <modify time> <file name>
+   -r or -R            ; Recurse directories
+   -s                  ; Hide file size size
+   -u                  ; Show disk usage summary (size, count), use instead of -r
+   -U                  ; Show disk usage summary (size, count) by extension
+   -UU or -UUU         ; Show disk usage by Name (-UU) or Directory (-UUU) 
+   -w                  ; Show in wide format
+   -A=[nrhs]           ; Limit files by attribute (n=normal r=readonly, h=hidden, s=system)
+   -D                  ; Show only directories
+   -F                  ; Show only files
+   -i                  ; Show fileId (use with -L)
+   -L                  ; Show hard link count and any Alternate Data Streams
+   -N or -n            ; Show just names, same as -h -s -tn -q
+   -p                  ; Show full file path
+   -P=<srcPathPat>     ; RegEx pattern on source files full path, ex: -P=\\build\\.*[.]png  
+   -q                  ; Quiet, dont show stats, no color
+   -Q=n                ; Quit after 'n' lines output
+   -S=[-][acmnenpst]   ; Sort on a=access,c=creation,m=modify time, e=ext, n=name, p=path, s=size or t=type. -=reverse
+   -t=[acm]            ; Show Time a=access, c=creation, m=modified, n=none
+   -T=[acm]<op><value> ; Test Time a=access, c=creation, m=modified
+                       ; op=(Greater|Less|Equal)  Value= now|+/-num[d|h|m]|yyyy:mm:dd:hh:mm:ss 
+                       ; Value time parts significant from right to left, so mm:ss or hh:mm:ss, etc
+                       ;  Example   -TmcEnow    Show if modify or create time Equal to now
+                       ;            -TmG-4.5h   Show if modify time Greater than<AGE> ago
+                       ;                        +/- values followed by d=days, h=hours or m=minutes
+                       ;            -TaL04:00:00   Show if access time Less than 4am today
+   -V=<pathPat>,...    ; List directory if no matching files exist 
+   -W=[admr]           ; Watch directories for any change, options limit wach to
+                       ;  a=Add, d=Delete, m=Modified, r=renamed, default is any change
+   -X=<pathPat>,...    ; Exclude patterns  -X=*.lib,*.obj,*.exe
+                       ;  No space in patterns. Pattern applied against fullpath
+                       ;  So *\ma will exclude a directory ma or file ma 
+   -Z<op><value>       ; siZe op=(Greater|Less|Equal) value=num<units G|M|K>, ex -Zg100M 
+   -C=<colorOpt>       ; Set colors, colors are red,green,blue,intensity, add bg to end of color for background
+    -C=r<colors>       ;   readonly  ex -C=r+red+blue or -C=r+bluebg
+    -C=d<colors>       ;   directory
+    -C=h<colors>       ;   hidden file or directory
+   -,                  ; Disable commas in size and numeric output
+   -=<sep>             ; Set output field separator string
+   -#                  ; Change date format show milliseconds 
+   -~                  ; Change date foramt from relative to absolute 
+   -?                  ; Show this help
+   -??                 ; Show extended help
+   -I=<infFileList>    ; -I and -0 same, -I=- for stdin 
+   -0=<inFileList>     ; File contains list of files to list 
+   -1=<outFile>        ; Redirect output to file 
+   -3=<outFile>        ; Tee output to file 
+
+Examples:
+   ld -r file1 file2 dir1 dir2 
+   ld -r fi* *ir1\               ; Wildcard on directory name must end with slash 
+   ld dir1\dir*\d*\file*.txt     ; Wildcard in path and files 
+   ld -F=*.exe,*.bat -r dir1     ; Find exe and batch files in dir1 
+   ld -P=*\dir1\.* -F=*bat -r .   ; Find batch files in subdir dir1 
+   ld -rhp "dir with spaces" 
+ Notes these quotes are wrong,  \" is passing trailing quote as part of file pattern 
+   ld -rhp "dir-end-space \" 
+   ld -rhp "dir-end-space \"file* 
+ Correct quotes, escape back slash
+   ld -rhp "dir-end-space \\" 
+   ld -rhp "dir-end-space \\"file* 
+   
+--- stderr

@@ -1,0 +1,7 @@
+# case: printf-case-args
+# run:  llfile -xp -a=nuncn -i=Hello -p=%s,%s,%s\n
+# cwd:  .
+exit=0
+--- stdout
+Hello,HELLO,Hello
+--- stderr

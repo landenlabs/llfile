@@ -1,0 +1,13 @@
+# case: del-file-filter
+# run:  llfile -xr -F=*.cpp,*.log -r .
+# cwd:  .
+exit=5
+--- stdout
+delete .\c.log
+delete .\dir1\h.cpp
+delete .\dir1\sub1\deep1\f2.log
+delete .\dir2\j.cpp
+delete .\grep\code.cpp
+
+;Deleted 5 Files, 253 bytes
+--- stderr

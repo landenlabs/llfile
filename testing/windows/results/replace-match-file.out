@@ -1,0 +1,7 @@
+# case: replace-match-file
+# run:  llfile -xg -M=grep\map.txt -g=Ui grep\code.cpp
+# cwd:  .
+exit=0
+--- stdout
+--- stderr
+ Grep patterns:2

@@ -1,0 +1,28 @@
+# case: dir-size-less
+# run:  llfile -xd -~ -r -F -Zl10
+# cwd:  .
+exit=6
+--- stdout
+Compare size lessThan  10
+
+
+ Directory:.
+Modification                     Size  A  File
+07/02/2020 12:42 PM                 0     empty.txt
+
+ Directory:.\attr
+Modification                     Size  A  File
+03/15/2023 09:40 AM                 8  h  hidden.txt
+01/16/2023 04:26 PM                 8     normal.txt
+
+ Directory:.\cmp\left
+Modification                     Size  A  File
+11/07/2021 03:11 PM                 7     size.txt
+04/30/2022 10:53 AM                 8     trail.txt
+
+ Directory:.\intl
+Modification                     Size  A  File
+05/12/2023 10:54 AM                 6     café.txt
+
+;Directories:0 Files:6 TotalSize:37 
+--- stderr

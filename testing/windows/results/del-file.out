@@ -1,0 +1,9 @@
+# case: del-file
+# run:  llfile -xr a.txt
+# cwd:  .
+exit=1
+--- stdout
+delete .\a.txt
+
+;Deleted 1 Files, 45 bytes
+--- stderr

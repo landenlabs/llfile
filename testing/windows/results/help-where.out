@@ -1,0 +1,64 @@
+# case: help-where
+# run:  llfile -xw -?
+# cwd:  .
+exit=0
+--- stdout
+ Find <VERSION>
+ Find a file along directory path or env paths
+
+  Syntax:
+    [<switches>] <Pattern>... 
+
+  Where switches are:
+   -?                  ; Show this help
+   -A=[nrhs]           ; Limit files by attribute (n=normal r=readonly, h=hidden, s=system)
+   -D                  ; Only directories in matching, default is all types
+   -D=<dirPattern>     ; Only directories matching dirPttern 
+   -e=<envName>[,...]  ; Search env environment directories for pattern
+   -F                  ; Only files in matching, default is all types
+   -F=<filePat>,...    ; Limit to matching file patterns 
+   -G=<grepPattern>    ; Find only if file contains grepPattern 
+   -g=<grepRange>      ;  default is search entire file, +n=first n lines 
+   -I=<file>           ; Read list of files from this file
+   -p                  ; Search PATH environment directories for pattern
+   -p                  ; Short cut for -e=PATH, search path 
+   -P=<srcPathPat>     ; RegEx pattern on source files full path, ex: -P=\\build\\.*[.]png  
+   -q                  ; Quiet, default is echo command
+   -Q=n                ; Quit after 'n' matches
+   -s                  ; Show file size size
+   -t[acm]             ; Show Time a=access, c=creation, m=modified, n=none
+   -X=<pathPat>,...    ; Exclude patterns  -X=*.lib,*.obj,*.exe
+                       ;  No space in patterns. Pattern applied against fullpath
+                       ;  So *\ma will exclude a directory ma or file ma 
+   -V                  ; Verbose
+   -E=[cFDdsa]         ; Return exit code, c=file+dir count, F=file count, D=dir Count
+                       ;    d=depth, s=size, a=age 
+   -r                  ; Don't recurse into subdirectories
+   -R                  ; Relative path 
+   -B                  ; aBsolute path 
+   -1=<file>           ; Redirect output to file 
+   -~                  ; Relative time, use with -t...  
+   -,                  ; Comma in size, use with -s  
+
+  Where Pattern is:
+    <file|Pattern> 
+    [<directory|pattern> \]... <file|Pattern|#n> 
+
+  Pattern:
+      * = zero or more characters
+      ? = any character
+
+  Example:
+    ; Assuming lf.exe and where.exe are linked to llfile.exe
+    ; Example to find where an executable is in current search PATH
+    llfile -xw  cmd.exe              ; -xw force where command
+    lf -p cmd.exe                    ; -p enables PATH search
+    where cmd.exe                    ; where command auto adds '-p'
+    lf -Ar -i=c:\fileList.txt >nul   ; check for non-readonly files from list 
+
+    lf -e=LIB libfoo.lib             ; search env LIB's path for libfoo.lib
+    lf -F=*.exe,*.com,*.bat .\*      ; search for executables or batch files
+    lf -F -X=*.obj,*.exe  build\*    ; search for not obj or exe files
+
+
+--- stderr

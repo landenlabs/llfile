@@ -1,0 +1,39 @@
+# case: find-pattern
+# run:  llfile -xf *.txt
+# cwd:  .
+exit=33
+--- stdout
+.\a.txt
+.\attr\hidden.txt
+.\attr\normal.txt
+.\attr\readonly.txt
+.\attr\syshidden.txt
+.\b.TXT
+.\cmp\left\diff.txt
+.\cmp\left\leftonly.txt
+.\cmp\left\same.txt
+.\cmp\left\size.txt
+.\cmp\left\sub\nested.txt
+.\cmp\left\trail.txt
+.\cmp\left\ws.txt
+.\cmp\right\diff.txt
+.\cmp\right\rightonly.txt
+.\cmp\right\same.txt
+.\cmp\right\size.txt
+.\cmp\right\sub\nested.txt
+.\cmp\right\trail.txt
+.\cmp\right\ws.txt
+.\dir1\sub1\deep1\f.txt
+.\dir1\sub1\g.txt
+.\dir2\sub2\i.txt
+.\empty.txt
+.\filelist.txt
+.\grep\lines.txt
+.\grep\map.txt
+.\grep\unix.txt
+.\grep\words.txt
+.\intl\café.txt
+.\links\hardlink.txt
+.\links\target.txt
+.\my file.txt
+--- stderr

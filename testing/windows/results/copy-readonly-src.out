@@ -1,0 +1,7 @@
+# case: copy-readonly-src
+# run:  llfile -xc attr\readonly.txt emptyDir\
+# cwd:  .
+exit=1
+--- stdout
+Copy attr\readonly.txt emptyDir\readonly.txt
+--- stderr

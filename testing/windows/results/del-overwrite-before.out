@@ -1,0 +1,9 @@
+# case: del-overwrite-before
+# run:  llfile -xr -o a.txt
+# cwd:  .
+exit=1
+--- stdout
+delete .\a.txt
+
+;Deleted 1 Files, 45 bytes
+--- stderr

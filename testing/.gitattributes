@@ -1,0 +1,2 @@
+# Golden results are compared byte-for-byte (LF line endings, Latin-1 bytes): never convert them.
+*/results/** -text

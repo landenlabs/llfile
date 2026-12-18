@@ -1,0 +1,6 @@
+# case: del-quiet
+# run:  llfile -xr -q *.log
+# cwd:  .
+exit=1
+--- stdout
+--- stderr

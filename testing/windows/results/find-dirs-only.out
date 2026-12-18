@@ -1,0 +1,21 @@
+# case: find-dirs-only
+# run:  llfile -xf -D *
+# cwd:  .
+exit=15
+--- stdout
+.\attr
+.\cmp
+.\cmp\left
+.\cmp\left\sub
+.\cmp\right
+.\cmp\right\sub
+.\dir1
+.\dir1\sub1
+.\dir1\sub1\deep1
+.\dir2
+.\dir2\sub2
+.\emptyDir
+.\grep
+.\intl
+.\links
+--- stderr

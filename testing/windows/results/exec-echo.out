@@ -1,0 +1,24 @@
+# case: exec-echo
+# run:  llfile -xe "-c=cmd /c echo" *.txt
+# cwd:  .
+exit=12
+--- stdout
+cmd /c echo .\a.txt
+.\a.txt
+
+cmd /c echo .\b.TXT
+.\b.TXT
+
+cmd /c echo .\empty.txt
+.\empty.txt
+
+cmd /c echo .\filelist.txt
+.\filelist.txt
+
+cmd /c echo .\my file.txt
+.\my file.txt
+
+5 ExitOkay
+<TIME>
+<no newline at end>
+--- stderr

@@ -1,0 +1,6 @@
+# case: grep-binary
+# run:  llfile -xg -G=abc data.bin
+# cwd:  .
+exit=0
+--- stdout
+--- stderr

@@ -1,0 +1,13 @@
+# case: move-hash-dir
+# run:  llfile -xm -r .\dir*\*.txt emptyDir\#1\#n
+# cwd:  .
+exit=3
+--- stdout
+Move .\dir1\sub1\deep1\f.txt emptyDir\dir1\f.txt
+Move .\dir1\sub1\g.txt emptyDir\dir1\g.txt
+Move .\dir2\sub2\i.txt emptyDir\dir2\i.txt
+1 Errors
+Errors: 1
+--- stderr
+Failed to create directory:(2) The system cannot find the file specified.  emptyDir\dir1\deep1
+Move warning - ignore overwrite (see -O and -o) 

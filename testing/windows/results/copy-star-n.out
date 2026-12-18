@@ -1,0 +1,12 @@
+# case: copy-star-n
+# run:  llfile -xc cmp\left\*.txt emptyDir\copy-*1.txt
+# cwd:  .
+exit=6
+--- stdout
+Copy cmp\left\diff.txt emptyDir\copy-diff.txt
+Copy cmp\left\leftonly.txt emptyDir\copy-leftonly.txt
+Copy cmp\left\same.txt emptyDir\copy-same.txt
+Copy cmp\left\size.txt emptyDir\copy-size.txt
+Copy cmp\left\trail.txt emptyDir\copy-trail.txt
+Copy cmp\left\ws.txt emptyDir\copy-ws.txt
+--- stderr

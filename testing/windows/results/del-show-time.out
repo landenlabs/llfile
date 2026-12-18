@@ -1,0 +1,13 @@
+# case: del-show-time
+# run:  llfile -xr -n -tm *.txt
+# cwd:  .
+exit=0
+--- stdout
+delete 01/10/2020 09:00 AM  .\a.txt
+delete 02/08/2020 09:37 AM  .\b.TXT
+delete 07/02/2020 12:42 PM  .\empty.txt
+delete 11/24/2020 03:47 PM  .\filelist.txt
+delete 06/03/2020 12:05 PM  .\my file.txt
+
+;Deleted 0 Files, 0 bytes
+--- stderr

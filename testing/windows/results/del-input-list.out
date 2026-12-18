@@ -1,0 +1,12 @@
+# case: del-input-list
+# run:  llfile -xr -I=filelist.txt
+# cwd:  .
+exit=4
+--- stdout
+delete .\a.txt
+delete .\c.log
+delete dir1\h.cpp
+delete dir2\sub2\i.txt
+
+;Deleted 4 Files, 135 bytes
+--- stderr

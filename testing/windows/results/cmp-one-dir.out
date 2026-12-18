@@ -1,0 +1,17 @@
+# case: cmp-one-dir
+# run:  llfile -xo -a left\*
+# cwd:  cmp
+exit=6
+--- stdout
+Binary Compare
+Skip, left\diff.txt
+Skip, left\leftonly.txt
+Skip, left\same.txt
+Skip, left\size.txt
+Skip, left\trail.txt
+Skip, left\ws.txt
+
+, SkippedLeft:6 left\*
+--- stderr
+16%  Eq:0  33%  Eq:0, SL:1  50%  Eq:0, SL:2  66%  Eq:0, SL:3  83%  Eq:0, SL:4  100%  Eq:0, SL:5  
+<no newline at end>

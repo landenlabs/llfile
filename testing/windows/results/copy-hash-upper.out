@@ -1,0 +1,11 @@
+# case: copy-hash-upper
+# run:  llfile -xc *.txt emptyDir\#u#n
+# cwd:  .
+exit=5
+--- stdout
+Copy .\A.TXT emptyDir\A.TXT
+Copy .\B.TXT emptyDir\B.TXT
+Copy .\EMPTY.TXT emptyDir\EMPTY.TXT
+Copy .\FILELIST.TXT emptyDir\FILELIST.TXT
+Copy .\MY FILE.TXT emptyDir\MY FILE.TXT
+--- stderr

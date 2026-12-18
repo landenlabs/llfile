@@ -1,0 +1,7 @@
+# case: find-quit
+# run:  llfile -xf -Q=2 *.txt
+# cwd:  .
+exit=2
+--- stdout
+.\a.txt
+--- stderr

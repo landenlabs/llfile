@@ -1,0 +1,13 @@
+# case: cmp-quit-lines
+# run:  llfile -xo -a -Q=2 left\* right\*
+# cwd:  cmp
+exit=2
+--- stdout
+Binary Compare
+!=, left\diff.txt, right\diff.txt, Differ At: 8 (36%)
+Skip, left\leftonly.txt
+
+, Differ Files:1, SkippedLeft:1 left\*, right\*
+--- stderr
+16%  Eq:0  25%  Eq:0, Ne:1  
+<no newline at end>

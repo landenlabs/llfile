@@ -1,0 +1,16 @@
+# case: dir-quit-after
+# run:  llfile -xd -~ -r -Q=5
+# cwd:  .
+exit=4
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+10/26/2020 03:10 PM                34     .hidden-name
+01/10/2020 09:00 AM                45     a.txt
+09/27/2020 02:33 PM               300     archive.tar.gz
+02/08/2020 09:37 AM                30     b.TXT
+
+;Directories:0 Files:4 TotalSize:409 
+--- stderr

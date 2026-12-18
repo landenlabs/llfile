@@ -1,0 +1,8 @@
+# case: copy-hash-dir-neg
+# run:  llfile -xc -r dir1\*.txt emptyDir\#-1\#n
+# cwd:  .
+exit=2
+--- stdout
+Copy dir1\sub1\deep1\f.txt emptyDir\f.txt\f.txt
+Copy dir1\sub1\g.txt emptyDir\g.txt\g.txt
+--- stderr

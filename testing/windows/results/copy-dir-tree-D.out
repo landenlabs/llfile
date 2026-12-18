@@ -1,0 +1,6 @@
+# case: copy-dir-tree-D
+# run:  llfile -xc -D dir2 newdir
+# cwd:  .
+exit=0
+--- stdout
+--- stderr

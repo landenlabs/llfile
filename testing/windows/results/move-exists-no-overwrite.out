@@ -1,0 +1,8 @@
+# case: move-exists-no-overwrite
+# run:  llfile -xm a.txt c.log
+# cwd:  .
+exit=0
+--- stdout
+No items moved
+--- stderr
+Move warning - ignore overwrite (see -O and -o) 

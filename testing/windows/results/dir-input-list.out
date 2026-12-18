@@ -1,0 +1,22 @@
+# case: dir-input-list
+# run:  llfile -xd -~ -I=filelist.txt
+# cwd:  .
+exit=4
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+01/10/2020 09:00 AM                45     a.txt
+03/08/2020 10:14 AM                90     c.log
+
+ Directory:dir1
+Modification                     Size  A  File
+<NOW>                 0     h.cpp
+
+ Directory:dir2
+Modification                     Size  A  File
+<NOW>                 0     sub2\i.txt
+
+;Directories:0 Files:4 TotalSize:135 
+--- stderr

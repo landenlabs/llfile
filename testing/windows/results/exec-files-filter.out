@@ -1,0 +1,18 @@
+# case: exec-files-filter
+# run:  llfile -xe -r -F=*.cpp "-c=cmd /c echo" .
+# cwd:  .
+exit=45
+--- stdout
+cmd /c echo .\dir1\h.cpp
+.\dir1\h.cpp
+
+cmd /c echo .\dir2\j.cpp
+.\dir2\j.cpp
+
+cmd /c echo .\grep\code.cpp
+.\grep\code.cpp
+
+3 ExitOkay
+<TIME>
+<no newline at end>
+--- stderr

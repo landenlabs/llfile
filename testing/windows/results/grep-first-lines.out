@@ -1,0 +1,8 @@
+# case: grep-first-lines
+# run:  llfile -xg -G=line -g=L3 grep\lines.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\lines.txt:1M:first line
+grep\lines.txt:2M:last line
+--- stderr

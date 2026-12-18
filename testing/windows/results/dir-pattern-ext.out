@@ -1,0 +1,17 @@
+# case: dir-pattern-ext
+# run:  llfile -xd -~ *.txt
+# cwd:  .
+exit=5
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+01/10/2020 09:00 AM                45     a.txt
+02/08/2020 09:37 AM                30     b.TXT
+07/02/2020 12:42 PM                 0     empty.txt
+11/24/2020 03:47 PM                43     filelist.txt
+06/03/2020 12:05 PM                24     my file.txt
+
+;Directories:0 Files:5 TotalSize:142 
+--- stderr

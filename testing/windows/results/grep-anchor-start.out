@@ -1,0 +1,7 @@
+# case: grep-anchor-start
+# run:  llfile -xg -G=^b grep\lines.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\lines.txt:5L:1M:banana split
+--- stderr

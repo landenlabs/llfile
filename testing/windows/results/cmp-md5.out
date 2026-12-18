@@ -1,0 +1,13 @@
+# case: cmp-md5
+# run:  llfile -xo -h left\*
+# cwd:  cmp
+exit=0
+--- stdout
+                             MD5, FileSize, File
+d60e4e2fd27e403fb0eb92a91c0dbe7f,       22, left\diff.txt
+dec882d5ac6c8f8f2a2c11d6575f6637,       14, left\leftonly.txt
+fe51fcd274fa00ba2b65decfb1c30599,       27, left\same.txt
+6ca8c7a4b24b58dd16fbd63b022f28c6,        7, left\size.txt
+35b44df919dff0c9406b9d7f5d40b61c,        8, left\trail.txt
+19e95168a54f533a8b3e568f1624efcc,       15, left\ws.txt
+--- stderr

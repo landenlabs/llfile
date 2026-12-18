@@ -1,0 +1,76 @@
+# case: help-del
+# run:  llfile -xr -?
+# cwd:  .
+exit=0
+--- stdout
+ Delete <VERSION>
+
+  Syntax:
+    [<switches>] <Pattern>...
+
+  Where switches are:
+   -A=[nrhs]           ; Limit files by attribute (n=normal r=readonly, h=hidden, s=system)
+   -D                  ; Del directories only
+   -D=<dirPat>[,...]   ; Only matching directories, see -P for path regEx
+   -F                  ; Del files only
+   -F=<filePat>,...    ; Limit to matching file patterns 
+   -f                  ; Force delete even if destination is set to read only
+   -I=<infile>         ; Read filenames from infile or stdin if -
+   -j                  ; Follow junctions (default: skip junctions)
+   -n                  ; No delete, just echo command
+   -o or -O            ; Over write file before deletion for security
+   -p                  ; Prompt before delete
+   -q                  ; Quiet, don't echo command (echo on by default)
+   -r                  ; Recurse starting at from directory, matching file pattern
+   -s                  ; show file size size
+   -t[acm]             ; show Time a=access, c=creation, m=modified, n=none
+   -u                  ; Enable undo, delete files and directories by moving to recycle bin
+   -P=<srcPathPat>     ; RegEx regular expression pattern on source files full path
+                           Ex delete all 'build' directories
+                           lr  -P=\\build\\.*[.]png  -r . 
+   -Q=n                ; Quit after 'n' retries if error
+   -T[acm]<op><value>  ; Test Time a=access, c=creation, m=modified
+                       ; op=(Greater|Less|Equal)  Value= now|+/-hours|yyyy:mm:dd:hh:mm:ss 
+                       ; Value time parts significant from right to left, so mm:ss or hh:mm:ss, etc
+                       ; Example   -TmcEnow    Show if modify or create time Equal to now
+                       ; Example   -TmG-4.5   Show if modify time Greater than<AGE> ago
+                       ; Example   -TaL04:00:00   Show if access time Less than 4am today
+   -X=<pathPat>,...    ; Exclude patterns  -X=*.lib,*.obj,*.exe
+                       ;  No space in patterns. Pattern applied against fullpath
+                       ;  So *\ma will exclude a directory ma or file ma 
+   -Z<op><value>       ; siZe op=(Greater|Less|Equal) value=num<units G|M|K>, ex -Zg100M 
+   -1=<output>         ; Redirect output to file 
+   -?                  ; Show this help
+
+  Where fromPattern is:
+    <file|Pattern> 
+    [<directory|pattern> \]... <file|Pattern|#n> 
+
+  Note - remember to end directory with \ as in 
+       -rfq .\foo-*\   ; Recursively, forcefully quietly remove all files 
+                       ; and directories which start in a directory that 
+                       ; starts with foo- 
+
+  Removing full directory (add trailing slash)
+  If you use the -r for recursion, best to test with -n first to see what will get deleted 
+    lr -n -r dir1\  dir_*2\   
+    lr    -r dir1\  dir_*2\   
+    lr -rf dir*pat\ file*pat  ; Directory pattern must end in slash else considered file pat
+
+  Notes these quotes are wrong, \" is passing trailing quote as part of file pattern 
+    lr -r "dir-end-space \" 
+    lr -r "dir-end-space \"file* 
+  Correct quotes, escape back slash 
+    lr -r "dir-end-space \\" 
+    lr -r "dir-end-space \\"file * 
+
+  Remove empty directories 
+    lr  -n -D -r *   ;  -n to see what would occur without doing it
+    lr     -D -r *   ;  Removing all directories will (fail on non-empty ones) 
+
+  Pattern:
+      * = zero or more characters
+      ? = any character
+
+
+--- stderr

@@ -1,0 +1,8 @@
+# case: del-missing
+# run:  llfile -xr nothere.txt
+# cwd:  .
+exit=0
+--- stdout
+
+;Deleted 0 Files, 0 bytes
+--- stderr

@@ -1,0 +1,10 @@
+# case: del-readonly-no-force
+# run:  llfile -xr attr\readonly.txt
+# cwd:  .
+exit=0
+--- stdout
+ ReadOnly:attr\readonly.txt
+
+1 ReadOnly Ignored (use -f to Force)
+;Deleted 0 Files, 0 bytes
+--- stderr

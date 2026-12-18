@@ -1,0 +1,66 @@
+D attr  2024-02-26T09:04:16  Directory
+D cmp  2024-03-26T09:41:29  Directory
+D cmp\left  2023-11-02T14:36:24  Directory
+D cmp\left\sub  2023-08-07T12:45:45  Directory
+D cmp\right  2023-12-01T15:13:37  Directory
+D cmp\right\sub  2023-09-05T13:22:58  Directory
+D dir1  2024-04-24T10:18:42  Directory
+D dir1\sub1  2023-12-30T15:50:50  Directory
+D dir1\sub1\deep1  2023-10-04T13:59:11  Directory
+D dir2  2024-05-23T10:55:55  Directory
+D dir2\sub2  2024-01-28T16:27:03  Directory
+D emptyDir  <NOW>  Directory
+D emptyDir\sub2  <NOW>  Directory
+D grep  2024-07-20T12:09:21  Directory
+D intl  2024-08-18T12:46:34  Directory
+D links  2024-09-16T13:23:47  Directory
+F .hidden-name  34  2020-10-26T15:10:10  Archive  6cf708d1b9502904
+F Makefile  19  2020-04-06T10:51:39  Archive  dbf02c68a0afd8b2
+F README  72  2020-05-05T11:28:52  Archive  4646928056b6bae2
+F a.txt  45  2020-01-10T09:00:00  Archive  be36342246de1ba3
+F archive.tar.gz  300  2020-09-27T14:33:57  Archive  82228e706dba0ddf
+F attr\hidden.txt  8  2023-03-15T09:40:40  Hidden,Archive  0eab384eb0562f14
+F attr\normal.txt  8  2023-01-16T16:26:14  Archive  72fc8ac0f8004c81
+F attr\readonly.txt  11  2023-02-14T09:03:27  ReadOnly,Archive  0d3ac02672ea7f31
+F attr\syshidden.txt  15  2023-04-13T10:17:53  Hidden,System,Archive  920932b8cd92101b
+F b.TXT  30  2020-02-08T09:37:13  Archive  8d0890d7f474d5f6
+F big.dat  204800  2020-08-29T13:56:44  Archive  9de860e09351dd55
+F c.log  90  2020-03-08T10:14:26  Archive  65ead1329ae0ad7d
+F cmp\left\diff.txt  22  2021-09-10T13:57:33  Archive  2519664cf2e07095
+F cmp\left\leftonly.txt  14  2022-01-04T16:25:25  Archive  a4b9579e3fd4ce8b
+F cmp\left\same.txt  27  2021-07-14T12:43:07  Archive  ec3a0a7e1150213e
+F cmp\left\size.txt  7  2021-11-07T15:11:59  Archive  ac6059e17b69882d
+F cmp\left\sub\nested.txt  13  2022-06-27T12:07:43  Archive  8aebc71cbe8a10a9
+F cmp\left\trail.txt  8  2022-04-30T10:53:17  Archive  f2ff5380183874ae
+F cmp\left\ws.txt  15  2022-03-03T09:39:51  Archive  b316c50a1be0653b
+F cmp\right\diff.txt  22  2021-10-09T14:34:46  Archive  a2f839e6b3f6b56f
+F cmp\right\rightonly.txt  15  2022-02-02T09:02:38  Archive  7dc6ca103e88c60a
+F cmp\right\same.txt  27  2021-08-12T13:20:20  Archive  ec3a0a7e1150213e
+F cmp\right\size.txt  18  2021-12-06T15:48:12  Archive  feef6057fce07986
+F cmp\right\sub\nested.txt  13  2022-07-26T12:44:56  Archive  8aebc71cbe8a10a9
+F cmp\right\trail.txt  24  2022-05-29T11:30:30  Archive  2349320d2290dee1
+F cmp\right\ws.txt  14  2022-04-01T10:16:04  Archive  4f9f0102228bac2b
+F data.bin  1024  2020-07-31T13:19:31  Archive  785b0751fc2c53dc
+F dir1\h.cpp  65  2020-12-23T16:24:36  Archive  27e0cb3d8be9e593
+F dir1\sub1\deep1\f.txt  13  2021-02-19T09:38:02  Archive  1e896c0a6fa4d0a7
+F dir1\sub1\deep1\f2.log  10  2021-03-20T10:15:15  Archive  776a6c2b458f03d8
+F dir1\sub1\g.txt  25  2021-01-21T09:01:49  Archive  9b25de645f5740db
+F dir2\j.cpp  23  2021-04-18T10:52:28  Archive  68b8953a52ca68db
+F dir2\sub2\i.txt  20  2021-05-17T11:29:41  Archive  3c20064e35b9d56b
+F dir2\sub2\k.dat  12  2021-06-15T12:06:54  Archive  6c9dc57ad9b3bef8
+F empty.txt  0  2020-07-02T12:42:18  Archive  e3b0c44298fc1c14
+F emptyDir\a.txt  45  2020-01-10T09:00:00  Archive  be36342246de1ba3
+F emptyDir\c.log  90  2020-03-08T10:14:26  Archive  65ead1329ae0ad7d
+F emptyDir\h.cpp  65  <NOW>  Archive  27e0cb3d8be9e593
+F emptyDir\sub2\i.txt  20  <NOW>  Archive  3c20064e35b9d56b
+F filelist.txt  43  2020-11-24T15:47:23  Archive  37a9b3332ef3023b
+F grep\code.cpp  65  2022-11-19T15:12:48  Archive  6ab80faaf681b3da
+F grep\lines.txt  107  2022-08-24T13:21:09  Archive  92fd06b0add1b67a
+F grep\map.txt  31  2022-12-18T15:49:01  Archive  aa4a472a33b1ebd2
+F grep\unix.txt  28  2022-10-21T14:35:35  Archive  127b7f0158fde331
+F grep\words.txt  52  2022-09-22T13:58:22  Archive  2ecdde1e9ac29f67
+F intl\café.txt  6  2023-05-12T10:54:06  Archive  52ec249a3b092438
+F links\hardlink.txt  13  2023-06-10T11:31:19  Archive  72b40dc3e2a56415
+F links\target.txt  13  2023-06-10T11:31:19  Archive  72b40dc3e2a56415
+F my file.txt  24  2020-06-03T12:05:05  Archive  00e815e2c4835f96
+L links\junction  2023-07-09T12:08:32  Directory,ReparsePoint

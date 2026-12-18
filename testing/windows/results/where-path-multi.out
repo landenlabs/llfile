@@ -1,0 +1,8 @@
+# case: where-path-multi
+# run:  llfile -xw *.cpp
+# cwd:  .
+exit=2
+--- stdout
+<ROOT>\dir1\h.cpp
+<ROOT>\dir2\j.cpp
+--- stderr

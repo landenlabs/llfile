@@ -1,0 +1,6 @@
+# case: dir-redirect-out
+# run:  llfile -xd -~ -1=out.txt dir1\*
+# cwd:  .
+exit=1
+--- stdout
+--- stderr

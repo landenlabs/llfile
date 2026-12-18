@@ -1,0 +1,13 @@
+# case: dir-attr-filter-n
+# run:  llfile -xd -~ -A=n attr\*
+# cwd:  .
+exit=1
+--- stdout
+
+
+ Directory:attr
+Modification                     Size  A  File
+01/16/2023 04:26 PM                 8     normal.txt
+
+;Directories:0 Files:1 TotalSize:8 
+--- stderr

@@ -1,0 +1,8 @@
+# case: printf-quit
+# run:  llfile -xp -Q=2 -p=%s\n *
+# cwd:  .
+exit=2
+--- stdout
+
+.\.hidden-name
+--- stderr

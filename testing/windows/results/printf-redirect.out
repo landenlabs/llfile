@@ -1,0 +1,6 @@
+# case: printf-redirect
+# run:  llfile -xp -1=out.txt -p=%s\n *.txt
+# cwd:  .
+exit=13
+--- stdout
+--- stderr

@@ -1,0 +1,9 @@
+# case: dir-recurse-R
+# run:  llfile -xd -~ -R dir1
+# cwd:  .
+exit=-1
+--- stdout
+--- stderr
+
+Unknown command:R
+<no newline at end>

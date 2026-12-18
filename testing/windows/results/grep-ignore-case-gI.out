@@ -1,0 +1,10 @@
+# case: grep-ignore-case-gI
+# run:  llfile -xg -g=I -G=foo grep\words.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\words.txt:1M:foo bar baz
+grep\words.txt:2M:FOO BAR
+grep\words.txt:3M:foobar
+grep\words.txt:4M:barfoo
+--- stderr

@@ -1,0 +1,9 @@
+# case: find-absolute
+# run:  llfile -xf -B *.cpp
+# cwd:  .
+exit=3
+--- stdout
+.\dir1\h.cpp
+.\dir2\j.cpp
+.\grep\code.cpp
+--- stderr

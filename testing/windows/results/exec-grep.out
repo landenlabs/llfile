@@ -1,0 +1,36 @@
+# case: exec-grep
+# run:  llfile -xe -G=hello "-c=cmd /c echo" *
+# cwd:  .
+exit=12
+--- stdout
+cmd /c echo .\attr
+.\attr
+
+cmd /c echo .\b.TXT
+.\b.TXT
+
+cmd /c echo .\cmp
+.\cmp
+
+cmd /c echo .\dir1
+.\dir1
+
+cmd /c echo .\dir2
+.\dir2
+
+cmd /c echo .\emptyDir
+.\emptyDir
+
+cmd /c echo .\grep
+.\grep
+
+cmd /c echo .\intl
+.\intl
+
+cmd /c echo .\links
+.\links
+
+9 ExitOkay
+<TIME>
+<no newline at end>
+--- stderr

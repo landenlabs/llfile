@@ -1,0 +1,8 @@
+# case: cmp-filename-summary
+# run:  llfile -xo -F -qq left\* right\*
+# cwd:  cmp
+exit=5
+--- stdout
+
+ Equal Files:2, Differ Files:3, SkippedLeft:1, SkippedRight:1 left\*, right\*
+--- stderr

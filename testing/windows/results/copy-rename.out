@@ -1,0 +1,7 @@
+# case: copy-rename
+# run:  llfile -xc a.txt new.txt
+# cwd:  .
+exit=1
+--- stdout
+Copy .\a.txt new.txt
+--- stderr

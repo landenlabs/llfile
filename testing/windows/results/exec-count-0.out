@@ -1,0 +1,12 @@
+# case: exec-count-0
+# run:  llfile -xe -C=0 "-c=cmd /c echo" *.txt
+# cwd:  .
+exit=0
+--- stdout
+cmd /c echo
+ECHO is on.
+
+1 ExitOkay
+<TIME>
+<no newline at end>
+--- stderr

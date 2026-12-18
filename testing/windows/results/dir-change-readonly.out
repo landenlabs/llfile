@@ -1,0 +1,13 @@
+# case: dir-change-readonly
+# run:  llfile -xd -~ -cr a.txt
+# cwd:  .
+exit=1
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+01/10/2020 09:00 AM                45     a.txt
+
+;Directories:0 Files:1 TotalSize:45 
+--- stderr

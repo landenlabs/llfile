@@ -1,0 +1,9 @@
+# case: move-recurse-pattern
+# run:  llfile -xm -r dir1\*.txt emptyDir\
+# cwd:  .
+exit=2
+--- stdout
+Move dir1\sub1\deep1\f.txt emptyDir\f.txt
+Move dir1\sub1\g.txt emptyDir\g.txt
+--- stderr
+Move warning - ignore overwrite (see -O and -o) 

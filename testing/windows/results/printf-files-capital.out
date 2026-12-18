@@ -1,0 +1,9 @@
+# case: printf-files-capital
+# run:  llfile -xp -a=cn -p=%s\n dir1\*
+# cwd:  .
+exit=1
+--- stdout
+
+H.cpp
+Sub1
+--- stderr

@@ -1,0 +1,13 @@
+# case: del-pattern
+# run:  llfile -xr *.txt
+# cwd:  .
+exit=5
+--- stdout
+delete .\a.txt
+delete .\b.TXT
+delete .\empty.txt
+delete .\filelist.txt
+delete .\my file.txt
+
+;Deleted 5 Files, 142 bytes
+--- stderr

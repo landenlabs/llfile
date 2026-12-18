@@ -1,0 +1,25 @@
+# case: dir-test-ctime-greater
+# run:  llfile -xd -~ -r -F -t=c -TcG2023:01:01:00:00:00
+# cwd:  .
+exit=7
+--- stdout
+
+
+ Directory:.\attr
+Creation             Modification                     Size  A  File
+03/05/2023 09:40 AM  03/15/2023 09:40 AM                 8  h  hidden.txt
+01/06/2023 04:26 PM  01/16/2023 04:26 PM                 8     normal.txt
+02/04/2023 09:03 AM  02/14/2023 09:03 AM                11  r  readonly.txt
+04/03/2023 10:17 AM  04/13/2023 10:17 AM                15  s  syshidden.txt
+
+ Directory:.\intl
+Creation             Modification                     Size  A  File
+05/02/2023 10:54 AM  05/12/2023 10:54 AM                 6     café.txt
+
+ Directory:.\links
+Creation             Modification                     Size  A  File
+05/31/2023 11:31 AM  06/10/2023 11:31 AM                13     hardlink.txt
+05/31/2023 11:31 AM  06/10/2023 11:31 AM                13     target.txt
+
+;Directories:0 Files:7 TotalSize:74  MinCreationTime:01/06/2023 04:26 PM  
+--- stderr

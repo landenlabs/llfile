@@ -1,0 +1,11 @@
+# case: move-hash-counter
+# run:  llfile -xm *.txt emptyDir\#b_##.#e
+# cwd:  .
+exit=5
+--- stdout
+Move .\a.txt emptyDir\a_00.txt
+Move .\b.TXT emptyDir\b_01.TXT
+Move .\empty.txt emptyDir\empty_02.txt
+Move .\filelist.txt emptyDir\filelist_03.txt
+Move .\my file.txt emptyDir\my file_04.txt
+--- stderr

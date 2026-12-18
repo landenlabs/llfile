@@ -1,0 +1,9 @@
+# case: cmp-text-ws
+# run:  llfile -xo -t left\ws.txt right\ws.txt
+# cwd:  cmp
+exit=0
+--- stdout
+Text Compare
+
+ Equal Files:1 left\ws.txt, right\ws.txt
+--- stderr

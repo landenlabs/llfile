@@ -1,0 +1,8 @@
+# case: find-time
+# run:  llfile -xf -tm *.log
+# cwd:  .
+exit=2
+--- stdout
+03/08/2020 10:14 AM  .\c.log
+03/20/2021 10:15 AM  .\dir1\sub1\deep1\f2.log
+--- stderr

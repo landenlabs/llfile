@@ -1,0 +1,8 @@
+# case: copy-attr-filter
+# run:  llfile -xc -A=h attr\* emptyDir\
+# cwd:  .
+exit=2
+--- stdout
+Copy attr\hidden.txt emptyDir\hidden.txt
+Copy attr\syshidden.txt emptyDir\syshidden.txt
+--- stderr

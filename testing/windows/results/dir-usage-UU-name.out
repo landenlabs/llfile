@@ -1,0 +1,23 @@
+# case: dir-usage-UU-name
+# run:  llfile -xd -UU
+# cwd:  .
+exit=12
+--- stdout
+
+  #Dirs,     #Files,   Min File Size,   Max File Size,      Total Size, Directory
+      0,          1,              34,              34,              34, .hidden-name
+      0,          1,              19,              19,              19, Makefile
+      0,          1,              72,              72,              72, README
+      0,          1,              45,              45,              45, a.txt
+      0,          1,             300,             300,             300, archive.tar.gz
+      0,          1,              30,              30,              30, b.TXT
+      0,          1,         204,800,         204,800,         204,800, big.dat
+      0,          1,              90,              90,              90, c.log
+      0,          1,           1,024,           1,024,           1,024, data.bin
+      0,          1,               0,               0,               0, empty.txt
+      0,          1,              43,              43,              43, filelist.txt
+      0,          1,              24,              24,              24, my file.txt
+      8,         12,               0,         204,800,         206,481, .
+
+;Directories:8 Files:12 TotalSize:206,481 
+--- stderr

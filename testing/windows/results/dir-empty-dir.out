@@ -1,0 +1,9 @@
+# case: dir-empty-dir
+# run:  llfile -xd -~
+# cwd:  emptyDir
+exit=0
+--- stdout
+
+
+;Directories:0 Files:0 TotalSize:0 
+--- stderr

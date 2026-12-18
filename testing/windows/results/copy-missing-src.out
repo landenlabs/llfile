@@ -1,0 +1,7 @@
+# case: copy-missing-src
+# run:  llfile -xc nothere.txt emptyDir\
+# cwd:  .
+exit=0
+--- stdout
+--- stderr
+Failed to open directory, The system cannot find the path specified. nothere.txt\*

@@ -1,0 +1,12 @@
+# case: printf-files-lower
+# run:  llfile -xp -a=ln -p=%s\n *.TXT
+# cwd:  .
+exit=12
+--- stdout
+
+a.txt
+b.txt
+empty.txt
+filelist.txt
+my file.txt
+--- stderr

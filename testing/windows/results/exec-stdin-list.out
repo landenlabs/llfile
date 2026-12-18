@@ -1,0 +1,15 @@
+# case: exec-stdin-list
+# run:  llfile -xe -I=- "-c=cmd /c echo"
+# cwd:  .
+exit=0
+--- stdout
+cmd /c echo .\a.txt
+.\a.txt
+
+cmd /c echo .\c.log
+.\c.log
+
+2 ExitOkay
+<TIME>
+<no newline at end>
+--- stderr

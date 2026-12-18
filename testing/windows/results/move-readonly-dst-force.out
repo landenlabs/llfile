@@ -1,0 +1,7 @@
+# case: move-readonly-dst-force
+# run:  llfile -xm -f -O a.txt attr\readonly.txt
+# cwd:  .
+exit=1
+--- stdout
+Downgrade .\a.txt attr\readonly.txt
+--- stderr

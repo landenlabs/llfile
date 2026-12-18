@@ -1,0 +1,7 @@
+# case: replace-inline-ignorecase
+# run:  llfile -xg -i -G=foo -R=x -g=Ui grep\words.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\words.txt:1M:
+--- stderr

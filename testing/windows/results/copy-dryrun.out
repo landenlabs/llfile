@@ -1,0 +1,16 @@
+# case: copy-dryrun
+# run:  llfile -xc -n -r dir1 emptyDir\*
+# cwd:  .
+exit=0
+--- stdout
+Copy dir1\h.cpp emptyDir\h.cpp
+MkDir emptyDir\sub1
+MkDir emptyDir\sub1
+MkDir emptyDir\sub1\deep1
+MkDir emptyDir\sub1\deep1
+Copy dir1\sub1\deep1\f.txt emptyDir\sub1\deep1\f.txt
+MkDir emptyDir\sub1\deep1
+Copy dir1\sub1\deep1\f2.log emptyDir\sub1\deep1\f2.log
+MkDir emptyDir\sub1
+Copy dir1\sub1\g.txt emptyDir\sub1\g.txt
+--- stderr

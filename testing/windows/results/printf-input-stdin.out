@@ -1,0 +1,9 @@
+# case: printf-input-stdin
+# run:  llfile -xp -I=- -p=[%s]\n
+# cwd:  .
+exit=0
+--- stdout
+[one]
+[two]
+[three]
+--- stderr

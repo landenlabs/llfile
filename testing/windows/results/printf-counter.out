@@ -1,0 +1,10 @@
+# case: printf-counter
+# run:  llfile -xp -e=LLTEST_LIST "-p=%4# %s\n"
+# cwd:  .
+exit=0
+--- stdout
+1 
+2 one
+3 two
+4 three
+--- stderr

@@ -1,0 +1,19 @@
+# case: dir-usage-U-ext
+# run:  llfile -xd -U
+# cwd:  .
+exit=12
+--- stdout
+
+  #Dirs,     #Files,   Min File Size,   Max File Size,      Total Size, Directory
+      0,          2,              19,              72,              91, 
+      0,          1,              30,              30,              30, TXT
+      0,          1,           1,024,           1,024,           1,024, bin
+      0,          1,         204,800,         204,800,         204,800, dat
+      0,          1,             300,             300,             300, gz
+      0,          1,              34,              34,              34, hidden-name
+      0,          1,              90,              90,              90, log
+      0,          4,               0,              45,             112, txt
+      8,         12,               0,         204,800,         206,481, .
+
+;Directories:8 Files:12 TotalSize:206,481 
+--- stderr

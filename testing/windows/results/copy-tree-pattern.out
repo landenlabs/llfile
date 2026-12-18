@@ -1,0 +1,8 @@
+# case: copy-tree-pattern
+# run:  llfile -xc -r dir1\*.txt emptyDir\*
+# cwd:  .
+exit=2
+--- stdout
+Copy dir1\sub1\deep1\f.txt emptyDir\sub1\deep1\f.txt
+Copy dir1\sub1\g.txt emptyDir\sub1\g.txt
+--- stderr

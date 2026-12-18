@@ -1,0 +1,14 @@
+# case: dir-no-commas
+# run:  llfile -xd -~ -, big.dat data.bin
+# cwd:  .
+exit=2
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+08/29/2020 01:56 PM            204800     big.dat
+07/31/2020 01:19 PM              1024     data.bin
+
+;Directories:0 Files:2 TotalSize:205824 
+--- stderr

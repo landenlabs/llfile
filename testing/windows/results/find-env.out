@@ -1,0 +1,8 @@
+# case: find-env
+# run:  llfile -xf -e=LLTEST_DIRS *.cpp
+# cwd:  .
+exit=2
+--- stdout
+<ROOT>\dir1\h.cpp
+<ROOT>\dir2\j.cpp
+--- stderr

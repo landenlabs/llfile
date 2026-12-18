@@ -1,0 +1,13 @@
+# case: grep-verbose
+# run:  llfile -xg -v -G=foo grep\words.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\words.txt:1M:foo bar baz
+grep\words.txt:2M:foobar
+grep\words.txt:3M:barfoo
+;Matches:3, MatchFiles:1, ScanFiles:1
+--- stderr
+ Dir:grep\words.txt
+grep\words.txt
+;File + Directory Count:1

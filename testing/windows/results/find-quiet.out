@@ -1,0 +1,6 @@
+# case: find-quiet
+# run:  llfile -xf -q *.cpp
+# cwd:  .
+exit=3
+--- stdout
+--- stderr

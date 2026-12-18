@@ -1,0 +1,8 @@
+# case: info-missing
+# run:  llfile -xx nothere.exe
+# cwd:  .
+exit=12
+--- stdout
+<TIME>
+<no newline at end>
+--- stderr

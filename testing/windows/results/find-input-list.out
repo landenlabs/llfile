@@ -1,0 +1,10 @@
+# case: find-input-list
+# run:  llfile -xf -I=filelist.txt
+# cwd:  .
+exit=4
+--- stdout
+.\a.txt
+.\c.log
+dir1\h.cpp
+dir2\sub2\i.txt
+--- stderr

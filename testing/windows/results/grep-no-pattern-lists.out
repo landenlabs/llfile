@@ -1,0 +1,93 @@
+# case: grep-no-pattern-lists
+# run:  llfile -xg grep\*
+# cwd:  .
+exit=0
+--- stdout
+ Replace <VERSION>
+ Replace a file[s] data
+
+  Syntax:
+    [<switches>] <Pattern>... 
+
+  Where switches are:
+   -?                  ; Show this help
+   -A=[nrhs]           ; Limit files by attribute (n=normal r=readonly, h=hidden, s=system)
+   -D                  ; Only directories in matching, default is all types
+   -p                  ; Search PATH environment directories for pattern
+   -e=<envName>[,...]  ; Search env environment directories for pattern
+   -F                  ; Only files in matching, default is all types
+   -F=<filePat>,...    ; Limit to matching file patterns 
+   -G=<grepPattern>    ; Return line matching grepPattern 
+   -g=<grepOptions>    ; Use with -G 
+                       ; Default is search entire file 
+                       ;     Ln=first n lines 
+                       ;     Mn=first n matches 
+                       ;     H(c|f|l|m|t) Hide color|filename|Line#|MatchCnt|Text 
+                       ;     I=ignore case 
+                       ;     R=repeat replace 
+                       ;     Bn=show before n lines 
+                       ;     An=show after n lines 
+                       ;     F(l|f) force byLine or byFile 
+                       ;     U(i|b) update inline or backup 
+   -i                  ; Ignore case, same as -g=I 
+   -I=<file>           ; Read list of files from this file
+   -M=<file>           ; Match (and replace) list of patterns in file 
+                       ;  First Line Seperator:<char> like , 
+                       ;  Remainder <findPat><seperator><replacePat>[,<filePathPat>]  
+   -p                  ; Short cut for -e=PATH, search path 
+   -P=<srcPathPat>     ; RegEx pattern on source files full path, ex: -P=\\build\\.*[.]png 
+   -q                  ; Quiet, default is echo command
+   -Q=n                ; Quit after 'n' file matches
+   -r                  ; Recurse into subdirectories
+   -R=<replacePattern> ; Use with -G to replace match
+   -s                  ; Show file size size
+   -t[acm]             ; Show Time a=access, c=creation, m=modified, n=none
+   -X=<pathPat>,...    ; Exclude patterns  -X=*.lib,*.obj,*.exe
+                       ;  No space in patterns. Pattern applied against fullpath
+                       ;  So *\ma will exclude a directory ma or file ma 
+   -v                  ; Verbose 
+   -V=<grepPattern>    ; Return inverse line matching grep matches 
+   -w=<width>          ; Limit output to width characters per match 
+   -z=<filePattern>    ; Limit zip/jar/gz file match, use - to search names 
+
+   -E=[cFDdsamlL]       ; Return exit code, c=File+Dir count, F=file count, D=dir Count
+                       ;    d=depth, s=size, a=age, m=#matches, l=#lines, L=list of matching files 
+   -1=<file>           ; Redirect output to append to file 
+   -3=<file>           ; Tee output to append to file 
+
+  Where Pattern is:
+    <file|Pattern> 
+    [<directory|pattern> \]... <file|Pattern|#n> 
+
+  Pattern:
+      * = zero or more characters
+      ? = any character
+
+  Example:
+    llfile -xG "-G=(H|h)ello\r\n" *.txt     ; -xG force grep command
+    lg '-G=String' -g=I -r -F=*.cpp src     ; Ignore case  String in cpp files 
+    lg -Ar -i=c:\fileList.txt >nul          ; check for non-readonly files from list 
+
+    lg -F=*.txt,*.log '-G=[0-9]+' .\*       ; search files for numbers 
+    lg -X=*.obj,*.exe -G=foo build\*        ; search none object or exe files
+    lg -z=* -G=class java\*.jar             ; search jar internal files for class 
+    lg -z=foo* -G=class java\*.jar          ; search jar internal foo* files for class 
+    lg -z=- -G=class java\*.jar             ; search filenames in jar files for class 
+    lg -z   -G=hello -r libs                ; search files for hello and look inside any archive 
+    lg "-G= foo " *.txt | lg -G=bar         ; Same as following
+    lg "-G= foo " -G=bar *.txt              ;  two -G, either can match per line
+
+     ; Use -E=L to match multiple words in same file but not same line 
+    lg -G=foo -r -F=*.txt -E=L | lg -I=- -G=bar  
+
+    lg -G="'([^']+)',.*" -R="$1');" foo.txt ; Grep and Replace 
+    lg -G=\n\n  -R=\n -g=R   foo.txt      ; remove blank lines 
+  Pattern across multiple lines:
+    The pattern engine does not match line terminators with . so use some group
+    which does not appear in the normal text, like [^?]* 
+    Example to remove XML tag group. 
+     "-G= *<SurveySettings\>[^?]*\</SurveySettings>" "-R=" file.xml 
+
+    lg "-G=( *)if \(AppConfigInfo\.DEBUG\) \{[\r\n]\s*Log[.]([^;]+);\s*[\r\n]\s*\}" "-R=$1WLog.$2" 
+
+--- stderr

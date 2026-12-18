@@ -1,0 +1,10 @@
+# case: del-attr-filter
+# run:  llfile -xr -f -A=h attr\*
+# cwd:  .
+exit=2
+--- stdout
+delete attr\hidden.txt
+delete attr\syshidden.txt
+
+;Deleted 2 Files, 23 bytes
+--- stderr

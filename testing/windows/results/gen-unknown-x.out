@@ -1,0 +1,7 @@
+# case: gen-unknown-x
+# run:  llfile -xq
+# cwd:  .
+exit=-1
+--- stdout
+--- stderr
+Unknown -x option: q

@@ -1,0 +1,8 @@
+# case: copy-regex
+# run:  llfile -xc -r -P=.*deep.* dir1 emptyDir\
+# cwd:  .
+exit=2
+--- stdout
+Copy dir1\sub1\deep1\f.txt emptyDir\f.txt
+Copy dir1\sub1\deep1\f2.log emptyDir\f2.log
+--- stderr

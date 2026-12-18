@@ -1,0 +1,9 @@
+# case: grep-after
+# run:  llfile -xg -G=apple -g=A2 grep\lines.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\lines.txt:4L:1M:apple banana cherry
+banana split
+
+--- stderr

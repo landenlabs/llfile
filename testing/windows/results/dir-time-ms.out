@@ -1,0 +1,24 @@
+# case: dir-time-ms
+# run:  llfile -xd -~ -# -F
+# cwd:  .
+exit=12
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+20/10/26 15:10:10.000               34     .hidden-name
+20/01/10 09:00:00.000               45     a.txt
+20/09/27 14:33:57.000              300     archive.tar.gz
+20/02/08 09:37:13.000               30     b.TXT
+20/08/29 13:56:44.000          204,800     big.dat
+20/03/08 10:14:26.000               90     c.log
+20/07/31 13:19:31.000            1,024     data.bin
+20/07/02 12:42:18.000                0     empty.txt
+20/11/24 15:47:23.000               43     filelist.txt
+20/04/06 10:51:39.000               19     Makefile
+20/06/03 12:05:05.000               24     my file.txt
+20/05/05 11:28:52.000               72     README
+
+;Directories:0 Files:12 TotalSize:206,481 
+--- stderr

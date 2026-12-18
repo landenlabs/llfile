@@ -1,0 +1,7 @@
+# case: move-exists-overwrite-O
+# run:  llfile -xm -O a.txt c.log
+# cwd:  .
+exit=1
+--- stdout
+Downgrade .\a.txt c.log
+--- stderr

@@ -1,0 +1,19 @@
+# case: dir-quiet
+# run:  llfile -xd -~ -q -r dir2
+# cwd:  .
+exit=3
+--- stdout
+
+
+ Directory:dir2
+Modification                     Size  A  File
+04/18/2021 10:52 AM                23     j.cpp
+01/28/2024 04:27 PM                 0  \  sub2
+
+ Directory:dir2\sub2
+Modification                     Size  A  File
+05/17/2021 11:29 AM                20     i.txt
+06/15/2021 12:06 PM                12     k.dat
+
+;Directories:1 Files:3 TotalSize:55 
+--- stderr

@@ -1,0 +1,7 @@
+# case: where-path-env
+# run:  llfile -xw h.cpp
+# cwd:  .
+exit=1
+--- stdout
+<ROOT>\dir1\h.cpp
+--- stderr

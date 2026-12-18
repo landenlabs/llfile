@@ -1,0 +1,12 @@
+# case: cmp-equal-only
+# run:  llfile -xo -e left\* right\*
+# cwd:  cmp
+exit=6
+--- stdout
+Binary Compare
+==, left\same.txt, right\same.txt
+
+ Equal Files:1, Differ Files:4, SkippedLeft:1, SkippedRight:1 left\*, right\*
+--- stderr
+16%  Eq:0  25%  Eq:0, Ne:1  33%  Eq:0, Ne:1, SL:1  50%  Eq:0, Ne:1, SL:1, SR:1  66%  Eq:1, Ne:1, SL:1, SR:1  83%  Eq:1, Ne:2, SL:1, SR:1  100%  Eq:1, Ne:3, SL:1, SR:1  
+<no newline at end>

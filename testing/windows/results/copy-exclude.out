@@ -1,0 +1,8 @@
+# case: copy-exclude
+# run:  llfile -xc -r -X=*.txt dir1 emptyDir\*
+# cwd:  .
+exit=2
+--- stdout
+Copy dir1\h.cpp emptyDir\h.cpp
+Copy dir1\sub1\deep1\f2.log emptyDir\sub1\deep1\f2.log
+--- stderr

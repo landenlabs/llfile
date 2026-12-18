@@ -1,0 +1,7 @@
+# case: replace-backup
+# run:  llfile -xg -G=foo -R=QUX -g=Ub grep\code.cpp
+# cwd:  .
+exit=1
+--- stdout
+grep\code.cpp:1M:4P:
+--- stderr

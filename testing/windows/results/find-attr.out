@@ -1,0 +1,8 @@
+# case: find-attr
+# run:  llfile -xf -A=h *
+# cwd:  .
+exit=2
+--- stdout
+.\attr\hidden.txt
+.\attr\syshidden.txt
+--- stderr

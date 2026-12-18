@@ -1,0 +1,12 @@
+# case: find-grep-range
+# run:  llfile -xf -G=line -g=+1 *.txt
+# cwd:  .
+exit=6
+--- stdout
+.\a.txt
+.\cmp\left\diff.txt
+.\cmp\left\same.txt
+.\cmp\right\diff.txt
+.\cmp\right\same.txt
+.\grep\lines.txt
+--- stderr

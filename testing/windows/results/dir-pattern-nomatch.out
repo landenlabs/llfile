@@ -1,0 +1,10 @@
+# case: dir-pattern-nomatch
+# run:  llfile -xd -~ nonexist.xyz
+# cwd:  .
+exit=0
+--- stdout
+
+
+;Directories:0 Files:0 TotalSize:0 
+--- stderr
+Failed to open directory, The system cannot find the path specified. nonexist.xyz\*

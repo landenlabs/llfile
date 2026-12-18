@@ -1,0 +1,7 @@
+# case: move-missing-src
+# run:  llfile -xm nothere.txt emptyDir\
+# cwd:  .
+exit=0
+--- stdout
+No items moved
+--- stderr

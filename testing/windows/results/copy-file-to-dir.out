@@ -1,0 +1,7 @@
+# case: copy-file-to-dir
+# run:  llfile -xc a.txt emptyDir\
+# cwd:  .
+exit=1
+--- stdout
+Copy .\a.txt emptyDir\a.txt
+--- stderr

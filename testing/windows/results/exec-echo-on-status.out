@@ -1,0 +1,16 @@
+# case: exec-echo-on-status
+# run:  llfile -xe -e=n0 "-c=cmd /c exit 2 &rem" a.txt c.log
+# cwd:  .
+exit=24
+--- stdout
+Exit status notEqual  0
+cmd /c exit 2 &rem .\a.txt
+ ExitStatus 2
+
+cmd /c exit 2 &rem .\c.log
+ ExitStatus 2
+
+2 ExitShow
+<TIME>
+<no newline at end>
+--- stderr

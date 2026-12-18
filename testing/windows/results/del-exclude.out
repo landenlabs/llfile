@@ -1,0 +1,12 @@
+# case: del-exclude
+# run:  llfile -xr -X=*a.txt *.txt
+# cwd:  .
+exit=4
+--- stdout
+delete .\b.TXT
+delete .\empty.txt
+delete .\filelist.txt
+delete .\my file.txt
+
+;Deleted 4 Files, 97 bytes
+--- stderr

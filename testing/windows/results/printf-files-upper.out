@@ -1,0 +1,9 @@
+# case: printf-files-upper
+# run:  llfile -xp -a=un -p=%s\n dir1\sub1\*
+# cwd:  .
+exit=1
+--- stdout
+
+DEEP1
+G.TXT
+--- stderr

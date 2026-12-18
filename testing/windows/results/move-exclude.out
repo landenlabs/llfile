@@ -1,0 +1,11 @@
+# case: move-exclude
+# run:  llfile -xm -X=*a.txt *.txt emptyDir\
+# cwd:  .
+exit=4
+--- stdout
+Move .\b.TXT emptyDir\b.TXT
+Move .\empty.txt emptyDir\empty.txt
+Move .\filelist.txt emptyDir\filelist.txt
+Move .\my file.txt emptyDir\my file.txt
+--- stderr
+Move warning - ignore filtered out dir=

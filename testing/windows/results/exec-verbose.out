@@ -1,0 +1,20 @@
+# case: exec-verbose
+# run:  llfile -xe -V "-c=cmd /c echo" a.txt
+# cwd:  .
+exit=12
+--- stdout
+cmd /c echo .\a.txt
+.\a.txt
+
+1 ExitOkay
+<TIME>
+<no newline at end>
+--- stderr
+LLExecute:
+  Command:cmd /c echo
+ Echo
+ Separators:[/\]
+
+0: Dir:a.txt
+.\a.txt
+[ExitStatus] 12

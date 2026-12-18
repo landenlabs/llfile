@@ -1,0 +1,6 @@
+# case: grep-quiet
+# run:  llfile -xg -q -G=foo grep\*
+# cwd:  .
+exit=4
+--- stdout
+--- stderr

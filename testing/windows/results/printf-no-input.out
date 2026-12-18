@@ -1,0 +1,7 @@
+# case: printf-no-input
+# run:  llfile -xp "-p=just text\n"
+# cwd:  .
+exit=0
+--- stdout
+just text
+--- stderr

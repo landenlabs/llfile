@@ -1,0 +1,10 @@
+# case: grep-ignore-case-i
+# run:  llfile -xg -i -G=line grep\lines.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\lines.txt:1M:first line
+grep\lines.txt:2M:Second Line
+grep\lines.txt:3M:third LINE here
+grep\lines.txt:4M:last line
+--- stderr

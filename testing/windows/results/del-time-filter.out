@@ -1,0 +1,13 @@
+# case: del-time-filter
+# run:  llfile -xr -n -TmL2020:06:01:00:00:00 *
+# cwd:  .
+exit=0
+--- stdout
+delete .\a.txt
+delete .\b.TXT
+delete .\c.log
+delete .\Makefile
+delete .\README
+
+;Deleted 0 Files, 0 bytes
+--- stderr

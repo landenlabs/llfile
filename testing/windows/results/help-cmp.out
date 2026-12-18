@@ -1,0 +1,95 @@
+# case: help-cmp
+# run:  llfile -xo -?
+# cwd:  .
+exit=0
+--- stdout
+ Compare Two Files <VERSION>
+
+ Do binary comparison of files.  When processing a list of files only those
+ with matching base name are compared against each other.
+
+  Syntax:
+    <filePattern> <filePattern>
+
+  Pattern:
+      * = zero or more characters
+      ? = any character
+
+  Compare mode:
+    -t                 ; Compare text files, defaults to binary 
+    -F=<filePattern>   ; Compare filenames 
+
+  Example:
+    LLCmp  d1\*               ; Compare similar files in one directory
+    LLCmp  d1\* d2\* d3\*     ; Compare similar files in three directories
+    LLCmp d1\*.cpp d2\*.cpp   ; Compare similar files ending in .cpp
+    LLCmp -r d1 d2            ; Compare all similar files in two directory trees
+    LLCmp c:\t*\src\*.cpp master.cpp   ; Compare files to a single file
+                                       ; and having subdirectory src
+    LLCmp -o20 -v new.data old.data    ;Use offset to skip over date changes 
+
+    ; Delete matching 2nd file in matching group, set -l=10 to get all dir levels 
+    LLCmp -rD -l=10  -d=e2 c:\CSharpe\* d:\foo\CSharpe\* 
+
+  Output controls:
+   -a                  ; Show ALL match result (default is  diff and skip)
+   -d                  ; Show only differences (not skips) 
+   -e                  ; Show only equal files
+   -s                  ; Show only skipped files  (default is only differences)
+   -s=l or -s=r        ; Show skipped Left or Right files 
+   -v                  ; Verbose, show detail on first difference per file 
+   -V=<count>          ; Verbose, show differences, stop after 'count' per file 
+   -w=<width>          ; Compare filesize numeric width, default 12
+   -q                  ; quiet, dont show detail, just set exit status 0=match, 1=differ
+   -P=[pdn...]         ; File arguments passed to printf (default: p)
+                       ;   p=full path
+                       ;   d=directory
+                       ;   n=name
+                       ;   r=name root (no extension)
+                       ;   e=extension (right of last .)
+                       ;   s=size (as a string)
+                       ;   _=defcase
+                       ;   l=lowercase
+                       ;   u=uppercase
+                       ;   c=captialize
+                       ;   x=unix slash
+                       ;   X=dos slash
+   -p=<fmt>            ; Printf format, use any valid %s format, %20s (default: %s) 
+                       ; Use quotes to include spaces in format 
+                       ; example  "-p%s\n"  
+   -qq                 ; Hide details and only show summary when used with -F 
+   -qp                 ; Hide file compare progress 
+   -Q=n                ; Quit after 'n' lines output
+   -t                  ; Text compare, ignore white and eol
+   -1=<output>         ; Redirect output to file 
+   -,                  ; Disable commas in size and numeric output
+
+  File selection:
+   -A=[nrhs]           ; Limit files by attribute (n=normal r=readonly, h=hidden, s=system)
+   -D                  ; Force subdirectories and name to match before comparing
+   -F                  ; Match just the filename, size and date and not its contents
+   -I=<infile>         ; Read filenames from infile or stdin if -
+   -r                  ; Recurse directories
+   -l=<levels>         ; Directory levels to include in path matching, default is 30
+                       ;  Set to small number if files unique and dir trees different 
+   -o=<offset>         ; Start binary file compare at file offset, default is 0 
+   -X=<pathPat>,...    ; Exclude patterns  -X=*.lib,*.obj,*.exe
+                       ;  No space in patterns. Pattern applied against fullpath
+                       ;  So *\ma will exclude a directory ma or file ma 
+   -Z=<op><value>      ; siZe op=(Greater|Less|Equal) value=num<units G|M|K>, ex -Zg100M 
+
+  Special actions: (files to delete are sorted, not argument order)
+   -h                  ; Show MD5 hash only, no compare 
+   -d=e1 | -d=n1       ; Delete matching (-d=e) or not matching files (-d=n) 
+                       ;   -d=e all files, -d=e1 first file, -d=e2 second file 
+   -d=g | -d=l         ; Delete greatest size file or least size file 
+   -d=g2 | -d=l2       ; Delete 2nd file if greatest or least size 
+   -n                  ; Don't execute delete, just show command delete command 
+
+  Exit value (%ERRORLEVEL%):
+   -E=e                ; return #equal 
+   -E=d                ; return #diff 
+   -E=n                ; return #diff lines (use with -t) 
+   -E=dlr              ; return diff + left + right 
+
+--- stderr

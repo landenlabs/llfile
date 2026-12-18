@@ -1,0 +1,6 @@
+# case: dir-tee-out
+# run:  llfile -xd -~ -3=tee.txt dir1\*
+# cwd:  .
+exit=1
+--- stdout
+--- stderr

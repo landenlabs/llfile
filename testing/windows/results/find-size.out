@@ -1,0 +1,8 @@
+# case: find-size
+# run:  llfile -xf -s *.dat
+# cwd:  .
+exit=2
+--- stdout
+         204,800 .\big.dat
+              12 .\dir2\sub2\k.dat
+--- stderr

@@ -1,0 +1,10 @@
+# case: cmp-binary
+# run:  llfile -xo -a data.bin big.dat
+# cwd:  .
+exit=1
+--- stdout
+Binary Compare
+!=, .\big.dat, .\data.bin, Differ At: 0 (0%)
+
+, Differ Files:1 data.bin, big.dat
+--- stderr

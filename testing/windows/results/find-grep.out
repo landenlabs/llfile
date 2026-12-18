@@ -1,0 +1,24 @@
+# case: find-grep
+# run:  llfile -xf -G=hello *
+# cwd:  .
+exit=18
+--- stdout
+.\attr
+.\b.TXT
+.\cmp
+.\cmp\left
+.\cmp\left\sub
+.\cmp\right
+.\cmp\right\sub
+.\dir1
+.\dir1\h.cpp
+.\dir1\sub1
+.\dir1\sub1\deep1
+.\dir2
+.\dir2\sub2
+.\dir2\sub2\i.txt
+.\emptyDir
+.\grep
+.\intl
+.\links
+--- stderr

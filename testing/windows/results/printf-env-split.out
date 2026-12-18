@@ -1,0 +1,10 @@
+# case: printf-env-split
+# run:  llfile -xp -e=LLTEST_LIST -p=<%s>\n
+# cwd:  .
+exit=0
+--- stdout
+<>
+<one>
+<two>
+<three>
+--- stderr

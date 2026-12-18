@@ -1,0 +1,10 @@
+# case: cmp-no-commas
+# run:  llfile -xo -, -a ..\big.dat ..\big.dat
+# cwd:  cmp
+exit=0
+--- stdout
+Binary Compare
+==, ..\big.dat, ..\big.dat
+
+ Equal Files:1 ..\big.dat, ..\big.dat
+--- stderr

@@ -1,0 +1,10 @@
+# case: copy-tree-clone
+# run:  llfile -xc -r dir1 emptyDir\*
+# cwd:  .
+exit=4
+--- stdout
+Copy dir1\h.cpp emptyDir\h.cpp
+Copy dir1\sub1\deep1\f.txt emptyDir\sub1\deep1\f.txt
+Copy dir1\sub1\deep1\f2.log emptyDir\sub1\deep1\f2.log
+Copy dir1\sub1\g.txt emptyDir\sub1\g.txt
+--- stderr

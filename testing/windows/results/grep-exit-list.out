@@ -1,0 +1,10 @@
+# case: grep-exit-list
+# run:  llfile -xg -E=L -r -G=foo *
+# cwd:  .
+exit=4
+--- stdout
+.\grep\code.cpp
+.\grep\map.txt
+.\grep\unix.txt
+.\grep\words.txt
+--- stderr

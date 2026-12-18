@@ -1,0 +1,8 @@
+# case: move-dirs-D
+# run:  llfile -xm -D dir* emptyDir\*
+# cwd:  .
+exit=2
+--- stdout
+Move .\dir1 emptyDir\dir1
+Move .\dir2 emptyDir\dir2
+--- stderr

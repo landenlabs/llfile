@@ -1,0 +1,9 @@
+# case: grep-before
+# run:  llfile -xg "-G=banana split" -g=B2 grep\lines.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\lines.txt:5L:1M:third LINE here
+apple banana cherry
+banana split
+--- stderr

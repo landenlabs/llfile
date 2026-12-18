@@ -1,0 +1,13 @@
+# case: dir-attr-filter-s
+# run:  llfile -xd -~ -r -A=s
+# cwd:  .
+exit=1
+--- stdout
+
+
+ Directory:.\attr
+Modification                     Size  A  File
+04/13/2023 10:17 AM                15  s  syshidden.txt
+
+;Directories:0 Files:1 TotalSize:15 
+--- stderr

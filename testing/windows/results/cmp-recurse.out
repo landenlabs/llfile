@@ -1,0 +1,25 @@
+# case: cmp-recurse
+# run:  llfile -xo -r -a left right
+# cwd:  cmp
+exit=14
+--- stdout
+Binary Compare
+Skip, left\diff.txt
+Skip, right\diff.txt
+Skip, left\leftonly.txt
+Skip, left\sub\nested.txt
+Skip, right\sub\nested.txt
+Skip, right\rightonly.txt
+Skip, left\same.txt
+Skip, right\same.txt
+Skip, left\size.txt
+Skip, right\size.txt
+Skip, left\trail.txt
+Skip, right\trail.txt
+Skip, left\ws.txt
+Skip, right\ws.txt
+
+, SkippedLeft:7, SkippedRight:7 left, right
+--- stderr
+7%  Eq:0  14%  Eq:0, SL:1  21%  Eq:0, SL:1, SR:1  28%  Eq:0, SL:2, SR:1  35%  Eq:0, SL:3, SR:1  42%  Eq:0, SL:3, SR:2  50%  Eq:0, SL:3, SR:3  57%  Eq:0, SL:4, SR:3  64%  Eq:0, SL:4, SR:4  71%  Eq:0, SL:5, SR:4  78%  Eq:0, SL:5, SR:5  85%  Eq:0, SL:6, SR:5  92%  Eq:0, SL:6, SR:6  100%  Eq:0, SL:7, SR:6  
+<no newline at end>

@@ -1,0 +1,14 @@
+# case: dir-size-equal-0
+# run:  llfile -xd -~ -r -F -Ze0
+# cwd:  .
+exit=1
+--- stdout
+Compare size equal  0
+
+
+ Directory:.
+Modification                     Size  A  File
+07/02/2020 12:42 PM                 0     empty.txt
+
+;Directories:0 Files:1 TotalSize:0 
+--- stderr

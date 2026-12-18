@@ -1,0 +1,7 @@
+# case: size-file-arg
+# run:  llfile -xs a.txt
+# cwd:  .
+exit=0
+--- stdout
+<non-empty, not compared>
+--- stderr

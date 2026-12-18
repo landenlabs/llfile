@@ -1,0 +1,17 @@
+# case: cmp-exit-dlr
+# run:  llfile -xo -E=dlr left\* right\*
+# cwd:  cmp
+exit=6
+--- stdout
+Binary Compare
+!=, left\diff.txt, right\diff.txt, Differ At: 8 (36%)
+Skip, left\leftonly.txt
+Skip, right\rightonly.txt
+!=, left\size.txt, right\size.txt, Differ At: 0 (0%)
+!=, left\trail.txt, right\trail.txt, Differ At: 0 (0%)
+!=, left\ws.txt, right\ws.txt, Differ At: 0 (0%)
+
+ Equal Files:1, Differ Files:4, SkippedLeft:1, SkippedRight:1 left\*, right\*
+--- stderr
+16%  Eq:0  25%  Eq:0, Ne:1  33%  Eq:0, Ne:1, SL:1  50%  Eq:0, Ne:1, SL:1, SR:1  66%  Eq:1, Ne:1, SL:1, SR:1  83%  Eq:1, Ne:2, SL:1, SR:1  100%  Eq:1, Ne:3, SL:1, SR:1  
+<no newline at end>

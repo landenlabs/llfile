@@ -1,0 +1,7 @@
+# case: move-file-to-dir
+# run:  llfile -xm a.txt emptyDir\
+# cwd:  .
+exit=1
+--- stdout
+Move .\a.txt emptyDir\a.txt
+--- stderr

@@ -1,0 +1,18 @@
+# case: find-regex
+# run:  llfile -xf -P=.*sub.* *
+# cwd:  .
+exit=12
+--- stdout
+.\cmp\left\sub
+.\cmp\left\sub\nested.txt
+.\cmp\right\sub
+.\cmp\right\sub\nested.txt
+.\dir1\sub1
+.\dir1\sub1\deep1
+.\dir1\sub1\deep1\f.txt
+.\dir1\sub1\deep1\f2.log
+.\dir1\sub1\g.txt
+.\dir2\sub2
+.\dir2\sub2\i.txt
+.\dir2\sub2\k.dat
+--- stderr

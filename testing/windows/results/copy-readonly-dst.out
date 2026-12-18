@@ -1,0 +1,7 @@
+# case: copy-readonly-dst
+# run:  llfile -xc -O a.txt attr\readonly.txt
+# cwd:  .
+exit=TIMEOUT
+--- stdout
+Downgrade .\a.txt attr\readonly.txt
+--- stderr

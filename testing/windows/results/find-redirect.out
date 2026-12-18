@@ -1,0 +1,6 @@
+# case: find-redirect
+# run:  llfile -xf -1=found.txt *.cpp
+# cwd:  .
+exit=3
+--- stdout
+--- stderr

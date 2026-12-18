@@ -1,0 +1,12 @@
+# case: exec-exit-status
+# run:  llfile -xe "-c=cmd /c exit 3 &rem" a.txt
+# cwd:  .
+exit=12
+--- stdout
+cmd /c exit 3 &rem .\a.txt
+ ExitStatus 3
+
+1 ExitShow
+<TIME>
+<no newline at end>
+--- stderr

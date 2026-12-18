@@ -1,0 +1,6 @@
+# case: copy-older-o-dst-older
+# run:  llfile -xc -o c.log a.txt
+# cwd:  .
+exit=0
+--- stdout
+--- stderr

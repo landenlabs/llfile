@@ -1,0 +1,6 @@
+# case: copy-quiet
+# run:  llfile -xc -q *.txt emptyDir\
+# cwd:  .
+exit=5
+--- stdout
+--- stderr

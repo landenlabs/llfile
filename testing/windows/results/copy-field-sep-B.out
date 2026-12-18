@@ -1,0 +1,8 @@
+# case: copy-field-sep-B
+# run:  llfile -xc -B=- c.log "my file.txt" emptyDir\*1
+# cwd:  .
+exit=2
+--- stdout
+Copy .\c.log emptyDir\c.log
+Copy .\my file.txt emptyDir\my file.txt
+--- stderr

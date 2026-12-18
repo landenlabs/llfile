@@ -1,0 +1,18 @@
+# case: del-size-filter
+# run:  llfile -xr -n -Zg100K *
+# cwd:  .
+exit=0
+--- stdout
+Compare size greaterThan  102400
+rmdir .\attr
+delete .\big.dat
+rmdir .\cmp
+rmdir .\dir1
+rmdir .\dir2
+rmdir .\emptyDir
+rmdir .\grep
+rmdir .\intl
+rmdir .\links
+
+;Deleted 0 Files, 0 bytes
+--- stderr

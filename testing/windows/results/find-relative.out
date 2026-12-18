@@ -1,0 +1,9 @@
+# case: find-relative
+# run:  llfile -xf -R *.cpp
+# cwd:  .
+exit=3
+--- stdout
+.\dir1\h.cpp
+.\dir2\j.cpp
+.\grep\code.cpp
+--- stderr

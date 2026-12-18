@@ -1,0 +1,6 @@
+# case: cmp-quiet-same
+# run:  llfile -xo -q left\same.txt right\same.txt
+# cwd:  cmp
+exit=0
+--- stdout
+--- stderr

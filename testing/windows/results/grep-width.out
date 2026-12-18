@@ -1,0 +1,7 @@
+# case: grep-width
+# run:  llfile -xg -G=apple -w=8 grep\lines.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\lines.txt:1M:apple banana cherry
+--- stderr

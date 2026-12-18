@@ -1,0 +1,7 @@
+# case: printf-env-sep
+# run:  llfile -xp -P=LLTEST_VAR -e=* -B== "-p=%s is %s\n"
+# cwd:  .
+exit=0
+--- stdout
+LLTEST_VAR is golden-value
+--- stderr

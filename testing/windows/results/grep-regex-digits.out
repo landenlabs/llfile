@@ -1,0 +1,7 @@
+# case: grep-regex-digits
+# run:  llfile -xg -G=[0-9]+ grep\lines.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\lines.txt:1M:number 42 and 7
+--- stderr

@@ -1,0 +1,10 @@
+# case: copy-input-list
+# run:  llfile -xc -I=filelist.txt emptyDir\
+# cwd:  .
+exit=4
+--- stdout
+Copy .\a.txt emptyDir\a.txt
+Copy .\c.log emptyDir\c.log
+Copy dir1\h.cpp emptyDir\h.cpp
+Copy dir2\sub2\i.txt emptyDir\sub2\i.txt
+--- stderr

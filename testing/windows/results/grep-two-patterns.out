@@ -1,0 +1,8 @@
+# case: grep-two-patterns
+# run:  llfile -xg -G=apple -G=number grep\lines.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\lines.txt:4L:1M:apple banana cherry
+grep\lines.txt:7L:2M:number 42 and 7
+--- stderr

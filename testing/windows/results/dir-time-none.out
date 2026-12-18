@@ -1,0 +1,32 @@
+# case: dir-time-none
+# run:  llfile -xd -t=n
+# cwd:  .
+exit=12
+--- stdout
+
+
+ Directory:.
+            Size  A  File
+              34     .hidden-name
+              45     a.txt
+             300     archive.tar.gz
+               0  \  attr
+              30     b.TXT
+         204,800     big.dat
+              90     c.log
+               0  \  cmp
+           1,024     data.bin
+               0  \  dir1
+               0  \  dir2
+               0     empty.txt
+               0  \  emptyDir
+              43     filelist.txt
+               0  \  grep
+               0  \  intl
+               0  \  links
+              19     Makefile
+              24     my file.txt
+              72     README
+
+;Directories:8 Files:12 TotalSize:206,481 
+--- stderr

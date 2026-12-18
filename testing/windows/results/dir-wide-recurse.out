@@ -1,0 +1,18 @@
+# case: dir-wide-recurse
+# run:  llfile -xd -w -r dir1
+# cwd:  .
+exit=4
+--- stdout
+
+
+ Directory:dir1
+Modification                     Size  A  File
+<AGE>                65     h.cpp<AGE>                 0  \  sub1      
+ Directory:dir1\sub1
+Modification                     Size  A  File
+<AGE>                25     g.txt<AGE>                 0  \  deep1     
+ Directory:dir1\sub1\deep1
+Modification                     Size  A  File
+<AGE>                13     f.txt<AGE>                10     f2.log    
+;Directories:2 Files:4 TotalSize:226 
+--- stderr

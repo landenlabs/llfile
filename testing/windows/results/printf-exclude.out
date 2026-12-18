@@ -1,0 +1,22 @@
+# case: printf-exclude
+# run:  llfile -xp -X=*.txt -p=%s\n *
+# cwd:  .
+exit=12
+--- stdout
+
+.\.hidden-name
+.\archive.tar.gz
+.\attr
+.\big.dat
+.\c.log
+.\cmp
+.\data.bin
+.\dir1
+.\dir2
+.\emptyDir
+.\grep
+.\intl
+.\links
+.\Makefile
+.\README
+--- stderr

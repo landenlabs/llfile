@@ -1,0 +1,12 @@
+# case: printf-files-args-nr
+# run:  llfile -xp -a=nr "-p=copy %s %s.bak\n" *.txt
+# cwd:  .
+exit=12
+--- stdout
+copy  .bak
+copy a.txt a.bak
+copy b.TXT b.bak
+copy empty.txt empty.bak
+copy filelist.txt filelist.bak
+copy my file.txt my file.bak
+--- stderr

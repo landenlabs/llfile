@@ -1,0 +1,7 @@
+# case: replace-stdout
+# run:  llfile -xg -G=foo -R=FOO grep\words.txt
+# cwd:  .
+exit=1
+--- stdout
+grep\words.txt:1M:
+--- stderr

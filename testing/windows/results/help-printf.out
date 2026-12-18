@@ -1,0 +1,119 @@
+# case: help-printf
+# run:  llfile -xp -?
+# cwd:  .
+exit=0
+--- stdout
+ Printf <VERSION>
+ Print format 
+
+  Syntax:
+    [<switches>]  
+
+  Where switches are:
+   -I=<inFile>         ; Read input from file or stdin if -
+                       ;  NOTE: -I must be after the -a options 
+                       ; Example to convert to uppercase
+                       ;  echo foo | p -a=pn -I=- -p=%s,%s 
+   -i=<text>           ; Parse text per separator and send to formatter
+                       ;  NOTE: -a must be before -i to control case
+                       ;  ex:  -a=nuncn  -i=Hello -p=%s,%s,%s
+   -Bc                 ; Field separator (see -e example below) 
+   -C=<colorOpt>       ; Set colors, colors are red,green,blue,intensity, add bg to end of color for background
+                       ;  ex -C=red+blue or -C=green,redbg+bluebg
+   -D                  ; Only directories
+   -e=<envName>        ; Input is environment variable or -e=* or -e for all 
+   -F[=<filePat>]      ; Only files
+   -a=[pdn...]         ; File arguments passed to printf
+                       ;   p=full path
+                       ;   d=directory
+                       ;   n=name
+                       ;   r=name root (no extension)
+                       ;   e=extension (right of last .)
+                       ;   s=size (as a string)
+                       ;   _=defcase
+                       ;   l=lowercase
+                       ;   u=uppercase
+                       ;   c=captialize
+                       ;   x=unix slash
+                       ;   X=dos slash
+                       ;  NOTE:  -a must proceed -i or -I 
+   -p=<fmt>            ; Printf format, use any valid %s format, %20s 
+                       ;  input is either from redirection -i-   
+                       ;  or input is from a file  -i<filename> 
+                       ;  or input is from file directory scan (trailing arguments) 
+                       ; Use quotes to include spaces in format 
+                       ;  or a string string as in "-pHello World\n"  
+   -P=<srcPathPat>     ; RegEx pattern on source files path or env items, ex: -P=\\build\\.*[.]png  
+   -s=<fmt>            ; Scan input with regex
+   -l=<timeFmt>        ; strftime format using local time
+   -z=<timeFmt>        ; strftime format using zTime
+   -q                  ; Quiet, default is echo command
+   -Q=n                ; Quit after 'n' matches
+   -X=<pattern>        ; Exclude patterns  -X *.lib,*.obj,*.exe
+   -1=<outfile>        ; Redirect output to file
+
+  Note:
+    Remember to escape % if used in a batch file with two %% 
+  Examples:
+    ; Use -a to place two copies of filename as argument to printf
+      p -a=nn "-p=p4 move support\\%s radar\\%s\n"  radar\* 
+    ; Generate string to copy file to .bak extension, save in batch file
+      p -a=nr "-p=copy %s %s.bak"  *.tax > job.bat 
+
+    ; set -p to define printf before -i which specifies the input followed by scan using regex
+      dir | p "-p=%.0syear=%s mon=%s day=%s\n" -I=- "-s=([0-9]*)/([0-9]*)/([0-9]*).*"  
+    ; set -p after -I to print contents of input 
+      dir | p -I=-  -p=Files=%s\n\n  
+      p -I=foo.txt "-p=Stuff %s %s Stuff\n"  
+    ; Change line termination DOS/Unix (use -1=- to force binary output) 
+      p -I=unix.txt -1=dos.txt  -p="%s\r\n"  
+      p -I=dos.txt  -1=unix.txt -p="%s\n" 
+      blah |  p -I=-  -1=- -p="%s\n" 
+
+    ; List all environment variables 
+      -xp -e=* -B== -p="%20.20s  = %s\n"  
+    ; List environment variable path, split on semicolon
+      -e=PATH   "-p=%s\n"   
+      -e=PATH   "-p=%4# %s\n"         ; Number env path directories
+      -P=Program -e=* -p=%s\n          ; Show env's which contain word Program 
+      -e=PATH   "-p=%s" *.txt         ; Scan paths for *.txt 
+      "-l=Date is %m/%d/%y %H:%M:%S"                  ; local time
+      "-l=Date is %m/%d/%y" "-p=\n" "-l=%H:%M:%S"     ; local time
+
+  Special Escape characters:
+      \g    ; > greater 
+      \l    ; < less 
+      \p    ; | pipe 
+
+      \n    ; newline 
+      \r    ; carrage return 
+
+      \t    ; tab 
+      \q    ; " quote 
+
+  strftime:
+	%a Abbreviated weekday name
+	%A Full weekday name
+	%b Abbreviated month name
+	%B Full month name 
+	%c Date and time representation appropriate for locale
+	%d Day of month as decimal number (01 � 31) 
+	%H Hour in 24-hour format (00 � 23)         
+	%I Hour in 12-hour format (01 � 12)         
+	%j Day of year as decimal number (001 � 366)
+	%m Month as decimal number (01 � 12)        
+	%M Minute as decimal number (00 � 59)       
+	%p Current locale's A.M./P.M. indicator for 12-hour clock
+	%S Second as decimal number (00 � 59)       
+	%U Week of year as decimal number, with Sunday as first day of week (00 � 53) 
+	%w Weekday as decimal number (0 � 6; Sunday is 0) 
+	%W Week of year as decimal number, with Monday as first day of week (00 � 53) 
+	%x Date representation for current locale   
+	%X Time representation for current locale   
+	%y Year without century, as decimal number (00 � 99)
+	%Y Year with century, as decimal number     
+	%z, %Z Either the time-zone name or time zone abbreviation
+	%%  Percent sign 
+
+
+--- stderr

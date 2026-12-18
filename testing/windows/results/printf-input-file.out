@@ -1,0 +1,10 @@
+# case: printf-input-file
+# run:  llfile -xp -I=filelist.txt -p=Line=%s\n
+# cwd:  .
+exit=0
+--- stdout
+Line=a.txt
+Line=c.log
+Line=dir1\h.cpp
+Line=dir2\sub2\i.txt
+--- stderr

@@ -1,0 +1,6 @@
+# case: copy-redirect
+# run:  llfile -xc -1=log.txt a.txt emptyDir\
+# cwd:  .
+exit=1
+--- stdout
+--- stderr

@@ -1,0 +1,7 @@
+# case: copy-hash-base-ext
+# run:  llfile -xc dir1\sub1\*.txt emptyDir\#b.bak
+# cwd:  .
+exit=1
+--- stdout
+Copy dir1\sub1\g.txt emptyDir\g.bak
+--- stderr

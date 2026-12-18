@@ -1,0 +1,66 @@
+# case: dir-pattern-recurse-ext
+# run:  llfile -xd -~ -r *.cpp
+# cwd:  .
+exit=3
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+02/26/2024 09:04 AM                 0  \  attr
+03/26/2024 09:41 AM                 0  \  cmp
+
+ Directory:.\cmp
+Modification                     Size  A  File
+11/02/2023 02:36 PM                 0  \  left
+
+ Directory:.\cmp\left
+Modification                     Size  A  File
+08/07/2023 12:45 PM                 0  \  sub
+
+ Directory:.\cmp
+Modification                     Size  A  File
+12/01/2023 03:13 PM                 0  \  right
+
+ Directory:.\cmp\right
+Modification                     Size  A  File
+09/05/2023 01:22 PM                 0  \  sub
+
+ Directory:.
+Modification                     Size  A  File
+04/24/2024 10:18 AM                 0  \  dir1
+
+ Directory:.\dir1
+Modification                     Size  A  File
+12/23/2020 04:24 PM                65     h.cpp
+12/30/2023 03:50 PM                 0  \  sub1
+
+ Directory:.\dir1\sub1
+Modification                     Size  A  File
+10/04/2023 01:59 PM                 0  \  deep1
+
+ Directory:.
+Modification                     Size  A  File
+05/23/2024 10:55 AM                 0  \  dir2
+
+ Directory:.\dir2
+Modification                     Size  A  File
+04/18/2021 10:52 AM                23     j.cpp
+01/28/2024 04:27 PM                 0  \  sub2
+
+ Directory:.
+Modification                     Size  A  File
+06/21/2024 11:32 AM                 0  \  emptyDir
+07/20/2024 12:09 PM                 0  \  grep
+
+ Directory:.\grep
+Modification                     Size  A  File
+11/19/2022 03:12 PM                65     code.cpp
+
+ Directory:.
+Modification                     Size  A  File
+08/18/2024 12:46 PM                 0  \  intl
+09/16/2024 01:23 PM                 0  \  links
+
+;Directories:15 Files:3 TotalSize:153 
+--- stderr

@@ -1,0 +1,13 @@
+# case: grep-input-list
+# run:  llfile -xg -I=filelist.txt -G=a
+# cwd:  .
+exit=4
+--- stdout
+.\a.txt:1M:alpha line one
+.\a.txt:2M:alpha line two
+.\c.log:1M:2024-01-01 INFO start
+.\c.log:2M:2024-01-02 ERROR fail
+dir1\h.cpp:1M:int main() { printf("hello\n"); return 0; }
+dir2\sub2\i.txt:1M:india
+dir2\sub2\i.txt:2M:hello india
+--- stderr

@@ -1,0 +1,32 @@
+# case: dir-relative-age
+# run:  llfile -xd
+# cwd:  .
+exit=12
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+<AGE>                34     .hidden-name
+<AGE>                45     a.txt
+<AGE>               300     archive.tar.gz
+<AGE>                 0  \  attr
+<AGE>                30     b.TXT
+<AGE>           204,800     big.dat
+<AGE>                90     c.log
+<AGE>                 0  \  cmp
+<AGE>             1,024     data.bin
+<AGE>                 0  \  dir1
+<AGE>                 0  \  dir2
+<AGE>                 0     empty.txt
+<AGE>                 0  \  emptyDir
+<AGE>                43     filelist.txt
+<AGE>                 0  \  grep
+<AGE>                 0  \  intl
+<AGE>                 0  \  links
+<AGE>                19     Makefile
+<AGE>                24     my file.txt
+<AGE>                72     README
+
+;Directories:8 Files:12 TotalSize:206,481 
+--- stderr

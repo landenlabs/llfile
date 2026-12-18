@@ -1,0 +1,8 @@
+# case: copy-size-filter
+# run:  llfile -xc -Zg100K * emptyDir\
+# cwd:  .
+exit=1
+--- stdout
+Compare size greaterThan  102400
+Copy .\big.dat emptyDir\big.dat
+--- stderr

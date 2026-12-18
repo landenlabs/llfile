@@ -1,0 +1,14 @@
+# case: dir-pattern-subdir
+# run:  llfile -xd -~ dir1\sub1\*
+# cwd:  .
+exit=1
+--- stdout
+
+
+ Directory:dir1\sub1
+Modification                     Size  A  File
+10/04/2023 01:59 PM                 0  \  deep1
+01/21/2021 09:01 AM                25     g.txt
+
+;Directories:1 Files:1 TotalSize:25 
+--- stderr

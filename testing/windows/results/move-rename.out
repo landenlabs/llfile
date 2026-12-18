@@ -1,0 +1,7 @@
+# case: move-rename
+# run:  llfile -xm a.txt renamed.txt
+# cwd:  .
+exit=1
+--- stdout
+Move .\a.txt renamed.txt
+--- stderr

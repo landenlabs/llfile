@@ -1,0 +1,8 @@
+# case: info-non-pe-multi
+# run:  llfile -xx *.txt data.bin
+# cwd:  .
+exit=24
+--- stdout
+<TIME>
+<no newline at end>
+--- stderr

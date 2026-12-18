@@ -1,0 +1,19 @@
+# case: dir-pattern-multi
+# run:  llfile -xd -~ a.txt c.log dir2
+# cwd:  .
+exit=3
+--- stdout
+
+
+ Directory:.
+Modification                     Size  A  File
+01/10/2020 09:00 AM                45     a.txt
+03/08/2020 10:14 AM                90     c.log
+
+ Directory:dir2
+Modification                     Size  A  File
+04/18/2021 10:52 AM                23     j.cpp
+01/28/2024 04:27 PM                 0  \  sub2
+
+;Directories:1 Files:3 TotalSize:158 
+--- stderr

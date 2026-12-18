@@ -1,0 +1,11 @@
+# case: replace-recurse-inline
+# run:  llfile -xg -r -F=*.txt -G=hello -R=HELLO -g=Ui .
+# cwd:  .
+exit=2
+--- stdout
+.\b.TXT:1M:17P:
+.\dir2\sub2\i.txt:1M:7P:
+--- stderr
+Replace ignored,hidden.txt Not writeable
+Replace ignored,readonly.txt Not writeable
+Replace ignored,syshidden.txt Not writeable
