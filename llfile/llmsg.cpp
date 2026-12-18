@@ -225,8 +225,8 @@ std::string GetErrorMsg(DWORD error)
     std::string errMsg;
     if (error != 0)
     {
-        LPTSTR pszMessage;
-        FormatMessage(
+        LPTSTR pszMessage = NULL;
+        DWORD len = FormatMessage(
             FORMAT_MESSAGE_ALLOCATE_BUFFER |
             FORMAT_MESSAGE_FROM_SYSTEM |
             FORMAT_MESSAGE_IGNORE_INSERTS,
@@ -236,10 +236,20 @@ std::string GetErrorMsg(DWORD error)
             (LPTSTR)&pszMessage,
             0, NULL );
 
-        errMsg = pszMessage;
-        LocalFree(pszMessage);
-        int eolPos = (int)errMsg.find_first_of('\r');
-        errMsg.resize(eolPos);
+        if (len == 0 || pszMessage == NULL)
+        {
+            // Unknown error number: pszMessage was used uninitialized.
+            errMsg = "Error " + std::to_string(error);
+        }
+        else
+        {
+            errMsg = pszMessage;
+            LocalFree(pszMessage);
+        }
+        // Trim at the first line break; resize(npos) threw when there was no '\r'.
+        size_t eolPos = errMsg.find_first_of("\r\n");
+        if (eolPos != std::string::npos)
+            errMsg.resize(eolPos);
         errMsg.append(" ");
     }
     return errMsg;
