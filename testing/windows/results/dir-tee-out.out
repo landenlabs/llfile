@@ -3,4 +3,12 @@
 # cwd:  .
 exit=1
 --- stdout
+
+
+ Directory:dir1
+Modification                     Size  A  File
+12/23/2020 04:24 PM                65     h.cpp
+12/30/2023 03:50 PM                 0  \  sub1
+
+;Directories:1 Files:1 TotalSize:65 
 --- stderr

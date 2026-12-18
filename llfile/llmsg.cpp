@@ -136,37 +136,37 @@ static std::streambuf* origbuf = NULL;
 const WORD FOREGROUND_WHITE = FOREGROUND_RED + FOREGROUND_GREEN + FOREGROUND_BLUE;
 const WORD BACKGROUND_WHITE = BACKGROUND_RED + BACKGROUND_GREEN + BACKGROUND_BLUE;
 
-//
-// http://www.cs.technion.ac.il/~imaman/programs/teestream.html
-//
-template<typename Elem, typename Traits = std::char_traits<Elem> >
-struct basic_TeeStream : std::basic_ostream<Elem,Traits>
+// Stream buffer that writes everything to two buffers (used for -3=<file> tee mode).
+struct TeeBuf : public std::streambuf
 {
-   typedef std::basic_ostream<Elem,Traits> SuperType;
+    TeeBuf(std::streambuf* b1, std::streambuf* b2) : m_b1(b1), m_b2(b2) { }
 
-   basic_TeeStream(std::ostream& o1, std::ostream& o2)
-      :  SuperType(o1.rdbuf()), o1_(o1), o2_(o2) { }
-
-   basic_TeeStream& operator<<(SuperType& (__cdecl *manip)(SuperType& ))
-   {
-      o1_ << manip;
-      o2_ << manip;
-      return *this;
-   }
-
-   template<typename T>
-   basic_TeeStream& operator<<(const T& t)
-   {
-      o1_ << t;
-      o2_ << t;
-      return *this;
-   }
+protected:
+    int overflow(int c) override
+    {
+        if (c == EOF)
+            return !EOF;
+        int r1 = m_b1->sputc((char)c);
+        int r2 = m_b2->sputc((char)c);
+        return (r1 == EOF || r2 == EOF) ? EOF : c;
+    }
+    std::streamsize xsputn(const char* s, std::streamsize n) override
+    {
+        std::streamsize n1 = m_b1->sputn(s, n);
+        std::streamsize n2 = m_b2->sputn(s, n);
+        return (n1 < n2) ? n1 : n2;
+    }
+    int sync() override
+    {
+        int r1 = m_b1->pubsync();
+        int r2 = m_b2->pubsync();
+        return (r1 == 0 && r2 == 0) ? 0 : -1;
+    }
 
 private:
-   std::ostream& o1_;
-   std::ostream& o2_;
+    std::streambuf* m_b1;
+    std::streambuf* m_b2;
 };
-
 // ---------------------------------------------------------------------------
 std::ostream& Err()
 {
@@ -186,7 +186,11 @@ std::ostream& Out()
 void RedirectOutput(std::ostream& out, bool tee)
 {
     if (tee)
-        static basic_TeeStream<char> teeStream(std::cout, out);
+    {
+        // Was a TeeStream object that nothing wrote to, so -3=<file> did nothing.
+        static TeeBuf teeBuf(std::cout.rdbuf(), out.rdbuf());
+        std::cout.rdbuf(&teeBuf);
+    }
     else
         std::cout.rdbuf(out.rdbuf());
 }

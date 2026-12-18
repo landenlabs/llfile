@@ -1460,11 +1460,17 @@ const char* ParseOutput(const char* cmdOpts, bool tee)
         out.open(outFile.c_str(), ios::app, _SH_DENYNO);
         if (out) {
             LLMsg::RedirectOutput(out, tee);
- 
-            fflush(stdout);
-            FILE* fout = _fsopen(outFile.c_str(), "a", _SH_DENYNO);
-            int err = _dup2(_fileno(fout), 1); //  STDOUT_FILENO);
-        } 
+
+            if (!tee)
+            {
+                // Also send C-level stdout (printf/putchar) to the file. Not for tee: with fd 1
+                // pointing at the file, both halves of the tee went to the file and none to stdout.
+                fflush(stdout);
+                FILE* fout = _fsopen(outFile.c_str(), "a", _SH_DENYNO);
+                if (fout)
+                    _dup2(_fileno(fout), 1); //  STDOUT_FILENO);
+            }
+        }
         else
             perror(outFile.c_str());
     }
