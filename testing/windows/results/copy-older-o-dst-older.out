@@ -1,6 +1,7 @@
 # case: copy-older-o-dst-older
 # run:  llfile -xc -o c.log a.txt
 # cwd:  .
-exit=0
+exit=1
 --- stdout
+Upgrade .\c.log a.txt
 --- stderr

@@ -374,9 +374,12 @@ int LLMove::ProcessEntry(
 
 	if (dstExists)
 	{
-        if (m_older && dstAge >= 0)
-            return ::ignore(m_verbose, "ignore downgrade (see -O and -o) ", m_dstPath);
-        if (!m_overWrite)
+        if (m_older)
+        {
+            if (dstAge >= 0)   // -o: only replace a destination older than the source
+                return ::ignore(m_verbose, "ignore downgrade (see -O and -o) ", m_dstPath);
+        }
+        else if (!m_overWrite)
             return ::ignore(m_verbose, "ignore overwrite (see -O and -o) ", m_dstPath);
 	}
 
@@ -451,7 +454,12 @@ int LLMove::ProcessEntry(
                 //
                 // TODO - movefileex may support hardlink  (c)
                 //
-                if (MoveFileEx(m_srcPath, m_dstPath, m_moveFlags) == 0)
+                // Reaching here with an existing destination means overwrite was allowed (-O, or -o
+                // and the destination is older), so let MoveFileEx replace it.
+                DWORD moveFlags = m_moveFlags;
+                if (dstExists)
+                    moveFlags |= MOVEFILE_REPLACE_EXISTING;
+                if (MoveFileEx(m_srcPath, m_dstPath, moveFlags) == 0)
                 {
                     DWORD error = GetLastError();
 

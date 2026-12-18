@@ -441,10 +441,13 @@ int LLCopy::ProcessEntry(
 
 	if (dstExists)
 	{
-		if (m_older && dstAge >= 0)
-			return ::ignore(m_verbose, "ignore downgrade (see -O and -o) ", m_dstPath);
-        if (!m_overWrite)
-            return ::ignore(m_verbose, "ignore overwrite (see -O and -o) ", m_dstPath);
+		if (m_older)
+		{
+		    if (dstAge >= 0)   // -o: only replace a destination older than the source
+		        return ::ignore(m_verbose, "ignore downgrade (see -O and -o) ", m_dstPath);
+		}
+		else if (!m_overWrite)
+		    return ::ignore(m_verbose, "ignore overwrite (see -O and -o) ", m_dstPath);
 	}
 	bool conflict = dstExists && ( !m_force && !LLPath::IsWriteable(dstAttributes));
 
