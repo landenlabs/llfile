@@ -127,7 +127,7 @@ public:
     {
         const uint len = path.length();
         if (len > 0 && path[len-1] == sDirChr())
-            path[len-1] = '\0';
+            path.pop_back();        // was path[len-1] = '\0', which left an embedded NUL
         return path;
     }
 };
