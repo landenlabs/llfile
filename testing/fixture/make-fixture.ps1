@@ -170,12 +170,12 @@ function New-LLFixture {
     } catch { }
     try {
         New-Item -ItemType Junction -Path (Get-FxPath 'links\junction') -Target (Get-FxPath 'dir2') -ErrorAction Stop | Out-Null
-        $timed.Add('links\junction'); $caps.junction = $true
+        $caps.junction = $true
     } catch { }
-    try {
-        New-Item -ItemType SymbolicLink -Path (Get-FxPath 'links\symlink.txt') -Target (Get-FxPath 'a.txt') -ErrorAction Stop | Out-Null
-        $timed.Add('links\symlink.txt'); $caps.symlink = $true
-    } catch { }
+    # Keep the timestamp slot even if the junction failed, so other items' times don't shift.
+    $timed.Add($(if ($caps.junction) { 'links\junction' } else { $null }))
+    # No symlink: creating one needs admin or Developer Mode, so it would exist on some machines
+    # (e.g. GitHub runners) and not others, and change every listing that includes links\.
 
     # ---- timestamps: files in creation order, then directories deepest-first, then root
     # llfile converts UTC->local with FileTimeToLocalFileTime, which applies the CURRENT UTC
@@ -190,7 +190,7 @@ function New-LLFixture {
         $toUtc = { param($d) [datetime]::SpecifyKind($d - $bias, [DateTimeKind]::Utc) }
         [LLFixture.Native]::SetTimes($path, (& $toUtc $w.AddDays(-10)), (& $toUtc $w.AddDays(1)), (& $toUtc $w))
     }
-    foreach ($rel in $timed) { & $stamp (Get-FxPath $rel) $i; $i++ }
+    foreach ($rel in $timed) { if ($rel) { & $stamp (Get-FxPath $rel) $i }; $i++ }
     if ($caps.hardlink) {
         # NTFS caches times per directory entry; stamp the link name too so FindFirstFile agrees.
         $t = Get-Item -LiteralPath (Get-FxPath 'links\target.txt')

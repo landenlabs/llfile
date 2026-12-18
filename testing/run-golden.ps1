@@ -86,6 +86,10 @@ function Normalize-Output([string]$text, [string[]]$roots) {
     # (llfile.cpp / llbase.cpp version macro + __DATE__ + _MSC_VER)
     $text = [regex]::Replace($text, 'v\d+\.\d+\.\d+\(\w+\)\S*\s+C\+\+_\d+\s+\w{3}\s+\d{1,2}\s+\d{4}', '<VERSION>')
 
+    # llinfo on the exe under test: PE link timestamp and version resource change on every build
+    $text = [regex]::Replace($text, '(?m)^(\s*Compiled: ).*$', '$1<COMPILED>')
+    $text = [regex]::Replace($text, '(?m)^(\s*(File|Product)Version: )\d+(\.\d+)+', '$1<VERSION>')
+
     # Copy/move summary is printed only when the run took > 500 ms (llcopy.cpp:261, llmove.cpp:248),
     # so the whole line is timing-dependent: drop it.
     $text = [regex]::Replace($text, '(?m)^[\d.]+ \((seconds|minutes|hours)\), \d+\(Files\), .*\(MB/sec\)\n', '')
@@ -134,7 +138,8 @@ function Invoke-Case($case) {
     $caps = New-LLFixture -Root $fx
     $fxLong  = [LLFixture.Native]::LongPath($fx)
     $fxShort = [LLFixture.Native]::ShortPath($fx)
-    $roots = @($fxLong, $fxShort) | Select-Object -Unique | Sort-Object Length -Descending
+    # Also $fx as built from %TEMP%, which may mix forms (e.g. C:\Users\RUNNER~1\...\llfile-golden\...)
+    $roots = @($fxLong, $fxShort, $fx) | Select-Object -Unique | Sort-Object Length -Descending
 
     $skipIf = Get-Prop $case 'skipIf' $null
     if ($skipIf) {

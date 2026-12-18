@@ -7,10 +7,10 @@ File: <EXE>
 	CompanyName: LanDen Labs
 	FileDescription: General Purpose File and Directory utility  (x64) char(utf-8) 
 	OriginalFileName: llfile.exe
-	FileVersion: 6.12.10.0
+	FileVersion: <VERSION>
 	LegalCopyright: Copyright (C) 2026
 	ProductName: LanDen Labs (LL) File utility
-	ProductVersion: 6.12.10.0
+	ProductVersion: <VERSION>
 	Languages: 1
 	Code Pages: 3
 	Relocations: 0
@@ -18,7 +18,7 @@ File: <EXE>
 	Max extra: 65535
 	Stack Size: 0
 	Machine: 64-bit
-	Compiled: Thu Dec 17 22:18:47 2026
+	Compiled: <COMPILED>
 	Downloaded: No
 	Elevation: asInvoker (default, no manifest)
 	Signed: No
