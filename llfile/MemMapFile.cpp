@@ -34,7 +34,7 @@
 #include "MemMapFile.h"
 
 //=================================================================================================
-MemMapFile::MemMapFile(const char* fileName, SIZE_T minViewLength) :
+MemMapFile::MemMapFile(const char* fileName, size_t minViewLength) :
     m_hFile(), 
     m_hFileMapping(NULL), m_view(NULL)
 {
@@ -49,7 +49,7 @@ MemMapFile::~MemMapFile()
 }
 
 //=================================================================================================
-bool MemMapFile::Open(const char* fileName, SIZE_T minViewLength)
+bool MemMapFile::Open(const char* fileName, size_t minViewLength)
 {
 	Close();
 
@@ -103,7 +103,7 @@ void MemMapFile::Close()
 }
 
 //=================================================================================================
-void* MemMapFile::MapView(unsigned __int64 viewOffset, SIZE_T& viewLength)
+void* MemMapFile::MapView(uint64_t viewOffset, size_t& viewLength)
 {
 	char* pChar = 0;
 
@@ -115,13 +115,13 @@ void* MemMapFile::MapView(unsigned __int64 viewOffset, SIZE_T& viewLength)
 			viewOffset + viewLength > m_fileSize)
 		{
 			// We have to do a few tricks here because of 32bit, 64bit issues.
-			unsigned __int64 fileViewLength = m_fileSize - viewOffset;
-			viewLength = (SIZE_T)~0;
+			uint64_t fileViewLength = m_fileSize - viewOffset;
+			viewLength = (size_t)~0;
 
 			if (viewLength >= fileViewLength)
 			{
 				// The cast is safe!
-				viewLength = (SIZE_T)fileViewLength;
+				viewLength = (size_t)fileViewLength;
 			}
 			else
 			{
@@ -140,15 +140,15 @@ void* MemMapFile::MapView(unsigned __int64 viewOffset, SIZE_T& viewLength)
 		else // We are out of luck. Remap!
 		{
 			// Align on a 64k boundary.
-			unsigned __int64 offset = viewOffset / m_sysInfo.dwAllocationGranularity;
+			uint64_t offset = viewOffset / m_sysInfo.dwAllocationGranularity;
 			offset *= m_sysInfo.dwAllocationGranularity;
 
 			// Adjust the length of the view.
-			unsigned __int64 fileViewLength = viewLength + viewOffset - offset;
+			uint64_t fileViewLength = viewLength + viewOffset - offset;
 
-			if (fileViewLength <= (SIZE_T)~0)
+			if (fileViewLength <= (size_t)~0)
 			{
-				viewLength = (SIZE_T)fileViewLength;
+				viewLength = (size_t)fileViewLength;
 			}
 			else
 			{
@@ -167,7 +167,7 @@ void* MemMapFile::MapView(unsigned __int64 viewOffset, SIZE_T& viewLength)
 				{
 					// We have to do a few tricks here because of 32bit, 64bit issues.
 					// The cast is always safe because of the check above.
-					viewLength = (SIZE_T)(m_fileSize - offset);
+					viewLength = (size_t)(m_fileSize - offset);
 				}
 			}
 

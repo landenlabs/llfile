@@ -32,8 +32,14 @@
 #pragma once
 
 #include "llplatform.h"
+#include <stddef.h>
+#include <stdint.h>
+#ifdef HAVE_WIN
 #include "Handle.h"
+#endif
 
+// Read-only memory-mapped view of a file (Phase 6: portable interface).
+// Windows: CreateFileMapping / MapViewOfFile. POSIX (Phase 7): open + mmap.
 class MemMapFile
 {
 	enum
@@ -41,15 +47,17 @@ class MemMapFile
 		MinViewLength = 512 * 1024 // 512KB seems reasonable
 	};
 
+#ifdef HAVE_WIN
 	::SYSTEM_INFO       m_sysInfo;
 
 	Handle              m_hFile;
 	Handle              m_hFileMapping;
+#endif
 
-	unsigned __int64    m_fileSize;
-	unsigned __int64    m_viewOffset;
-	SIZE_T              m_viewLength;
-	SIZE_T              m_minViewLength;
+	uint64_t    m_fileSize;
+	uint64_t    m_viewOffset;
+	size_t              m_viewLength;
+	size_t              m_minViewLength;
 	char*               m_view;
 
 public:
@@ -57,11 +65,11 @@ public:
 		: m_hFile(), m_hFileMapping(NULL), m_view(NULL)
 	{ }
 
-	MemMapFile(const char* fileName, SIZE_T minViewLength = MinViewLength);
+	MemMapFile(const char* fileName, size_t minViewLength = MinViewLength);
 	~MemMapFile(void);
 
-	bool Open(const char* fileName, SIZE_T minViewLength = MinViewLength);
+	bool Open(const char* fileName, size_t minViewLength = MinViewLength);
 	void Close();
 
-	void* MapView(unsigned __int64 viewOffset, SIZE_T& viewLength);
+	void* MapView(uint64_t viewOffset, size_t& viewLength);
 };

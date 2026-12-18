@@ -947,7 +947,7 @@ unsigned LLReplace::FindGrep()
 				BinaryState binaryState;
                 MemMapFile mapFile;
                 void* mapPtr;
-                SIZE_T viewLength = INT_MAX;
+                size_t viewLength = INT_MAX;
                 if (mapFile.Open(m_srcPath) && (mapPtr = mapFile.MapView(0, viewLength)) != NULL)
                 {
                     std::match_results <const char*> match;
@@ -1358,7 +1358,7 @@ unsigned LLReplace::FindReplace(const LLFindData* pFileData)
        
 					MemMapFile mapFile;
 					void* mapPtr;
-					SIZE_T viewLength = INT_MAX;
+					size_t viewLength = INT_MAX;
 					if (mapFile.Open(m_srcPath) && (mapPtr = mapFile.MapView(0, viewLength)) != NULL)
 					{
 						std::match_results <const char*> match;
