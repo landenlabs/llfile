@@ -1,7 +1,7 @@
 # case: find-exit-size
 # run:  llfile -xf -E=s *.txt
 # cwd:  .
-exit=24
+exit=731
 --- stdout
 .\a.txt
 .\attr\hidden.txt

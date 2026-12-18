@@ -349,7 +349,8 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
         break;
     case 's':   // file size, -0=s
         VerboseMsg() << ";Size:" << m_totalSize << std::endl;
-        return (int)m_fileSize;
+        // Total of all matched files (was the last file's size); an exit code is 32-bit, so clamp.
+        return (m_totalSize > (LONGLONG)INT_MAX) ? INT_MAX : (int)m_totalSize;
     case 'd':   // file depth, -o=d
         VerboseMsg() << ";Depth (-E=d depth currently not implemented,use -E=D for #directories):" << 0 << std::endl;
         return 0;    // TODO - return maximum file depth.
