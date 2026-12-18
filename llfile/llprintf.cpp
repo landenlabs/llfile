@@ -34,7 +34,6 @@
 
 #include <iostream>
 #include <assert.h>
-#include <conio.h>
 #include <tchar.h>
 
 #include <fcntl.h>
@@ -639,18 +638,8 @@ LLPrintf::LLPrintf() :
 {
     sConfigp = &GetConfig();
 
-    CONSOLE_SCREEN_BUFFER_INFO consoleScreenBufferInfo;
-    GetConsoleScreenBufferInfo(ConsoleHnd(), &consoleScreenBufferInfo);
-    m_defColor = consoleScreenBufferInfo.wAttributes;
-#if 0
-    CONSOLE_SCREEN_BUFFER_INFO consoleScreenBufferInfo;
-    GetConsoleScreenBufferInfo(pLLCopy->ConsoleHnd(), &consoleScreenBufferInfo);
-    WriteConsoleA(pLLCopy->ConsoleHnd(), msg, msgLen, &written, 0);
-    SetConsoleCursorPosition(pLLCopy->ConsoleHnd(), consoleScreenBufferInfo.dwCursorPosition);
-
-    if (GetConsoleScreenBufferInfo(ConsoleHnd(), &csbiInfo))
-        m_screenWidth = csbiInfo.dwMaximumWindowSize.X;
-#endif
+    m_defColor = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;   // if not a console
+    LLConsole::GetColor(m_defColor);
 }
 
 // ---------------------------------------------------------------------------

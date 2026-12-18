@@ -31,6 +31,7 @@
 
 
 #include "llmsg.h"
+#include "platform/llconsole.h"
 #include <iostream>
 #include <iomanip>
 
@@ -43,16 +44,13 @@ static WORD sFgColor = FOREGROUND_RED|FOREGROUND_GREEN|FOREGROUND_BLUE;
 
 std::ostream& SetColor(std::ostream& out, WORD fg, WORD bg)
 {
-    LLHandle hOut = INVALID_HANDLE_VALUE;
-    if ((void*)std::cout.rdbuf() == (void*)out.rdbuf())
-        hOut = GetStdHandle(STD_OUTPUT_HANDLE); 
-    else if ((void*)std::cerr.rdbuf() == (void*)out.rdbuf())
-        hOut = GetStdHandle(STD_ERROR_HANDLE); 
-    if (hOut != INVALID_HANDLE_VALUE) 
+    const bool isOut = (void*)std::cout.rdbuf() == (void*)out.rdbuf();
+    const bool isErr = (void*)std::cerr.rdbuf() == (void*)out.rdbuf();
+    if (isOut || isErr)
     {
         sFgColor = fg;
         sBgColor = bg;
-        SetConsoleTextAttribute(hOut, sFgColor | sBgColor);
+        LLConsole::SetColor(sFgColor | sBgColor, isOut ? LLConsole::eStdOut : LLConsole::eStdErr);
     }
     return out;
 }
@@ -248,7 +246,7 @@ void PresentError(LLErr error,
 // ------------------------------------------------------------------------------------------------
 void Alarm()
 {
-     Beep(750, 300);
+     LLConsole::Beep(750, 300);
 }
 }
 
@@ -265,10 +263,9 @@ BaseMsg::~BaseMsg()
                 msg.resize(pos);
             OutputDebugString(msg.c_str());
 
-            LLHandle outHandle = GetStdHandle(STD_OUTPUT_HANDLE);
-            SetConsoleTextAttribute(outHandle, FOREGROUND_RED + FOREGROUND_INTENSITY);
+            LLConsole::SetColor(FOREGROUND_RED + FOREGROUND_INTENSITY);
             LLMsg::Err() << msg;
-            SetConsoleTextAttribute(outHandle, LLMsg::FOREGROUND_WHITE);
+            LLConsole::SetColor(LLMsg::FOREGROUND_WHITE);
         }
         else
             LLMsg::Out() << msg;

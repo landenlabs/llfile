@@ -44,6 +44,7 @@
 #include <regex>
 #include "llplatform.h"
 #include "platform/lltime.h"
+#include "platform/llconsole.h"
 
 
 
@@ -88,11 +89,10 @@ template <typename TT>
 inline bool Contains(const std::string& str, TT value)
 { return str.find(value) != string::npos; }
 
-#include <conio.h>
 inline char GetCh()
-{ return (char)_getch(); }
+{ return LLConsole::GetChar(); }
 inline char GetChe()
-{ return (char)_getche(); }
+{ return LLConsole::GetCharEcho(); }
 
 namespace LLSup
 {

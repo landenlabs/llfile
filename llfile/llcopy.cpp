@@ -292,7 +292,6 @@ static DWORD WINAPI CopyProgressCb(
         return PROGRESS_QUIET;
 
     LLCopy* pLLCopy = (LLCopy*)data;
-    DWORD written;
     char  msg[40];
     DWORD msgLen = 0;
     // const LONGLONG MB = 1LL << 20;
@@ -304,10 +303,7 @@ static DWORD WINAPI CopyProgressCb(
         (uint)pLLCopy->m_countOutFiles, bytesPerSec,
         (uint)(totalCopied.QuadPart*100/totalFilesSize.QuadPart));
 
-    CONSOLE_SCREEN_BUFFER_INFO consoleScreenBufferInfo;
-    GetConsoleScreenBufferInfo(pLLCopy->ConsoleHnd(), &consoleScreenBufferInfo);
-    WriteConsoleA(pLLCopy->ConsoleHnd(), msg, msgLen, &written, 0);
-    SetConsoleCursorPosition(pLLCopy->ConsoleHnd(), consoleScreenBufferInfo.dwCursorPosition);
+    LLConsole::WriteInPlace(msg, msgLen);
 
     // return (totalCopied.QuadPart < totalFilesSize.QuadPart) ? PROGRESS_CONTINUE : PROGRESS_QUIET;
     return PROGRESS_CONTINUE;
@@ -459,7 +455,7 @@ int LLCopy::ProcessEntry(
     if (!conflict || m_promptAns != 'p')
     {
         // Check for keyboard input.
-        if (_kbhit())
+        if (LLConsole::KeyHit())
         {
             char c = GetCh();
             switch (c)

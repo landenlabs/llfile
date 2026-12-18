@@ -374,8 +374,7 @@ bool LLBase::PromptAnsQuit()
     // _getche() reads the console, not stdin. When stdin is redirected (pipe, file, closed, or a
     // hidden console from CreateNoWindow) it blocked forever; read the answer from stdin instead,
     // and treat end of input as 'no'.
-    DWORD consoleMode;
-    const bool stdinIsConsole = GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &consoleMode) != 0;
+    const bool stdinIsConsole = LLConsole::IsConsole(LLConsole::eStdIn);
 
     char answer = '\0';
     std::cout << "  yes/no/YES(all)/NO(all)/quit ? ";
@@ -383,10 +382,10 @@ bool LLBase::PromptAnsQuit()
     do
     {
         if (answer)
-        { std::cout << " ? "; Beep(750, 130); }
+        { std::cout << " ? "; LLConsole::Beep(750, 130); }
         int ch;
         if (stdinIsConsole)
-            ch = _getche();
+            ch = LLConsole::GetCharEcho();
         else
         {
             do { ch = getchar(); } while (ch == '\r' || ch == '\n' || ch == ' ');
@@ -415,7 +414,7 @@ bool LLBase::PromptAnsQuit()
         return true;
     case 'q':
         std::cout << "uit!\n";
-        Beep(750, 130);
+        LLConsole::Beep(750, 130);
         m_dirScan.m_abort = true;
          m_countIgnored++;
         return true;
@@ -429,16 +428,10 @@ bool LLBase::PromptAnsQuit()
 }
 
 // ---------------------------------------------------------------------------
-LLHandle LLBase::ConsoleHnd()
-{
-    return GetStdHandle(STD_OUTPUT_HANDLE);
-}
-
-// ---------------------------------------------------------------------------
 void LLBase::SetColor(WORD color)
 {
     if (sConfigp != NULL && sConfigp->m_colorOn)
-        SetConsoleTextAttribute(ConsoleHnd(), color);
+        LLConsole::SetColor(color);
 }
 
 // ---------------------------------------------------------------------------

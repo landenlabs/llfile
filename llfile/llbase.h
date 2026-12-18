@@ -31,6 +31,7 @@
 #pragma once
 
 #include "llsupport.h"
+#include "platform/llconsole.h"
 #include "lldirSort.h"
 #include "llpath.h"
 #include "llmsg.h"
@@ -57,17 +58,17 @@ public:
 
     LLConfig() noexcept
     {
-        CONSOLE_SCREEN_BUFFER_INFO consoleScreenBufferInfo;
-        GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE), &consoleScreenBufferInfo);
-        m_defFgColor = consoleScreenBufferInfo.wAttributes & 0x07;
-        m_defBgColor = consoleScreenBufferInfo.wAttributes & 0x70;
+        LLColor attr = FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE;   // if not a console
+        LLConsole::GetColor(attr);
+        m_defFgColor = attr & 0x07;
+        m_defBgColor = attr & 0x70;
         m_colorOn = true;
     }
 
     ~LLConfig()
     {
         // Restore default color.
-        SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), m_defFgColor);
+        LLConsole::SetColor(m_defFgColor);
     }
 };
 
@@ -122,7 +123,6 @@ public:
     static LLConfig* sConfigp;
 
 
-    static LLHandle ConsoleHnd();
 
     static void SetColor(WORD color);
 

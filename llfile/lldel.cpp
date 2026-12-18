@@ -376,7 +376,7 @@ int LLDel::ProcessEntry(
     if (m_force || LLPath::IsWriteable(pFileData->dwFileAttributes))
     {
         // Check for keyboard input.
-        if (_kbhit())
+        if (LLConsole::KeyHit())
         {
             char c = GetCh();
             switch (c)

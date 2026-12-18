@@ -759,9 +759,8 @@ LLDir::LLDir()
 
     sConfigp = &GetConfig();
 
-    CONSOLE_SCREEN_BUFFER_INFO csbiInfo;
-    if (GetConsoleScreenBufferInfo(ConsoleHnd(), &csbiInfo))
-        m_screenWidth = csbiInfo.dwMaximumWindowSize.X;
+    if (LLConsole::Width() > 0)
+        m_screenWidth = LLConsole::Width();
 }
 
 // ---------------------------------------------------------------------------
@@ -1872,17 +1871,17 @@ int LLDir::ProcessEntry(
             int nameLen = (m_showPath ? strlen(pDir)+1 : 0) + strlen(pFileData->cFileName);
 
             LLMsg::Out().flush();
-            static CONSOLE_SCREEN_BUFFER_INFO outInfo;
-            GetConsoleScreenBufferInfo(ConsoleHnd(), &outInfo);
+            static int cursorX = 0;     // keeps the last value if not a console
+            LLConsole::GetCursorX(cursorX);
 
             m_maxFileNameLength = max(m_maxFileNameLength,
                 nameLen);
 
             if (m_fixedWidth == 0)
-                m_fixedWidth  = outInfo.dwCursorPosition.X - nameLen;
+                m_fixedWidth  = cursorX - nameLen;
 
             int pad = m_maxFileNameLength - nameLen + 4;
-            int endNext = outInfo.dwCursorPosition.X + pad +
+            int endNext = cursorX + pad +
                 m_fixedWidth + m_maxFileNameLength + 4;
 
             if (m_screenWidth - endNext < 0)

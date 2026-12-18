@@ -392,7 +392,7 @@ int LLMove::ProcessEntry(
     if (!conflict || m_promptAns != 'p')
     {
         // Check for keyboard input.
-        if (_kbhit())
+        if (LLConsole::KeyHit())
         {
             char c = GetCh();
             switch (c)

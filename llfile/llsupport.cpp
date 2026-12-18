@@ -35,7 +35,6 @@
 #include <iostream>
 #include <fstream>
 #include <iomanip>
-#include <conio.h>
 #include <errno.h>
 #include <time.h>
 #include <sys/types.h>
