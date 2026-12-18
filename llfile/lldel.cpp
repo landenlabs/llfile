@@ -502,8 +502,10 @@ int LLDel::ProcessEntry(
 
                     if (rmErr != 0)
                     {
+#ifdef HAVE_WIN
                         WCHAR wBuf[LL_MAX_PATH];
                         WCHAR* wPath = DirectoryScan::getFullName_W(pDir, strlen(pDir), pFileData, wBuf, std::size(wBuf));
+#endif
 
                         if (m_echo)
                         {
@@ -513,12 +515,14 @@ int LLDel::ProcessEntry(
                             LLStrError(errBuf, sizeof(errBuf), _doserrno);
                             SetColor(LLDel::sConfig.m_colorError);
                             if (rmErr == ESRCH || rmErr == ENOENT) {
+#ifdef HAVE_WIN
                                 if (wPath != nullptr) {
                                     errno = 0;
                                     rmErr = _wremove(wPath);
                                     if (rmErr == -1)
                                         rmErr = errno;
-                                } 
+                                }
+#endif
                                 if (rmErr != 0)
                                     ErrorMsg() << " Delete error - Folder protected or File open or in use: " << m_srcPath << std::endl;
                             } 

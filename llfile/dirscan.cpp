@@ -256,8 +256,10 @@ DirectoryScan::DirectoryScan() :
 //-----------------------------------------------------------------------------
 DirectoryScan::~DirectoryScan()
 {
+#ifdef HAVE_WIN
     if (m_disableWow64Redirection)
         Wow64RevertWow64FsRedirection(m_oldWow64Redirection);
+#endif
 }
 
 //-----------------------------------------------------------------------------
@@ -314,7 +316,7 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
     }
 
     LLFindData FileData;    // Data structure describes the file found
-    LLHandle  hSearch;             // Search handle returned by FindFirstFile
+    LLDirIter  dirIter;
     bool    is_more = true;
     size_t  fileCnt = 0;
     size_t  dirLen = strlen(m_dir);
@@ -325,8 +327,7 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
 
     // Start searching for folder (directories), starting with srcdir directory.
 
-    hSearch = FindFirstFile(m_dir, &FileData);
-    if (hSearch == INVALID_HANDLE_VALUE)
+    if (!dirIter.First(m_dir, FileData))
     {
         // No files found
         // if (depth == 0)
@@ -346,7 +347,7 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
             
             if (m_skipJunction && (FileData.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT) != 0)
             {
-                is_more = (FindNextFile(hSearch, &FileData) != 0) ? true : false;
+                is_more = dirIter.Next(FileData);
                 continue;
             }
 
@@ -400,11 +401,11 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
             }
         }
 
-        is_more = (FindNextFile(hSearch, &FileData) != 0) ? true : false;
+        is_more = dirIter.Next(FileData);
     }
 
     // Close directory before calling callback incase client wants to delete dir.
-    FindClose(hSearch);
+    dirIter.Close();
 
     LLErr err = LLError::Last();
     if (err != LLErrNoMoreFiles && !m_abort)
@@ -430,8 +431,10 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
     return fileCnt;
 }
  
+#ifdef HAVE_WIN
 // ---------------------------------------------------------------------------
 // Dangerous - uses partial filename to find matching wide character filename.
+// Windows only: narrow (ANSI) names can lose characters; POSIX names are bytes.
 WCHAR* DirectoryScan::getFullName_W(const char* inDir, size_t inDirLen, const LLFindData* pFileData, WCHAR* dstW, size_t dstSizeW) {
     char bufMB[LL_MAX_PATH];
     strcpy(bufMB, inDir);
@@ -455,6 +458,7 @@ WCHAR* DirectoryScan::getFullName_W(const char* inDir, size_t inDirLen, const LL
     }
     return nullptr;
 }
+#endif
 
 // ---------------------------------------------------------------------------
 void DirectoryScan::Init(
@@ -555,8 +559,10 @@ void DirectoryScan::Init(
 
     LLStrCopy(m_dir, std::size(m_dir), defDir);
 
+#ifdef HAVE_WIN
     if (m_disableWow64Redirection)
         Wow64DisableWow64FsRedirection(&m_oldWow64Redirection);
+#endif
 }
 
 //=================================================================================================

@@ -31,6 +31,7 @@
 #pragma once
 
 #include "llplatform.h"
+#include "platform/lldiriter.h"
 #include <vector>
 #include <string>
 #include <ctype.h>
@@ -66,8 +67,10 @@ public:
     size_t GetFilesInDirectory(int depth=0);
     size_t GetFilesInDirectory2(int depth=0);
     
+#ifdef HAVE_WIN
     // Convert MB dir name to Wide char, return nullptr if fails.
     static WCHAR* getFullName_W(const char* dirPath, size_t dirLen, const LLFindData* FileData, WCHAR* dstW, size_t dstSizeW);
+#endif
 
 
     // If m_fileFirst true, then process only files in first pass, directories only
