@@ -796,31 +796,45 @@ LLCmp::CompareResult  LLCmp::CompareDataText(
     compareInfo.differAt = 0;
     compareInfo.diffCnt = 0;
 
-	while (std::getline(in1, line1) && std::getline(in2, line2))
+	// Compare line by line, ignoring m_ignoreChar characters. Continue until BOTH files end, and
+	// compare each line to its end, so extra trailing content on either side counts as a
+	// difference (the old loop stopped at the shorter file and at the shorter line).
+	for (;;)
 	{
+		bool got1 = (bool)std::getline(in1, line1);
+		bool got2 = (bool)std::getline(in2, line2);
+		if (!got1 && !got2)
+			break;
+		if (!got1)
+			line1.clear();
+		if (!got2)
+			line2.clear();
 		lineCnt++;
 
-		unsigned int idx1=0, idx2=0;
-		while (idx1 < line1.length() && idx2 < line2.length())
+		size_t idx1 = 0, idx2 = 0;
+		for (;;)
 		{
-			while (m_ignoreChar.Is(line1[idx1]) && idx1 < line1.length())
+			while (idx1 < line1.length() && m_ignoreChar.Is(line1[idx1]))
 				idx1++;
-			while (m_ignoreChar.Is(line2[idx2]) && idx2 < line2.length())
+			while (idx2 < line2.length() && m_ignoreChar.Is(line2[idx2]))
 				idx2++;
 
-			if (line1[idx1++] != line2[idx2++])
+			bool end1 = idx1 >= line1.length();
+			bool end2 = idx2 >= line2.length();
+			if (end1 && end2)
+				break;      // lines equal
+
+			if (end1 || end2 || line1[idx1] != line2[idx2])
 			{
-                if (diffLineCnt++ == 0) 
+                if (diffLineCnt++ == 0)
                     compareInfo.differAt = lineCnt;
                 status = eCmpDiff;
                 break;
 			}
+			idx1++;
+			idx2++;
 		}
-
-        // if (compareInfo.diffCnt == 0)
-        //    compareInfo.differAt = in1.tellg().seekpos;
 	}
-
     compareInfo.diffCnt = diffLineCnt;
     return status;     // 0=equal, 1..n = different line count
 }

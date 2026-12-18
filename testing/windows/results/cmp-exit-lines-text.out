@@ -1,14 +1,16 @@
 # case: cmp-exit-lines-text
 # run:  llfile -xo -t -E=n left\* right\*
 # cwd:  cmp
-exit=1
+exit=3
 --- stdout
 Text Compare
 !=, left\diff.txt, right\diff.txt!=, left\diff.txt, right\diff.txt, DiffLineCnt: 1, FirstDiffLine:1
 Skip, left\leftonly.txt
 Skip, right\rightonly.txt
+!=, left\size.txt, right\size.txt!=, left\size.txt, right\size.txt, DiffLineCnt: 1, FirstDiffLine:1
+!=, left\trail.txt, right\trail.txt!=, left\trail.txt, right\trail.txt, DiffLineCnt: 1, FirstDiffLine:2
 
- Equal Files:4, Differ Files:1, SkippedLeft:1, SkippedRight:1 left\*, right\*
+ Equal Files:2, Differ Files:3, SkippedLeft:1, SkippedRight:1 left\*, right\*
 --- stderr
-16%  Eq:0  25%  Eq:0, Ne:1  33%  Eq:0, Ne:1, SL:1  50%  Eq:0, Ne:1, SL:1, SR:1  66%  Eq:1, Ne:1, SL:1, SR:1  83%  Eq:2, Ne:1, SL:1, SR:1  100%  Eq:3, Ne:1, SL:1, SR:1  
+16%  Eq:0  25%  Eq:0, Ne:1  33%  Eq:0, Ne:1, SL:1  50%  Eq:0, Ne:1, SL:1, SR:1  66%  Eq:1, Ne:1, SL:1, SR:1  83%  Eq:1, Ne:2, SL:1, SR:1  100%  Eq:1, Ne:3, SL:1, SR:1  
 <no newline at end>
