@@ -151,7 +151,13 @@ function Invoke-Case($case) {
     }
 
     $cwd = Join-Path $fx (Get-Prop $case 'cwd' '.')
-    $argList = @($case.cmd) + @(Get-Prop $case 'args' @()) | ForEach-Object { $_.Replace('{ROOT}', $fxLong).Replace('{EXE}', $Exe) }
+    # {EXECOPY}: copy the exe under test into <fixture>\bin so the run doesn't depend on what else
+    # sits next to the real exe (llinfo's exit code counts matching files).
+    if ((@(Get-Prop $case 'args' @()) -join ' ') -like '*{EXECOPY}*') {
+        New-Item -ItemType Directory -Force (Join-Path $fx 'bin') | Out-Null
+        Copy-Item -LiteralPath $Exe -Destination (Join-Path $fx 'bin\llfile.exe')
+    }
+    $argList = @($case.cmd) + @(Get-Prop $case 'args' @()) | ForEach-Object { $_.Replace('{ROOT}', $fxLong).Replace('{EXECOPY}', 'bin\llfile.exe').Replace('{EXE}', $Exe) }
     $cmdLine = ($argList | ForEach-Object { ConvertTo-ArgString $_ }) -join ' '
     $shownCmd = ((@($case.cmd) + @(Get-Prop $case 'args' @())) | ForEach-Object { ConvertTo-ArgString $_ }) -join ' '
 
@@ -283,7 +289,7 @@ if ($Filter -eq '*') {
         "llfile golden test run"
         "date:      $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss zzz')"
         "mode:      $(if ($Update) {'update (bless)'} else {'compare'})"
-        "exe:       $($Exe.Substring($repo.Length + 1))  ($($ver.FileVersion), $((Get-Item $Exe).LastWriteTime.ToString('yyyy-MM-dd HH:mm')))"
+        "exe:       $(if ($Exe.StartsWith($repo, 'OrdinalIgnoreCase')) { $Exe.Substring($repo.Length + 1) } else { 'llfile.exe (copy)' })  ($($ver.FileVersion), $((Get-Item $Exe).LastWriteTime.ToString('yyyy-MM-dd HH:mm')))"
         "git:       $((& git -C $repo rev-parse --short HEAD 2>$null)) $((& git -C $repo rev-parse --abbrev-ref HEAD 2>$null))"
         "os:        $([Environment]::OSVersion.VersionString)"
         "culture:   $((Get-Culture).Name)   timezone: $([TimeZoneInfo]::Local.Id)"

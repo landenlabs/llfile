@@ -51,7 +51,7 @@ Append to `cases.json`:
 |---|---|
 | `name` | unique, case-insensitively (it is a file name) |
 | `cmd` | `-x<c>` command selector; must be argv[1] (`llfile.cpp:319` requires it) |
-| `args` | argument list; `{ROOT}` = absolute fixture root, `{EXE}` = llfile.exe path |
+| `args` | argument list; `{ROOT}` = absolute fixture root, `{EXE}` = llfile.exe path, `{EXECOPY}` = copy of the exe at `bin\llfile.exe` in the fixture |
 | `cwd` | working dir relative to the fixture root (default `.`) |
 | `stdin` | text fed to stdin (default: stdin closed, so prompts cannot hang) |
 | `env` | extra environment variables (`{ROOT}` allowed). Always set: `LLTEST_VAR`, `LLTEST_LIST`, `LLTEST_DIRS` |

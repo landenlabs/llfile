@@ -1,9 +1,9 @@
 # case: info-self-downloaded
-# run:  llfile -xx -G=Downloaded {EXE}
+# run:  llfile -xx -G=Downloaded {EXECOPY}
 # cwd:  .
-exit=2
+exit=1
 --- stdout
-File: <EXE>
+File: bin\llfile.exe
 	CompanyName: LanDen Labs
 	FileDescription: General Purpose File and Directory utility  (x64) char(utf-8) 
 	OriginalFileName: llfile.exe

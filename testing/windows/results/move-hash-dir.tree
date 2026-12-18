@@ -9,7 +9,7 @@ D dir1\sub1  <NOW>  Directory
 D dir1\sub1\deep1  <NOW>  Directory
 D dir2  2024-05-23T10:55:55  Directory
 D dir2\sub2  <NOW>  Directory
-D emptyDir  2024-06-21T11:32:08  Directory
+D emptyDir  <NOW>  Directory
 D emptyDir\dir1  <NOW>  Directory
 D emptyDir\dir1\deep1  <NOW>  Directory
 D emptyDir\dir1\sub1  <NOW>  Directory

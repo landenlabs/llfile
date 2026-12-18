@@ -4,11 +4,11 @@ D cmp\left  2023-11-02T14:36:24  Directory
 D cmp\left\sub  2023-08-07T12:45:45  Directory
 D cmp\right  2023-12-01T15:13:37  Directory
 D cmp\right\sub  2023-09-05T13:22:58  Directory
-D dir1  2024-04-24T10:18:42  Directory
+D dir1  <NOW>  Directory
 D dir1\sub1  2023-12-30T15:50:50  Directory
 D dir1\sub1\deep1  2023-10-04T13:59:11  Directory
 D dir2  2024-05-23T10:55:55  Directory
-D dir2\sub2  2024-01-28T16:27:03  Directory
+D dir2\sub2  <NOW>  Directory
 D emptyDir  <NOW>  Directory
 D emptyDir\sub2  <NOW>  Directory
 D grep  2024-07-20T12:09:21  Directory

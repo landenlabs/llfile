@@ -9,7 +9,7 @@ D dir1\sub1  2023-12-30T15:50:50  Directory
 D dir1\sub1\deep1  2023-10-04T13:59:11  Directory
 D dir2  2024-05-23T10:55:55  Directory
 D dir2\sub2  2024-01-28T16:27:03  Directory
-D emptyDir  2024-06-21T11:32:08  Directory
+D emptyDir  <NOW>  Directory
 D emptyDir\dir1  <NOW>  Directory
 D emptyDir\dir1\deep1  <NOW>  Directory
 D emptyDir\dir1\sub1  <NOW>  Directory

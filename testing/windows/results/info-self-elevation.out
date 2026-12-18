@@ -1,9 +1,9 @@
 # case: info-self-elevation
-# run:  llfile -xx -G=Elevation {EXE}
+# run:  llfile -xx -G=Elevation {EXECOPY}
 # cwd:  .
-exit=2
+exit=1
 --- stdout
-File: <EXE>
+File: bin\llfile.exe
 	CompanyName: LanDen Labs
 	FileDescription: General Purpose File and Directory utility  (x64) char(utf-8) 
 	OriginalFileName: llfile.exe

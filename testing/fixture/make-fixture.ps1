@@ -236,6 +236,9 @@ function Get-LLTree {
     }
     foreach ($it in $items) {
         $e = $it[0]; $rel = $it[1]
+        # Enumeration returns the parent's directory-index copy of the metadata, which NTFS updates
+        # lazily (a dir's mtime may still be old after a child was created). Re-read the item itself.
+        $e.Refresh()
         $attr = ($e.Attributes.ToString() -replace ' ', '')
         # Same wall-clock value llfile displays (UTC + current offset), see New-LLFixture
         $mt = ($e.LastWriteTimeUtc + $bias).ToString('yyyy-MM-ddTHH:mm:ss')

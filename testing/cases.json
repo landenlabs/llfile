@@ -354,9 +354,9 @@
 
   { "name": "info-non-pe", "cmd": "-xx", "args": ["a.txt"] },
   { "name": "info-non-pe-multi", "cmd": "-xx", "args": ["*.txt", "data.bin"] },
-  { "name": "info-self-machine", "cmd": "-xx", "args": ["-G=Machine", "{EXE}"] },
-  { "name": "info-self-elevation", "cmd": "-xx", "args": ["-G=Elevation", "{EXE}"] },
-  { "name": "info-self-downloaded", "cmd": "-xx", "args": ["-G=Downloaded", "{EXE}"] },
+  { "name": "info-self-machine", "cmd": "-xx", "args": ["-G=Machine", "{EXECOPY}"] },
+  { "name": "info-self-elevation", "cmd": "-xx", "args": ["-G=Elevation", "{EXECOPY}"] },
+  { "name": "info-self-downloaded", "cmd": "-xx", "args": ["-G=Downloaded", "{EXECOPY}"] },
   { "name": "info-missing", "cmd": "-xx", "args": ["nothere.exe"] },
 
   { "name": "size-smoke", "cmd": "-xs", "args": [], "compare": "smoke" },
