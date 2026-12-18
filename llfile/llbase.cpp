@@ -371,13 +371,35 @@ bool LLBase::PromptAnsQuit()
         return true;
     }
 
+    // _getche() reads the console, not stdin. When stdin is redirected (pipe, file, closed, or a
+    // hidden console from CreateNoWindow) it blocked forever; read the answer from stdin instead,
+    // and treat end of input as 'no'.
+    DWORD consoleMode;
+    const bool stdinIsConsole = GetConsoleMode(GetStdHandle(STD_INPUT_HANDLE), &consoleMode) != 0;
+
     char answer = '\0';
     std::cout << "  yes/no/YES(all)/NO(all)/quit ? ";
+    std::cout.flush();
     do
     {
         if (answer)
         { std::cout << " ? "; Beep(750, 130); }
-        answer = GetChe();
+        int ch;
+        if (stdinIsConsole)
+            ch = _getche();
+        else
+        {
+            do { ch = getchar(); } while (ch == '\r' || ch == '\n' || ch == ' ');
+            if (ch != EOF)
+                std::cout << (char)ch;
+        }
+        if (ch == EOF)
+        {
+            answer = 'n';
+            std::cout << "(end of input) ";
+            break;
+        }
+        answer = (char)ch;
     } while (strchr("ynaq", ToLower(answer)) == NULL);
 
     m_promptAns = answer;

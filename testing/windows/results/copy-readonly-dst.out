@@ -1,7 +1,10 @@
 # case: copy-readonly-dst
 # run:  llfile -xc -O a.txt attr\readonly.txt
 # cwd:  .
-exit=TIMEOUT
+exit=0
 --- stdout
 Downgrade .\a.txt attr\readonly.txt
+  yes/no/YES(all)/NO(all)/quit ? (end of input) o
+  Ignored
+1 Ignored
 --- stderr

@@ -1,0 +1,8 @@
+# case: copy-readonly-dst-answer-yes
+# run:  llfile -xc -O a.txt attr\readonly.txt
+# cwd:  .
+exit=1
+--- stdout
+Downgrade .\a.txt attr\readonly.txt
+  yes/no/YES(all)/NO(all)/quit ? yes
+--- stderr

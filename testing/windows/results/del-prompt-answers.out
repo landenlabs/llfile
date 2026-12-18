@@ -1,0 +1,17 @@
+# case: del-prompt-answers
+# run:  llfile -xr -p a.txt b.TXT c.log
+# cwd:  .
+exit=1
+--- stdout
+delete .\a.txt
+  yes/no/YES(all)/NO(all)/quit ? yes
+delete .\b.TXT
+  yes/no/YES(all)/NO(all)/quit ? no
+  Ignored
+delete .\c.log
+  yes/no/YES(all)/NO(all)/quit ? quit!
+  Ignored
+
+2 Ignored
+;Deleted 1 Files, 45 bytes
+--- stderr
