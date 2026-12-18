@@ -279,10 +279,10 @@ bool ReplaceDstWithSrc(
                 const char* pName = dirList[dirList.size()-2];
                 char* pModName = (char*)pName;
                 const char* pExtn = strrchr(pName, '.');
-                int baseLen = int(pExtn - pName);
                 if (pExtn == NULL)
-                    pExtn = strchr(pName, '\0');
-                else
+                    pExtn = strchr(pName, '\0');    // no extension: base is the whole name
+                int baseLen = int(pExtn - pName);   // (was computed before the NULL check)
+                if (*pExtn == '.')
                     pExtn++;        // skip over dot.
                 int remLen = 2;
 				unsigned digits = 0;
