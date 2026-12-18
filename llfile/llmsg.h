@@ -34,6 +34,7 @@
 #define LOGMSG_H
 
 #include "llplatform.h"
+#include "platform/llerror.h"
 #include <iostream>
 #include <sstream>
 
@@ -52,11 +53,11 @@ void RestoreStream();
 void PresentMseconds(DWORD mseconds);
 
 // Get message from error number.
-std::string GetErrorMsg(DWORD error);
+std::string GetErrorMsg(LLErr error);
 std::string GetLastErrorMsg();
 
 // Present error message (calls Alarm)
-void PresentError(DWORD error, const char* frontMsg, const char* tailMsg, const char* eol="\n");
+void PresentError(LLErr error, const char* frontMsg, const char* tailMsg, const char* eol="\n");
 
 void Alarm();
 }

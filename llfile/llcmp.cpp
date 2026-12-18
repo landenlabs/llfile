@@ -182,7 +182,7 @@ static const char* DisplayMD4Hash(const char* filePath)
             OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_FLAG_POSIX_SEMANTICS, 0);
 
     if (fHnd.NotValid()) {
-        DWORD err = GetLastError();   // ERROR_INVALID_NAME
+        LLErr err = LLError::Last();   // LLErrInvalidName
         ErrorMsg() << "Error: " << LLMsg::GetLastErrorMsg() << " on file:" << filePath << std::endl;
 #if 0
         struct _stat buf;
@@ -599,7 +599,7 @@ static bool GetFileSizeLL(Handle& hnd, LONGLONG& fileSizeLL)
 
 // ---------------------------------------------------------------------------
 // Byte-for-byte comparison of two files.
-// Opens both files (retrying on ERROR_NOT_ENOUGH_SERVER_MEMORY), compares
+// Opens both files (retrying on LLErrNoMemory), compares
 // their sizes, then streams them through fixed-size buffers comparing
 // contents:
 //   - non-verbose: memcmp() each buffer pair and stop at the first
@@ -633,7 +633,7 @@ LLCmp::CompareResult LLCmp::CompareDataBinary(
     {
         f1 = CreateFile(filePath1, GENERIC_READ, SHARE_ALL, 0,
                 OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
-        if (f1.NotValid() && GetLastError() == ERROR_NOT_ENOUGH_SERVER_MEMORY)
+        if (f1.NotValid() && LLError::Last() == LLErrNoMemory)
             Sleep(1000 * retry);
         else
             break;;
@@ -641,7 +641,7 @@ LLCmp::CompareResult LLCmp::CompareDataBinary(
 
     if (f1.NotValid())
     {
-        LLMsg::PresentError(GetLastError(), "Open failed,", filePath1);
+        LLMsg::PresentError(LLError::Last(), "Open failed,", filePath1);
         return eCmpErr;
     }
 
@@ -650,7 +650,7 @@ LLCmp::CompareResult LLCmp::CompareDataBinary(
     {
         f2 = CreateFile(filePath2, GENERIC_READ, SHARE_ALL, 0,
                 OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
-        if (f2.NotValid() && GetLastError() == ERROR_NOT_ENOUGH_SERVER_MEMORY)
+        if (f2.NotValid() && LLError::Last() == LLErrNoMemory)
             Sleep(1000 * retry);
         else
             break;
@@ -658,7 +658,7 @@ LLCmp::CompareResult LLCmp::CompareDataBinary(
 
     if (f2.NotValid())
     {
-        LLMsg::PresentError(GetLastError(), "Open failed,", filePath2);
+        LLMsg::PresentError(LLError::Last(), "Open failed,", filePath2);
         // CloseHandle(f1);
         return eCmpErr;
     }

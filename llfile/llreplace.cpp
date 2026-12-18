@@ -1004,7 +1004,7 @@ unsigned LLReplace::FindGrep()
                 }
                 else
                 {
-                    LLMsg::PresentError(GetLastError(), "Open failed,", m_srcPath);
+                    LLMsg::PresentError(LLError::Last(), "Open failed,", m_srcPath);
                 }
             }
         }
@@ -1406,7 +1406,7 @@ unsigned LLReplace::FindReplace(const LLFindData* pFileData)
 					}
 					else
 					{
-						LLMsg::PresentError(GetLastError(), "Open failed,", m_srcPath);
+						LLMsg::PresentError(LLError::Last(), "Open failed,", m_srcPath);
 					}
 				} while (didReplace && m_grepOpt.repeatReplace);
             }
@@ -1432,7 +1432,7 @@ bool LLReplace::BackupAndRenameFile()
         int error = rename(m_srcPath, (m_srcPath + ".bak").c_str());
         if (error != 0) 
         {
-            LLMsg::PresentError(GetLastError(), "Failed to make backup\n", m_srcPath);
+            LLMsg::PresentError(LLError::Last(), "Failed to make backup\n", m_srcPath);
             RemoveTmpFile();
             return false;
         }
@@ -1443,7 +1443,7 @@ bool LLReplace::BackupAndRenameFile()
         // int error = renameFiles(m_tmpOutFilename.c_str(), m_srcPath.c_str());
         if (0 == MoveFileEx(m_tmpOutFilename.c_str(), m_srcPath.c_str(), MOVEFILE_COPY_ALLOWED | MOVEFILE_REPLACE_EXISTING))
         {
-            DWORD lastError = GetLastError();
+            LLErr lastError = LLError::Last();
             LLMsg::PresentError(lastError, "Renaming tmp failed\n", m_srcPath);
             RemoveTmpFile();
             return false;

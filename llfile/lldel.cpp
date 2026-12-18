@@ -292,7 +292,7 @@ static int reportProcessOpenFile(const char* filePath) {
     // Create a Restart Manager session
     DWORD dwReason;
 
-    if (RmStartSession(&sessionHandle, 0, NULL) != ERROR_SUCCESS) {
+    if (RmStartSession(&sessionHandle, 0, NULL) != LLErrNone) {
         std::cerr << "Failed to start Restart Manager session." << std::endl;
         return 1;
     }
@@ -300,7 +300,7 @@ static int reportProcessOpenFile(const char* filePath) {
     // Register the file with the session
     PCWSTR pszFile = L"C:\\path\\to\\your\\file.txt";
     // pszFile = filePath.c_str();
-    if (RmRegisterResources(sessionHandle, 1, &pszFile, 0, NULL, 0, NULL) != ERROR_SUCCESS) {
+    if (RmRegisterResources(sessionHandle, 1, &pszFile, 0, NULL, 0, NULL) != LLErrNone) {
         std::cerr << "Failed to register resource." << std::endl;
         RmEndSession(sessionHandle);
         return 1;
@@ -311,7 +311,7 @@ static int reportProcessOpenFile(const char* filePath) {
     UINT nProcesses = 10;
 
     // Get the processes that have the file open
-    if (RmGetList(sessionHandle, &nProcInfoNeeded, &nProcesses, rmUniqueProcess, &dwReason) != ERROR_SUCCESS) {
+    if (RmGetList(sessionHandle, &nProcInfoNeeded, &nProcesses, rmUniqueProcess, &dwReason) != LLErrNone) {
         std::cerr << "Failed to get process list." << std::endl;
         RmEndSession(sessionHandle);
         return 1;
@@ -433,16 +433,16 @@ int LLDel::ProcessEntry(
                     if (depth < 0 || m_dirScan.m_recurse == false)
                     {
                         rmErr = _doserrno;
-                        DWORD werr = GetLastError();
+                        LLErr werr = LLError::Last();
 
                         if (rmErr == EIO)
                         {
                             LLSec::TakeOwnership(m_srcPath);
                             rmErr = LLSup::RemoveDirectory(m_srcPath, m_undo);
                             rmErr = _doserrno;
-                            werr = GetLastError();
+                            werr = LLError::Last();
                         }
-                        else if (werr == ERROR_SHARING_VIOLATION)
+                        else if (werr == LLErrSharingViolation)
                         {
                             if (0 != MoveFileEx(m_srcPath, NULL, MOVEFILE_DELAY_UNTIL_REBOOT))
                             {
@@ -483,7 +483,7 @@ int LLDel::ProcessEntry(
                 if ((rmErr = LLSup::RemoveFile(m_srcPath, m_undo, m_overWrite)) != 0)
                 {
                     rmErr = _doserrno;
-                    DWORD werr = GetLastError();
+                    LLErr werr = LLError::Last();
 
                     if (rmErr == ESRCH)
                     {
@@ -507,7 +507,7 @@ int LLDel::ProcessEntry(
 
                         if (m_echo)
                         {
-                            std::string errmsg = LLMsg::GetErrorMsg(GetLastError());
+                            std::string errmsg = LLMsg::GetErrorMsg(LLError::Last());
 
                             char errBuf[LL_MAX_PATH];
                             LLStrError(errBuf, sizeof(errBuf), _doserrno);

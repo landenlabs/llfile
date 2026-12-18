@@ -331,7 +331,7 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
         // No files found
         // if (depth == 0)
         // {
-            LLMsg::PresentError(GetLastError(), "Failed to open directory, ", m_dir);
+            LLMsg::PresentError(LLError::Last(), "Failed to open directory, ", m_dir);
         // }
         return 0;
     }
@@ -406,8 +406,8 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
     // Close directory before calling callback incase client wants to delete dir.
     FindClose(hSearch);
 
-    DWORD err = GetLastError();
-    if (err != ERROR_NO_MORE_FILES && !m_abort)
+    LLErr err = LLError::Last();
+    if (err != LLErrNoMoreFiles && !m_abort)
     {
         LLMsg::PresentError(err, "DirScan ", "\n");
     }
@@ -499,7 +499,7 @@ void DirectoryScan::Init(
         //    \dir1\*     =>  \dir1\*
         //    \d*\dir2    =>  \d*\dir2  (users should avoid this and pass /d*/dir2/*)
         DWORD attr = GetFileAttributes(pPathPat);
-        DWORD err = GetLastError();
+        LLErr err = LLError::Last();
         if ((attr == INVALID_FILE_ATTRIBUTES && pPathPat[strcspn(pPathPat, "*?")] == '\0')
             ||
             (attr != INVALID_FILE_ATTRIBUTES && (attr & FILE_ATTRIBUTE_DIRECTORY) != 0))

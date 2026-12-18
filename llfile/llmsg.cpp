@@ -224,49 +224,19 @@ void PresentMseconds(DWORD mseconds)
 // ------------------------------------------------------------------------------------------------
 // Convert windows error number to error message.
 
-std::string GetErrorMsg(DWORD error)
+std::string GetErrorMsg(LLErr error)
 {
-    std::string errMsg;
-    if (error != 0)
-    {
-        LPTSTR pszMessage = NULL;
-        DWORD len = FormatMessage(
-            FORMAT_MESSAGE_ALLOCATE_BUFFER |
-            FORMAT_MESSAGE_FROM_SYSTEM |
-            FORMAT_MESSAGE_IGNORE_INSERTS,
-            NULL,
-            error,
-            MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT),
-            (LPTSTR)&pszMessage,
-            0, NULL );
-
-        if (len == 0 || pszMessage == NULL)
-        {
-            // Unknown error number: pszMessage was used uninitialized.
-            errMsg = "Error " + std::to_string(error);
-        }
-        else
-        {
-            errMsg = pszMessage;
-            LocalFree(pszMessage);
-        }
-        // Trim at the first line break; resize(npos) threw when there was no '\r'.
-        size_t eolPos = errMsg.find_first_of("\r\n");
-        if (eolPos != std::string::npos)
-            errMsg.resize(eolPos);
-        errMsg.append(" ");
-    }
-    return errMsg;
+    return LLError::Message(error);
 }
 
 // ------------------------------------------------------------------------------------------------
 std::string GetLastErrorMsg()
 {
-    return GetErrorMsg(GetLastError());
+    return GetErrorMsg(LLError::Last());
 }
 
 //-----------------------------------------------------------------------------
-void PresentError(DWORD error,
+void PresentError(LLErr error,
     const char* frontMsg,
     const char* tailMsg,
     const char* eol)

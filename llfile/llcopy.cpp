@@ -537,15 +537,15 @@ int LLCopy::ProcessEntry(
                         ErrorMsg() << "Failed to copy " << m_srcPath  << " to " << m_dstPath << std::endl;
                     }
 
-                    DWORD error = GetLastError();
-                    if (error == ERROR_NOT_ENOUGH_SERVER_MEMORY && retry+1 < sMaxRetry)
+                    LLErr error = LLError::Last();
+                    if (error == LLErrNoMemory && retry+1 < sMaxRetry)
                     {
                         LLMsg::Out() << retry << "\r";
                         Sleep(1000 * retry);
                         continue;
                     }
 
-                    if (error == ERROR_PATH_NOT_FOUND && retry == 0)
+                    if (error == LLErrPathNotFound && retry == 0)
                     {
                         // Create all but last, which is the file.
                         if (LLSup::CreateDirectories(m_dstPath, 1, true))

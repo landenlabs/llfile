@@ -1319,7 +1319,7 @@ DWORD WINAPI MonitorDirThread(void* data)
 
         if (hDir.NotValid())
         {
-            err = GetLastError();
+            err = LLError::Last();
             LLMsg::Out() << "Failed to monitor directory:" << dir << ", error=" << err << std::endl;
             return sMinus1;
         }
@@ -1419,10 +1419,10 @@ DWORD WINAPI MonitorDirThread(void* data)
             ClearMemory(Buffer, sizeof(Buffer));
         }
 
-        err = GetLastError();
+        err = LLError::Last();
         // CloseHandle(hDir);
 
-        if (err == ERROR_INVALID_PARAMETER)
+        if (err == LLErrInvalidParameter)
         {
             LLMsg::Out() << "Error: Invalid parameter\n";
         }
@@ -1467,7 +1467,7 @@ void LLDir::WatchDir(int argc, const char* pDirs[])
     // sMonitorDirAbort = true;
     DWORD status = WaitForMultipleObjects(argc, pThread, true, INFINITE);
     if ( !m_quiet)
-        LLMsg::Out() << "erron=" << errno << " LastError=" << GetLastError() << " status=" << status << std::endl;
+        LLMsg::Out() << "erron=" << errno << " LastError=" << LLError::Last() << " status=" << status << std::endl;
 
     for (int argIdx = 0; argIdx < argc; argIdx++)
         CloseHandle(pThread[argIdx]);
@@ -1919,8 +1919,8 @@ int LLDir::ProcessEntry(
             {
                 PACL dacl = NULL;
                 PSECURITY_DESCRIPTOR pSecurityDesc = NULL;
-                // const DWORD ERROR_SUCCESS = 0;
-                if (ERROR_SUCCESS ==
+                // const DWORD LLErrNone = 0;
+                if (LLErrNone ==
                     GetSecurityInfo(fileHnd, SE_FILE_OBJECT, DACL_SECURITY_INFORMATION, NULL, NULL, &dacl, NULL, &pSecurityDesc))
                 {
                     ACCESS_MASK access;
@@ -1930,7 +1930,7 @@ int LLDir::ProcessEntry(
                     tr.TrusteeType = TRUSTEE_IS_USER;
                     tr.ptstrName = (char*)"CURRENT_USER";
 
-                    if (ERROR_SUCCESS ==
+                    if (LLErrNone ==
                         GetEffectiveRightsFromAcl(dacl, &tr, &access))
                     {
                         std::string msg;

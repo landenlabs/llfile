@@ -469,7 +469,7 @@ int main(int argc, const char* argv[])
     catch (...)
     {
         ErrorMsg() << "Program threw exception "
-            << ", last error code=" << GetLastError()
+            << ", last error code=" << LLError::Last()
             << std::endl;
     }
 

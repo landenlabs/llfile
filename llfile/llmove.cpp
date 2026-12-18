@@ -315,7 +315,7 @@ int LLMove::ProcessEntry(
     // Populate m_dstPath, replace #n and *n patterns.
     //   If pFileData is not a directory then m_dstPath only contains pDstDir part.
     if (!MakeDstPathEx(m_toDir, pFileData, m_pPattern, createDir)) {
-        DWORD error = GetLastError();
+        LLErr error = LLError::Last();
         if (error != 0 && error != 183) { // file exit
             ErrorMsg() << "Failed to create directory:("
                 << error
@@ -463,22 +463,22 @@ int LLMove::ProcessEntry(
                     moveFlags |= MOVEFILE_REPLACE_EXISTING;
                 if (MoveFileEx(m_srcPath, m_dstPath, moveFlags) == 0)
                 {
-                    DWORD error = GetLastError();
+                    LLErr error = LLError::Last();
 
-                    if (error == ERROR_NOT_ENOUGH_SERVER_MEMORY && retry+1 < sMaxRetry)
+                    if (error == LLErrNoMemory && retry+1 < sMaxRetry)
                     {
                         Sleep(1000 * 1);
                         continue;
                     }
 
-                    if (error == ERROR_PATH_NOT_FOUND && retry == 0)
+                    if (error == LLErrPathNotFound && retry == 0)
                     {
                         // Create all but last, which is the file.
                         LLSup::CreateDirectories(m_dstPath, 1, true);
                         continue;
                     }
 
-                    if (error == ERROR_ACCESS_DENIED && retry == 0) {
+                    if (error == LLErrAccessDenied && retry == 0) {
 
                     }
 

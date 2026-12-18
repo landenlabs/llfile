@@ -425,7 +425,7 @@ int LLExec::ProcessEntry(
 				}
 				else
 				{
-					DWORD error = GetLastError();
+					LLErr error = LLError::Last();
 					if (error)
 					{
 						std::string errMsg;

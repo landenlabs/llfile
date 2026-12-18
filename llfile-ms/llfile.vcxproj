@@ -223,6 +223,7 @@
     <ClCompile Include="..\llfile\lldirSort.cpp" />
     <ClCompile Include="..\llfile\llexec.cpp" />
     <ClCompile Include="..\llfile\llfile.cpp" />
+    <ClCompile Include="..\llfile\platform\llerror.cpp" />
     <ClCompile Include="..\llfile\llfind.cpp" />
     <ClCompile Include="..\llfile\llinfo.cpp" />
     <ClCompile Include="..\llfile\llmove.cpp" />
@@ -255,6 +256,7 @@
     <ClInclude Include="..\llfile\llmsg.h" />
     <ClInclude Include="..\llfile\llpath.h" />
     <ClInclude Include="..\llfile\llplatform.h" />
+    <ClInclude Include="..\llfile\platform\llerror.h" />
     <ClInclude Include="..\llfile\llreplace.h" />
     <ClInclude Include="..\llfile\llsize.h" />
     <ClInclude Include="..\llfile\llstring.h" />

@@ -489,7 +489,7 @@ bool RunCommand(const char* command, DWORD* pExitCode, int waitMsec)
         CloseHandle(pi.hThread);
         if (pExitCode)
             *pExitCode = WAIT_TIMEOUT;
-        SetLastError(ERROR_TIMEOUT);
+        LLError::SetLast(LLErrTimeout);
         return false;
     }
 
@@ -682,7 +682,7 @@ void ChangeAttributes(const lstring& srcPath, const std::set<char>& chattr) {
             break;
         }
         if (0 == SetFileAttributes(srcPath, attributes)) {
-            LLMsg::PresentError(GetLastError(), "Open failed,", srcPath);
+            LLMsg::PresentError(LLError::Last(), "Open failed,", srcPath);
         }
    }
 }
@@ -1572,7 +1572,7 @@ int RemoveFile(const char* filePath, bool DelToRecycleBin, bool secureRemove)
         */
 
         // rmErr = _doserrno;
-        // DWORD werr = GetLastError();
+        // LLErr werr = LLError::Last();
         return error;
     }
 }
@@ -1642,8 +1642,8 @@ bool CreateDirectories(const char* directories, int nDirs, bool doIt)
     int backCnt = 0;
     while (CreateDirectory(ourDir, NULL) == 0)
     {
-        error = GetLastError();
-        if (error == ERROR_ALREADY_EXISTS)
+        error = LLError::Last();
+        if (error == LLErrAlreadyExists)
             break;
 
         char* pSlash = LLPath::FindLastDirChr(ourDir);
@@ -1655,8 +1655,8 @@ bool CreateDirectories(const char* directories, int nDirs, bool doIt)
     }
 
 #if 0
-    error = GetLastError();
-    if (error == 0 || error == ERROR_NO_MORE_FILES)
+    error = LLError::Last();
+    if (error == 0 || error == LLErrNoMoreFiles)
         LLMsg::Out() << "MkDir " << ourDir << std::endl;
 #endif
 
@@ -1664,7 +1664,7 @@ bool CreateDirectories(const char* directories, int nDirs, bool doIt)
     {
         *strchr(ourDir, '\0') = LLPath::sDirChr();
         if (CreateDirectory(ourDir, NULL) == 0)
-            LLMsg::PresentError(GetLastError(), "MkDir ", ourDir);
+            LLMsg::PresentError(LLError::Last(), "MkDir ", ourDir);
         else
             madeDir = true;
     }
@@ -1800,7 +1800,7 @@ int CopyDirTreeCb(void * pData, const char* pDir, const LLFindData * pFileData, 
             if (CopyFileEx(srcFile, dstFile, (LPPROGRESS_ROUTINE) &ProgressCb, pCopyData,
                 &cancel, flags) == 0)
             {
-                DWORD error = GetLastError();
+                LLErr error = LLError::Last();
                 if (error)
                 {
                     std::string errMsg;
@@ -1883,7 +1883,7 @@ DWORD AppendFile(
 		NULL);                    // no attr. template
 
 	if (hFile.NotValid())
-		return GetLastError();
+		return LLError::Last();
 
 	if (strcmp(dstFile, "-") == 0)
 		hAppend = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -1897,7 +1897,7 @@ DWORD AppendFile(
 			NULL);                    // no attr. template
 
 	if (hAppend.NotValid())
-		return GetLastError();
+		return LLError::Last();
 
 	// Append the first file to the end of the second file.
 	// Lock the second file to prevent another process from
@@ -1950,7 +1950,7 @@ DWORD CopyFollowFile(
 			NULL);						// no attr. template
 
 	if (hFile.NotValid())
-		return GetLastError();
+		return LLError::Last();
 
 	if (strcmp(dstFile, "-") == 0)
 		hAppend = GetStdHandle(STD_OUTPUT_HANDLE);
@@ -1964,7 +1964,7 @@ DWORD CopyFollowFile(
 			NULL);						// no attr. template
 
 	if (hAppend.NotValid())
-		return GetLastError();
+		return LLError::Last();
 
 	liSrcSize.LowPart = GetFileSize(hFile, (DWORD*)&liSrcSize.HighPart);
 
@@ -2030,7 +2030,7 @@ DWORD OverWriteFile(
         NULL);                    // no attr. template				 
 
     if (hOverWrite.NotValid())
-        return GetLastError();
+        return LLError::Last();
 
     liSrcSize.LowPart = GetFileSize(hOverWrite, (DWORD*)&liSrcSize.HighPart);
 
