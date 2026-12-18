@@ -398,16 +398,14 @@ int main(int argc, const char* argv[])
                 _splitpath(argv[0], nullptr, dir, nullptr, nullptr);
                 SetCurrentDirectory(dir);
 
+                // std::string: argv[0] is a full path and overflowed the old char[120].
                 const char* installArgs[2];
-                char srcFile[120];
-                char dstAlias[20];
+                std::string srcFile = argv[0];
+                std::string dstAlias;
+                if (strchr(srcFile.c_str(), '.') == nullptr)
+                    srcFile += ".exe";
 
-                strcpy(srcFile, argv[0]);
-                if (strchr(srcFile, '.') == nullptr)
-                    strcat(srcFile, ".exe");
-
-                installArgs[0] = srcFile;
-                installArgs[1] = dstAlias;
+                installArgs[0] = srcFile.c_str();
                 exitStatus = 0;
 
                 for (CmdAlias* pCmdAlias = sCmdAlias;
@@ -415,7 +413,8 @@ int main(int argc, const char* argv[])
                     pCmdAlias->cmd != eNone;
                     pCmdAlias++)
                 {
-                    strcat(strcpy(dstAlias, pCmdAlias->name), ".exe");
+                    dstAlias = std::string(pCmdAlias->name) + ".exe";
+                    installArgs[1] = dstAlias.c_str();
                     // Hardlink llfile.exe to <alias>.exe
 
                     LLMsg::Out() << "llfile -xm -fOL " <<  installArgs[0] << " " <<  installArgs[1] << std::endl;
@@ -428,20 +427,18 @@ int main(int argc, const char* argv[])
             {
                 char dir[_MAX_DIR];
                 if (passArgc == 1)
-                    strcpy(dir, passArgv[0]);
+                    strncpy_s(dir, ARRAYSIZE(dir), passArgv[0], _TRUNCATE);
                 else 
                     _splitpath(argv[0], nullptr, dir, nullptr, nullptr);
                 SetCurrentDirectory(dir);
 
+                // std::string: argv[0] is a full path and overflowed the old char[120].
                 const char* installArgs[2];
-                char srcFile[120];
-                char dstAlias[20];
+                std::string srcFile = argv[0];
+                std::string dstAlias;
+                if (strchr(srcFile.c_str(), '.') == nullptr)
+                    srcFile += ".exe";
 
-                strcpy(srcFile, argv[0]);
-                if (strchr(srcFile, '.') == nullptr)
-                    strcat(srcFile, ".exe");
-
-                installArgs[0] = dstAlias;
                 exitStatus = 0;
 
                 std::cerr << "Redirect output into a batch file and run to uninstall LLFile suite\n";
@@ -451,7 +448,8 @@ int main(int argc, const char* argv[])
                     pCmdAlias->cmd != eNone;
                     pCmdAlias++)
                 {
-                    strcat(strcpy(dstAlias, pCmdAlias->name), ".exe");
+                    dstAlias = std::string(pCmdAlias->name) + ".exe";
+                    installArgs[0] = dstAlias.c_str();
                     // Hardlink llfile.exe to <alias>.exe
 
                     // LLMsg::Out() << "llfile -xr -f " << installArgs[0] << std::endl;
