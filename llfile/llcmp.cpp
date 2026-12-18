@@ -178,10 +178,8 @@ static const char* DisplayMD4Hash(const char* filePath)
     //
     //  \\?\ just bypasses file path processing in the user-mode runtime library, on full path
     // 
-    Handle fHnd = CreateFile(filePath, GENERIC_READ, SHARE_ALL, 0,
-            OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN | FILE_FLAG_POSIX_SEMANTICS, 0);
-
-    if (fHnd.NotValid()) {
+    LLFile fHnd;
+    if (!fHnd.Open(filePath, LLFile::eRead, LLFile::eSequential | LLFile::ePosixNames)) {
         LLErr err = LLError::Last();   // LLErrInvalidName
         ErrorMsg() << "Error: " << LLMsg::GetLastErrorMsg() << " on file:" << filePath << std::endl;
 #if 0
@@ -203,9 +201,9 @@ static const char* DisplayMD4Hash(const char* filePath)
     md5_init(&state);
 
     DWORD totSize = 0;
-    DWORD rlen=sBufSize;
-    while (rlen == sBufSize && 
-        ReadFile(fHnd, buffer, sBufSize, &rlen, 0) != 0)
+    size_t rlen=sBufSize;
+    while (rlen == sBufSize &&
+        fHnd.Read(buffer, sBufSize, rlen))
     {
         md5_append(&state, (const md5_byte_t *)buffer, rlen);
         totSize += rlen;
@@ -585,16 +583,13 @@ int LLCmp::Run(const char* cmdOpts, int argc, const char* pDirs[])
 }
 
 // ---------------------------------------------------------------------------
-static bool GetFileSizeLL(Handle& hnd, LONGLONG& fileSizeLL)
+static bool GetFileSizeLL(const LLFile& file, LONGLONG& fileSizeLL)
 {
-    LARGE_INTEGER fileSizeLI;
-    if (GetFileSizeEx(hnd, &fileSizeLI))
-    {
-        fileSizeLL = fileSizeLI.QuadPart;
-        return true;
-    }
-
-    return false;
+    int64_t size;
+    if (!file.Size(size))
+        return false;
+    fileSizeLL = size;
+    return true;
 }
 
 // ---------------------------------------------------------------------------
@@ -627,36 +622,32 @@ LLCmp::CompareResult LLCmp::CompareDataBinary(
         return eCmpEqual;   // Can only compare files, return as if identical.
 
     const unsigned sMaxRetry = 10;
-    Handle f1;
+    LLFile f1;
 
     for (unsigned retry = 0; retry != sMaxRetry; retry++)
     {
-        f1 = CreateFile(filePath1, GENERIC_READ, SHARE_ALL, 0,
-                OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
-        if (f1.NotValid() && LLError::Last() == LLErrNoMemory)
+        if (!f1.Open(filePath1, LLFile::eRead, LLFile::eSequential) && LLError::Last() == LLErrNoMemory)
             LLTime::SleepMsec(1000 * retry);
         else
             break;;
     }
 
-    if (f1.NotValid())
+    if (!f1.IsOpen())
     {
         LLMsg::PresentError(LLError::Last(), "Open failed,", filePath1);
         return eCmpErr;
     }
 
-    Handle f2;
+    LLFile f2;
     for (unsigned retry = 0; retry != sMaxRetry; retry++)
     {
-        f2 = CreateFile(filePath2, GENERIC_READ, SHARE_ALL, 0,
-                OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
-        if (f2.NotValid() && LLError::Last() == LLErrNoMemory)
+        if (!f2.Open(filePath2, LLFile::eRead, LLFile::eSequential) && LLError::Last() == LLErrNoMemory)
             LLTime::SleepMsec(1000 * retry);
         else
             break;
     }
 
-    if (f2.NotValid())
+    if (!f2.IsOpen())
     {
         LLMsg::PresentError(LLError::Last(), "Open failed,", filePath2);
         // CloseHandle(f1);
@@ -696,22 +687,19 @@ LLCmp::CompareResult LLCmp::CompareDataBinary(
         const uint sBufSize = 4096*16;
         Byte buffer1[sBufSize];
         Byte buffer2[sBufSize];
-        DWORD rlen1=0, rlen2=0;
+        size_t rlen1=0, rlen2=0;
 
         if (m_offset != 0)
         {
-            DWORD moved = 0;
-            LARGE_INTEGER fileOffset;
-            fileOffset.QuadPart = m_offset;
-            SetFilePointer(f1, fileOffset.LowPart, &fileOffset.HighPart, moved);
-            SetFilePointer(f2, fileOffset.LowPart, &fileOffset.HighPart, moved);
+            f1.Seek(m_offset);
+            f2.Seek(m_offset);
         }
 
         LONGLONG filePos = m_offset;
         while (
             (compareInfo.diffCnt == 0 || m_verbose) &&
-            ReadFile(f1, buffer1, sizeof(buffer1), &rlen1, 0) != 0 &&
-            ReadFile(f2, buffer2, sizeof(buffer2), &rlen2, 0) != 0 &&
+            f1.Read(buffer1, sizeof(buffer1), rlen1) &&
+            f2.Read(buffer2, sizeof(buffer2), rlen2) &&
             rlen1 == rlen2 &&
             rlen1 != 0)
         {

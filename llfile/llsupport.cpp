@@ -1697,48 +1697,27 @@ DWORD AppendFile(
 		BOOL* pCancel,
 		DWORD flags)
 {
-	Handle hFile;
-	Handle hAppend;
-	DWORD  dwBytesRead, dwBytesWritten, dwPos;
+	LLFile srcFile_;
+	LLFile appendFile;
+	size_t dwBytesRead, dwBytesWritten;
 	BYTE   buff[4096];
 
-	hFile = CreateFile(srcFile, // open One.txt
-		GENERIC_READ,             // open for reading
-		FILE_SHARE_READ | FILE_SHARE_WRITE,   // allow sharing
-		NULL,                     // no security
-		OPEN_EXISTING,            // existing file only
-		FILE_ATTRIBUTE_NORMAL,    // normal file
-		NULL);                    // no attr. template
-
-	if (hFile.NotValid())
+	if (!srcFile_.Open(srcFile, LLFile::eRead))
 		return LLError::Last();
 
+	// "-" is stdout (no longer closed when done).
 	if (strcmp(dstFile, "-") == 0)
-		hAppend = GetStdHandle(STD_OUTPUT_HANDLE);
+		appendFile.OpenStdOut();
 	else
-		hAppend = CreateFile(dstFile, // open Two.txt
-			FILE_APPEND_DATA,         // open for writing
-			FILE_SHARE_READ,          // allow multiple readers
-			NULL,                     // no security
-			OPEN_ALWAYS,              // open or create
-			FILE_ATTRIBUTE_NORMAL,    // normal file
-			NULL);                    // no attr. template
+		appendFile.Open(dstFile, LLFile::eAppend);    // writes always go to the end
 
-	if (hAppend.NotValid())
+	if (!appendFile.IsOpen())
 		return LLError::Last();
 
-	// Append the first file to the end of the second file.
-	// Lock the second file to prevent another process from
-	// accessing it while writing to it. Unlock the
-	// file when writing is complete.
-
-	while (ReadFile(hFile, buff, sizeof(buff), &dwBytesRead, NULL)
+	while (srcFile_.Read(buff, sizeof(buff), dwBytesRead)
 		&& dwBytesRead > 0)
 	{
-		dwPos = SetFilePointer(hAppend, 0, NULL, FILE_END);
-		// LockFile(hAppend, dwPos, 0, dwBytesRead, 0);
-		WriteFile(hAppend, buff, dwBytesRead, &dwBytesWritten, NULL);
-		// UnlockFile(hAppend, dwPos, 0, dwBytesRead, 0);
+		appendFile.Write(buff, dwBytesRead, dwBytesWritten);
 	}
 
 	return 0;
@@ -1755,9 +1734,9 @@ DWORD CopyFollowFile(
 	BOOL* pCancel,
 	DWORD flags)
 {
-	Handle hFile;
-	Handle hAppend;
-	DWORD  dwBytesRead, dwBytesWritten;
+	LLFile srcFile_;
+	LLFile appendFile;
+	size_t dwBytesRead, dwBytesWritten;
 	BYTE   buff[4096];
 	LARGE_INTEGER liWritten;
 	LARGE_INTEGER liZero;
@@ -1766,35 +1745,27 @@ DWORD CopyFollowFile(
 	liWritten.QuadPart = liZero.QuadPart = 0;
 
 	*pCancel = FALSE;
+	// "-" is stdin / stdout. (stdin used to be stored in the destination
+	// handle, so appending from stdin always failed.)
 	if (strcmp(srcFile, "-") == 0)
-		hAppend = GetStdHandle(STD_INPUT_HANDLE);
+		srcFile_.OpenStdIn();
 	else
-		hFile = CreateFile(srcFile,		// open One.txt
-			GENERIC_READ,				// open for reading
-			FILE_SHARE_READ | FILE_SHARE_WRITE, 
-			NULL,						// no security
-			OPEN_EXISTING,				// existing file only
-			FILE_ATTRIBUTE_NORMAL,		// normal file
-			NULL);						// no attr. template
+		srcFile_.Open(srcFile, LLFile::eRead);
 
-	if (hFile.NotValid())
+	if (!srcFile_.IsOpen())
 		return LLError::Last();
 
 	if (strcmp(dstFile, "-") == 0)
-		hAppend = GetStdHandle(STD_OUTPUT_HANDLE);
+		appendFile.OpenStdOut();
 	else
-		hAppend = CreateFile(dstFile,	// open Two.txt
-			FILE_APPEND_DATA,			// open for writing
-			FILE_SHARE_READ,			// allow multiple readers
-			NULL,						// no security
-			OPEN_ALWAYS,				// open or create
-			FILE_ATTRIBUTE_NORMAL,		// normal file
-			NULL);						// no attr. template
+		appendFile.Open(dstFile, LLFile::eAppend);
 
-	if (hAppend.NotValid())
+	if (!appendFile.IsOpen())
 		return LLError::Last();
 
-	liSrcSize.LowPart = GetFileSize(hFile, (DWORD*)&liSrcSize.HighPart);
+	int64_t srcSize = 0;
+	srcFile_.Size(srcSize);
+	liSrcSize.QuadPart = srcSize;
 
 	const unsigned sProgressPeriodCnt = 50;
 	unsigned progressPeriodCnt = sProgressPeriodCnt;
@@ -1805,21 +1776,18 @@ DWORD CopyFollowFile(
 		// accessing it while writing to it. Unlock the
 		// file when writing is complete.
 
-		while (ReadFile(hFile, buff, sizeof(buff), &dwBytesRead, NULL)
+		while (srcFile_.Read(buff, sizeof(buff), dwBytesRead)
 			&& dwBytesRead > 0)
 		{
-			// dwPos = SetFilePointer(hAppend, 0, NULL, FILE_END);
-			// LockFile(hAppend, dwPos, 0, dwBytesRead, 0);
-			WriteFile(hAppend, buff, dwBytesRead, &dwBytesWritten, NULL);
+			appendFile.Write(buff, dwBytesRead, dwBytesWritten);
 			liWritten.QuadPart += dwBytesWritten;
-			// UnlockFile(hAppend, dwPos, 0, dwBytesRead, 0);
 		}
 
 		LLTime::SleepMsec(100);
 		if (--progressPeriodCnt == 0 && pProgreeCb != NULL)
 		{
 			progressPeriodCnt = sProgressPeriodCnt;
-			pProgreeCb(liSrcSize, liWritten, liSrcSize, liWritten, 0, 0, hFile, hAppend, pData);
+			pProgreeCb(liSrcSize, liWritten, liSrcSize, liWritten, 0, 0, srcFile_.Native(), appendFile.Native(), pData);
 		}
 	}
 	return 0;
@@ -1834,8 +1802,8 @@ DWORD OverWriteFile(
     BOOL* pCancel,                  // nullable
     DWORD flags)                    // not currently used
 {
-    Handle hOverWrite;
-    DWORD  dwBytesRead, dwBytesWritten;
+    LLFile overWrite;
+    size_t dwBytesRead, dwBytesWritten;
     BYTE   buff[4096];
     LARGE_INTEGER liWritten;
     LARGE_INTEGER liZero;
@@ -1849,18 +1817,12 @@ DWORD OverWriteFile(
 
     *pCancel = FALSE;
 
-    hOverWrite = CreateFile(dstFile,	 
-        GENERIC_WRITE,             // open for writing
-        FILE_SHARE_READ | FILE_SHARE_WRITE,   // do not share
-        NULL,                     // no security
-        OPEN_EXISTING,            // existing file only
-        FILE_ATTRIBUTE_NORMAL,    // normal file  TODO - get original attributes. 
-        NULL);                    // no attr. template				 
-
-    if (hOverWrite.NotValid())
+    if (!overWrite.Open(dstFile, LLFile::eWriteExisting))
         return LLError::Last();
 
-    liSrcSize.LowPart = GetFileSize(hOverWrite, (DWORD*)&liSrcSize.HighPart);
+    int64_t dstSize = 0;
+    overWrite.Size(dstSize);
+    liSrcSize.QuadPart = dstSize;
 
     const unsigned sProgressPeriodCnt = 50;
     unsigned progressPeriodCnt = sProgressPeriodCnt;
@@ -1869,15 +1831,15 @@ DWORD OverWriteFile(
     {
         if (liWritten.QuadPart < liSrcSize.QuadPart)
         {
-            dwBytesRead = min(liSrcSize.QuadPart - liWritten.QuadPart, sizeof(buff));
-            WriteFile(hOverWrite, buff, dwBytesRead, &dwBytesWritten, NULL);
+            dwBytesRead = (size_t)min(liSrcSize.QuadPart - liWritten.QuadPart, (LONGLONG)sizeof(buff));
+            overWrite.Write(buff, dwBytesRead, dwBytesWritten);
             liWritten.QuadPart += dwBytesWritten;
         }
 
         if (--progressPeriodCnt == 0 && pProgreeCb != NULL)
         {
             progressPeriodCnt = sProgressPeriodCnt;
-            pProgreeCb(liSrcSize, liWritten, liSrcSize, liWritten, 0, 0, NULL, hOverWrite, pData);
+            pProgreeCb(liSrcSize, liWritten, liSrcSize, liWritten, 0, 0, NULL, overWrite.Native(), pData);
         }
     }
     return 0;

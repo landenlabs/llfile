@@ -58,3 +58,48 @@ namespace LLFs
     // Delete a file.
     bool Delete(const char* path);
 }
+
+// ---------------------------------------------------------------------------
+// Unbuffered file for raw reads and writes (compare, append, overwrite).
+// Windows: CreateFile / ReadFile / WriteFile / SetFilePointerEx / GetFileSizeEx.
+class LLFile
+{
+public:
+    enum Mode
+    {
+        eRead,              // existing file, read only, others may read/write/delete
+        eAppend,            // open or create, every write goes to the end
+        eWriteExisting      // existing file, write from the start
+    };
+    enum Hint { eNoHint = 0, eSequential = 1, ePosixNames = 2 };
+
+    LLFile() = default;
+    ~LLFile() { Close(); }
+    LLFile(const LLFile&) = delete;
+    LLFile& operator=(const LLFile&) = delete;
+
+    // Returns false (see LLError::Last) on failure.
+    bool Open(const char* path, Mode mode, unsigned hints = eNoHint);
+    // Use stdin / stdout; not closed by Close().
+    void OpenStdIn();
+    void OpenStdOut();
+
+    bool IsOpen() const;
+    void Close();
+
+    // readLen 0 at end of file.
+    bool Read(void* buf, size_t len, size_t& readLen);
+    bool Write(const void* buf, size_t len, size_t& writtenLen);
+    // Move to absolute position.
+    bool Seek(int64_t pos);
+    bool Size(int64_t& size) const;
+
+    // Native handle for Windows-only callers (progress callbacks).
+    LLHandle Native() const;
+
+private:
+#ifdef HAVE_WIN
+    HANDLE m_hnd = INVALID_HANDLE_VALUE;
+#endif
+    bool   m_owned = false;
+};

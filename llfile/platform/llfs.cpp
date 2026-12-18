@@ -129,3 +129,129 @@ bool LLFs::Delete(const char* path)
     return DeleteFile(path) != 0;
 #endif
 }
+
+// ===========================================================================
+bool LLFile::Open(const char* path, Mode mode, unsigned hints)
+{
+    Close();
+#ifdef HAVE_WIN
+    DWORD access, share, disposition;
+    switch (mode)
+    {
+    case eAppend:
+        access = FILE_APPEND_DATA;
+        share = FILE_SHARE_READ;
+        disposition = OPEN_ALWAYS;
+        break;
+    case eWriteExisting:
+        access = GENERIC_WRITE;
+        share = FILE_SHARE_READ | FILE_SHARE_WRITE;
+        disposition = OPEN_EXISTING;
+        break;
+    default:
+        access = GENERIC_READ;
+        share = FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE;
+        disposition = OPEN_EXISTING;
+        break;
+    }
+    DWORD flags = FILE_ATTRIBUTE_NORMAL;
+    if (hints & eSequential)
+        flags |= FILE_FLAG_SEQUENTIAL_SCAN;
+    if (hints & ePosixNames)
+        flags |= FILE_FLAG_POSIX_SEMANTICS;
+    m_hnd = CreateFile(path, access, share, NULL, disposition, flags, NULL);
+    m_owned = true;
+    return m_hnd != INVALID_HANDLE_VALUE;
+#endif
+}
+
+// ---------------------------------------------------------------------------
+void LLFile::OpenStdIn()
+{
+    Close();
+#ifdef HAVE_WIN
+    m_hnd = GetStdHandle(STD_INPUT_HANDLE);
+#endif
+    m_owned = false;
+}
+
+// ---------------------------------------------------------------------------
+void LLFile::OpenStdOut()
+{
+    Close();
+#ifdef HAVE_WIN
+    m_hnd = GetStdHandle(STD_OUTPUT_HANDLE);
+#endif
+    m_owned = false;
+}
+
+// ---------------------------------------------------------------------------
+bool LLFile::IsOpen() const
+{
+#ifdef HAVE_WIN
+    return m_hnd != INVALID_HANDLE_VALUE && m_hnd != NULL;
+#endif
+}
+
+// ---------------------------------------------------------------------------
+void LLFile::Close()
+{
+#ifdef HAVE_WIN
+    if (m_owned && IsOpen())
+        CloseHandle(m_hnd);
+    m_hnd = INVALID_HANDLE_VALUE;
+#endif
+    m_owned = false;
+}
+
+// ---------------------------------------------------------------------------
+bool LLFile::Read(void* buf, size_t len, size_t& readLen)
+{
+#ifdef HAVE_WIN
+    DWORD rlen = 0;
+    bool okay = ReadFile(m_hnd, buf, (DWORD)len, &rlen, NULL) != 0;
+    readLen = rlen;
+    return okay;
+#endif
+}
+
+// ---------------------------------------------------------------------------
+bool LLFile::Write(const void* buf, size_t len, size_t& writtenLen)
+{
+#ifdef HAVE_WIN
+    DWORD wlen = 0;
+    bool okay = WriteFile(m_hnd, buf, (DWORD)len, &wlen, NULL) != 0;
+    writtenLen = wlen;
+    return okay;
+#endif
+}
+
+// ---------------------------------------------------------------------------
+bool LLFile::Seek(int64_t pos)
+{
+#ifdef HAVE_WIN
+    LARGE_INTEGER li;
+    li.QuadPart = pos;
+    return SetFilePointerEx(m_hnd, li, NULL, FILE_BEGIN) != 0;
+#endif
+}
+
+// ---------------------------------------------------------------------------
+bool LLFile::Size(int64_t& size) const
+{
+#ifdef HAVE_WIN
+    LARGE_INTEGER li;
+    if (!GetFileSizeEx(m_hnd, &li))
+        return false;
+    size = li.QuadPart;
+    return true;
+#endif
+}
+
+// ---------------------------------------------------------------------------
+LLHandle LLFile::Native() const
+{
+#ifdef HAVE_WIN
+    return m_hnd;
+#endif
+}
