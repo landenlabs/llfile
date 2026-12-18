@@ -164,8 +164,23 @@ bool PrintBinaryInfo(std::ostream& out, const char* filePath) {
     if (hFile == INVALID_HANDLE_VALUE)
         return false;
 
+    LARGE_INTEGER fileSize;
+    if (!GetFileSizeEx(hFile, &fileSize) || fileSize.QuadPart < (LONGLONG)sizeof(IMAGE_DOS_HEADER)) {
+        CloseHandle(hFile);
+        return false;
+    }
+
     HANDLE hMapping = CreateFileMapping(hFile, NULL, PAGE_READONLY, 0, 0, NULL);
+    if (hMapping == NULL) {
+        CloseHandle(hFile);
+        return false;
+    }
     LPVOID lpBase = MapViewOfFile(hMapping, FILE_MAP_READ, 0, 0, 0);
+    if (lpBase == NULL) {
+        CloseHandle(hMapping);
+        CloseHandle(hFile);
+        return false;
+    }
 
     PIMAGE_DOS_HEADER dosHeader = (PIMAGE_DOS_HEADER)lpBase;
 
@@ -177,9 +192,12 @@ bool PrintBinaryInfo(std::ostream& out, const char* filePath) {
         out << "\tMax extra: " << dosHeader->e_maxalloc << std::endl;
         out << "\tStack Size: " << dosHeader->e_ss << std::endl;
                       
-        PIMAGE_NT_HEADERS ntHeaders = (PIMAGE_NT_HEADERS)( (BYTE*)lpBase + dosHeader->e_lfanew );
+        LONGLONG ntOffset = dosHeader->e_lfanew;
+        bool ntInFile = ntOffset >= 0 &&
+            ntOffset + (LONGLONG)sizeof(IMAGE_NT_HEADERS) <= fileSize.QuadPart;
+        PIMAGE_NT_HEADERS ntHeaders = ntInFile ? (PIMAGE_NT_HEADERS)( (BYTE*)lpBase + ntOffset ) : NULL;
 
-        if (ntHeaders->Signature == 0x00004550) {
+        if (ntHeaders != NULL && ntHeaders->Signature == 0x00004550) {
             // out << "\tNT Header\n";
             // Machine Type
             if (ntHeaders->FileHeader.Machine == IMAGE_FILE_MACHINE_AMD64)
