@@ -357,6 +357,20 @@ int LLDel::ProcessEntry(
             return sIgnore;   // Ignore directories going in (depth > 0), wait until going out (depth < 0)
 
         LLPath::RemoveLastSlash(m_srcPath);
+
+        // Never remove the current directory. A pattern like '-D -r *' makes the scan report its
+        // starting directory '.' last; removing it fails (it's our own cwd) and used to fall into
+        // the in-use path below, which schedules a delete-on-reboot when running elevated.
+        char fullPath[MAX_PATH], cwd[MAX_PATH];
+        if (GetFullPathName(m_srcPath, ARRAYSIZE(fullPath), fullPath, NULL) != 0 &&
+            GetCurrentDirectory(ARRAYSIZE(cwd), cwd) != 0)
+        {
+            auto trimSlash = [](char* p) { size_t n = strlen(p); if (n > 0 && (p[n-1] == '\\' || p[n-1] == '/')) p[n-1] = '\0'; };
+            trimSlash(fullPath);
+            trimSlash(cwd);
+            if (_stricmp(fullPath, cwd) == 0)
+                return sIgnore;
+        }
     }
 
     if (m_force || LLPath::IsWriteable(pFileData->dwFileAttributes))
