@@ -362,7 +362,9 @@ capture odd behavior; mark unit tests `may_fail` as described in §5.6:
 | 2026-12-14 | plan | macOS | Plan written; no code changes yet. |
 | 2026-12-17 | 1 (golden) | Windows 11, en-US, EST | Golden harness done on branch `multi-os/phase1-tests`. **Layout changed:** `testing/` instead of `tests/`, results per platform in `testing/<platform>/results/` (Windows blessed in `testing/windows/results/`, macOS later in `testing/macos/results/`). 351 cases, blessed, two consecutive compare runs 351/351 clean. `.github/workflows/test.yml` added (not yet run on GitHub). No product code changed. **Still open in Phase 1:** doctest unit-test project (§5.6); CI green on GitHub. See `testing/README.md`. |
 
-### Findings while writing Phase 1 tests (record only, not fixed)
+| 2026-12-18 | 2 (bug fixes) | Windows 11, en-US, EST | Branch `multi-os/phase2-5` (from `multi-os/phase1-tests`), one commit per fix, 25 fixes; each re-blessed only the cases it intentionally changed (listed in its commit message). 356 cases, full run clean. Fixed: copy/move `-o`, `-cr`/`-cw`, move attributes and `-L` 183, del never removes the cwd, `#b` crash, `ld -R`, `-I` subdir entries, prompts with non-console stdin (the `lc -O` hang), llprintf width/precision/`%o`/`\g`, `llfind -E=s`, `llcmp -t` trailing + duplicate output, `FileTimeDifference`, exec timeout, `GetErrorMsg`, `-3` tee, install long path, `Handle::IsValid`, `SharePtr::Clear`, `RemoveFile`, llstring pad bounds + ctype casts, llinfo mapping/PE bounds, DST-aware time display (fixture changed to match, goldens unchanged), llexec quoting of paths with `& \| < > ^`. Harness: tree reads metadata per item (`Refresh()`), `{EXECOPY}` token. See "Still open after Phase 2" below. |
+
+### Findings while writing Phase 1 tests (most fixed in Phase 2, see log)
 
 New:
 - **File times shown with the current UTC offset, not the historical one.** `FileTimeToLocalFileTime`
@@ -381,3 +383,18 @@ Confirmed from §7: `-3` tee writes the file but nothing to stdout (`dir-tee-out
 prints `<` and precision is ignored (`printf-escapes`, `printf-precision`); `llcmp -t` treats extra
 trailing content as equal (`cmp-text-trailing`); `-o` alone never overwrites (`copy-older-o-dst-older`);
 `llsize` ignores file args (`size-file-arg`).
+
+### Still open after Phase 2 (decisions for the owner)
+
+- **lldel schedules delete-on-reboot** (`MoveFileEx(..., MOVEFILE_DELAY_UNTIL_REBOOT)`) automatically
+  when a directory can't be removed because it's in use. Surprising for a CLI; consider making it opt-in.
+- **`llexec` `*`/`#` template substitution** still inserts paths unquoted; only appended paths are
+  auto-quoted. Users must quote in the `-c` template.
+- **`llsize` ignores file arguments** (design: it reports disks/dirs).
+- **`llinfo -G=<pat>`** doesn't seem to filter output; not investigated.
+- **`lr -r *.log`** attempts `rmdir` on every directory it visits; possibly intended.
+- `LLPath::RemoveLastSlash` writes `'\0'` into a `std::string` without shrinking it (Phase 4).
+- `_splitpath` in install drops the drive from `dir` (Phase 5).
+- `llprintf -Q` counter, sizes > 4 GB in a few 32-bit fields; `llcmp` bypasses `FilterDir` (refactor).
+- llinfo `PrintVersionStrings` returns true for files with a translation table even when no string
+  value is found; kept, since it decides which files are listed.
