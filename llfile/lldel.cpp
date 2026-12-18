@@ -266,7 +266,7 @@ int LLDel::Run(const char* cmdOpts, int argc, const char* pDirs[])
             LLMsg::Out() << m_countOutDir << " Directories, ";
         LLMsg::Out() << m_countOutFiles << " Files, " << m_totalSize << " bytes\n";
 
-        // DWORD m_seconds = GetTickCount() - m_startTick;
+        // DWORD m_seconds = LLTime::TickMsec() - m_startTick;
         // PresentMseconds(m_seconds);
         SetColor(sConfig.m_colorNormal);
 
@@ -530,7 +530,7 @@ int LLDel::ProcessEntry(
 
                         for (DWORD tryCnt = m_errQuitCnt; rmErr == EACCES && tryCnt > 0; tryCnt--)
                         {
-                            Sleep(DWORD(m_errSleepSec * 1000));
+                            LLTime::SleepMsec(DWORD(m_errSleepSec * 1000));
                             rmErr = LLSup::RemoveFile(m_srcPath, m_undo, m_overWrite);
                         }
 

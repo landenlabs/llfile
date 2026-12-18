@@ -1422,7 +1422,7 @@ DWORD WINAPI MonitorDirThread(void* data)
         if (err != 0)
         {
             LLMsg::Out() << "Error:" << err << std::endl;
-            Sleep(2000);
+            LLTime::SleepMsec(2000);
         }
 
         // Retry if error is:
@@ -1455,7 +1455,7 @@ void LLDir::WatchDir(int argc, const char* pDirs[])
         pThread[argIdx] = CreateThread(NULL, 0, MonitorDirThread, (PVOID)&pDirInfo[argIdx], 0, &pThreadId[argIdx]);
     }
 
-    // Sleep(...)
+    // LLTime::SleepMsec(...)
     // sMonitorDirAbort = true;
     DWORD status = WaitForMultipleObjects(argc, pThread, true, INFINITE);
     if ( !m_quiet)

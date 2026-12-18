@@ -45,6 +45,7 @@
 #include "llplatform.h"
 #include "platform/lltime.h"
 #include "platform/llconsole.h"
+#include "platform/llprocess.h"
 
 
 
@@ -155,6 +156,8 @@ bool SetColor(WORD& colorCfg, const char* colorOptStr);
 
 
 // Run command
+// Exit code reported (with a false return) when the command is stopped for taking too long.
+const DWORD sTimeoutExitCode = 258;     // WAIT_TIMEOUT, as reported before
 bool RunCommand(const char* command, DWORD* pExitCode = NULL, int waitMsec=20000);
 
 // Compare physical device type (directory|device|normal)
@@ -269,18 +272,18 @@ class RunCommands
 {
 public:
     // Run process pointer, NULL if failed to start
-    PROCESS_INFORMATION* Run(const char* command);
+    LLProcess* Run(const char* command);
 
     // Get Exit code for process, use index returned by RunCommand.
-    DWORD GetExitCode(PROCESS_INFORMATION*, bool wait=true);
+    DWORD GetExitCode(LLProcess*, bool wait=true);
 
-    void Close(PROCESS_INFORMATION* pProcess);
-    void Abort(PROCESS_INFORMATION* pProcess);
+    void Close(LLProcess* pProcess);
+    void Abort(LLProcess* pProcess);
 
     bool AllDone() const;
     void Clear();
 
-    typedef std::list<PROCESS_INFORMATION*> ProcessList;
+    typedef std::list<LLProcess*> ProcessList;
     ProcessList m_processList;
 };
 

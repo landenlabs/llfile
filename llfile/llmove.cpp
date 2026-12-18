@@ -247,7 +247,7 @@ int LLMove::Run(const char* cmdOpts, int argc, const char* pDirs[])
     if (m_countIgnored != 0)
         LLMsg::Out() << m_countIgnored << " Ignored\n";
 
-    DWORD milliSeconds = (GetTickCount() - m_startTick);
+    DWORD milliSeconds = (LLTime::TickMsec() - m_startTick);
 
     if (m_totalBytes > 0 && milliSeconds > 500)
     {
@@ -467,7 +467,7 @@ int LLMove::ProcessEntry(
 
                     if (error == LLErrNoMemory && retry+1 < sMaxRetry)
                     {
-                        Sleep(1000 * 1);
+                        LLTime::SleepMsec(1000 * 1);
                         continue;
                     }
 

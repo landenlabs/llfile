@@ -634,7 +634,7 @@ LLCmp::CompareResult LLCmp::CompareDataBinary(
         f1 = CreateFile(filePath1, GENERIC_READ, SHARE_ALL, 0,
                 OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
         if (f1.NotValid() && LLError::Last() == LLErrNoMemory)
-            Sleep(1000 * retry);
+            LLTime::SleepMsec(1000 * retry);
         else
             break;;
     }
@@ -651,7 +651,7 @@ LLCmp::CompareResult LLCmp::CompareDataBinary(
         f2 = CreateFile(filePath2, GENERIC_READ, SHARE_ALL, 0,
                 OPEN_EXISTING, FILE_FLAG_SEQUENTIAL_SCAN, 0);
         if (f2.NotValid() && LLError::Last() == LLErrNoMemory)
-            Sleep(1000 * retry);
+            LLTime::SleepMsec(1000 * retry);
         else
             break;
     }

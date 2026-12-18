@@ -108,7 +108,7 @@ public:
         m_countOutDir(0),
         m_countError(0),
         m_countIgnored(0),
-        m_startTick(GetTickCount())
+        m_startTick(LLTime::TickMsec())
     {
         m_dirScan.m_add_cb  = EntryCb;
         m_dirScan.m_cb_data = this;

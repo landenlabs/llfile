@@ -43,6 +43,11 @@ namespace LLTime
     // Current time, UTC.
     LLFileTime NowUtc();
 
+    // Milliseconds since an arbitrary start (wraps after ~49 days, like GetTickCount).
+    uint32_t TickMsec();
+    // Pause this thread.
+    void SleepMsec(uint32_t msec);
+
     // Unix seconds -> file time. Also stores the result in fileTime.
     inline LLFileTime FromUnix(time_t t, LLFileTime& fileTime)
     {

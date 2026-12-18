@@ -17,6 +17,22 @@ LLFileTime LLTime::NowUtc()
 }
 
 // ---------------------------------------------------------------------------
+uint32_t LLTime::TickMsec()
+{
+#ifdef HAVE_WIN
+    return GetTickCount();
+#endif
+}
+
+// ---------------------------------------------------------------------------
+void LLTime::SleepMsec(uint32_t msec)
+{
+#ifdef HAVE_WIN
+    ::Sleep(msec);
+#endif
+}
+
+// ---------------------------------------------------------------------------
 bool LLTime::ToSystemTime(const LLFileTime& utcFT, LLSysTime& utcST)
 {
 #ifdef HAVE_WIN

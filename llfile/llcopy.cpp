@@ -260,7 +260,7 @@ int LLCopy::Run(const char* cmdOpts, int argc, const char* pDirs[])
     if ( m_countIgnored != 0)
         LLMsg::Out() <<  m_countIgnored << " Ignored\n";
 
-    DWORD milliSeconds = GetTickCount() - m_startTick;
+    DWORD milliSeconds = LLTime::TickMsec() - m_startTick;
 
     if (m_totalBytes > 0 && milliSeconds > 500)
     {
@@ -295,7 +295,7 @@ static DWORD WINAPI CopyProgressCb(
     char  msg[40];
     DWORD msgLen = 0;
     // const LONGLONG MB = 1LL << 20;
-    double ticks = (GetTickCount() - pLLCopy->m_startTick) / 1000.0;
+    double ticks = (LLTime::TickMsec() - pLLCopy->m_startTick) / 1000.0;
 
     double bytesPerSec = (ticks==0) ? 0.0 : ((pLLCopy->m_totalBytes + totalCopied.QuadPart) / MB) / ticks;
 
@@ -518,7 +518,7 @@ int LLCopy::ProcessEntry(
             const int sMaxRetry = 10;
             for (int retry = 0; retry < sMaxRetry; retry++)
             {
-                m_copyTick = GetTickCount();
+                m_copyTick = LLTime::TickMsec();
 
                 if (m_compress)
                 {
@@ -537,7 +537,7 @@ int LLCopy::ProcessEntry(
                     if (error == LLErrNoMemory && retry+1 < sMaxRetry)
                     {
                         LLMsg::Out() << retry << "\r";
-                        Sleep(1000 * retry);
+                        LLTime::SleepMsec(1000 * retry);
                         continue;
                     }
 

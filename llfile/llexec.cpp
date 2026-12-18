@@ -272,7 +272,7 @@ int LLExec::Run(const char* cmdOpts, int argc, const char* pDirs[])
 		if (m_countExitShowCnt != 0)
 			LLMsg::Out() << m_countExitShowCnt << " ExitShow\n";
 
-        DWORD mseconds = GetTickCount() - m_startTick;
+        DWORD mseconds = LLTime::TickMsec() - m_startTick;
         LLMsg::PresentMseconds(mseconds);
     }  
 	else if (m_exitOp != LLSup::eOpNone)
@@ -385,7 +385,7 @@ int LLExec::ProcessEntry(
 			while (looping && loopCnt-- > 0)
 			{
 				DWORD exitStatus;
-				::Sleep(m_waitBeforeMsec);
+				LLTime::SleepMsec(m_waitBeforeMsec);
 				if (LLSup::RunCommand(command.c_str(), &exitStatus, m_waitTimeoutMsec) == true)
 				{
 
@@ -439,7 +439,7 @@ int LLExec::ProcessEntry(
 						m_countError++;
 					}
 				}
-				::Sleep(m_waitAfterMsec);
+				LLTime::SleepMsec(m_waitAfterMsec);
 			}
         }
 

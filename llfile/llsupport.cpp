@@ -452,56 +452,27 @@ bool RunCommand(const char* command, DWORD* pExitCode, int waitMsec)
         }
     }
 
-    STARTUPINFO si;
-    PROCESS_INFORMATION pi;
-
-    ClearMemory(&si, sizeof(si));
-    si.cb = sizeof(si);
-    ClearMemory(&pi, sizeof(pi));
-
-    // Start the child process.
-    if( !CreateProcess(
-        NULL,   // No module name (use command line)
-        (LPSTR)tmpCommand.c_str(), // Command line
-        NULL,           // Process handle not inheritable
-        NULL,           // Thread handle not inheritable
-        FALSE,          // Set handle inheritance to FALSE
-        0,              // No creation flags
-        NULL,           // Use parent's environment block
-        NULL,           // Use parent's starting directory
-        &si,            // Pointer to STARTUPINFO structure
-        &pi))           // Pointer to PROCESS_INFORMATION structure
-    {
+    LLProcess process;
+    if (!process.Start(tmpCommand.c_str()))
         return false;
-    }
 
     // Wait until child process exits.
-    DWORD createStatus = WaitForSingleObject(pi.hProcess, waitMsec);
-
-    if (createStatus == WAIT_TIMEOUT)
+    if (!process.Wait(waitMsec))
     {
         // Was reported as if the child had exited with code 258 (WAIT_TIMEOUT), and the hung
         // child was left running. Stop it and report the timeout as a failure to run.
-        TerminateProcess(pi.hProcess, WAIT_TIMEOUT);
-        WaitForSingleObject(pi.hProcess, 1000);
-        CloseHandle(pi.hProcess);
-        CloseHandle(pi.hThread);
+        process.Kill(sTimeoutExitCode);
         if (pExitCode)
-            *pExitCode = WAIT_TIMEOUT;
+            *pExitCode = sTimeoutExitCode;
         LLError::SetLast(LLErrTimeout);
         return false;
     }
 
     if (pExitCode)
     {
-        *pExitCode = createStatus;
-        if (createStatus == 0 && !GetExitCodeProcess(pi.hProcess, pExitCode))
-            *pExitCode = (DWORD)-1;
+        uint32_t exitCode;
+        *pExitCode = process.ExitCode(exitCode) ? exitCode : (DWORD)-1;
     }
-
-    // Close process and thread handles.
-    CloseHandle(pi.hProcess);
-    CloseHandle(pi.hThread);
     return true;
 }
 
@@ -1952,7 +1923,7 @@ DWORD CopyFollowFile(
 			// UnlockFile(hAppend, dwPos, 0, dwBytesRead, 0);
 		}
 
-		::Sleep(100);
+		LLTime::SleepMsec(100);
 		if (--progressPeriodCnt == 0 && pProgreeCb != NULL)
 		{
 			progressPeriodCnt = sProgressPeriodCnt;
@@ -2023,27 +1994,10 @@ DWORD OverWriteFile(
 
 // ---------------------------------------------------------------------------
 // Run process pointer, NULL if failed to start
-PROCESS_INFORMATION* RunCommands::Run(const char* command)
+LLProcess* RunCommands::Run(const char* command)
 {
-    PROCESS_INFORMATION* pProcess = new PROCESS_INFORMATION;
-
-    STARTUPINFO si;
-    ClearMemory(&si, sizeof(si));
-    si.cb = sizeof(si);
-    ClearMemory(pProcess, sizeof(*pProcess));
-
-    // Start the child process.
-    if( !CreateProcess(
-        NULL,   // No module name (use command line)
-        (LPSTR)command, // Command line
-        NULL,           // Process handle not inheritable
-        NULL,           // Thread handle not inheritable
-        FALSE,          // Set handle inheritance to FALSE
-        0,              // No creation flags
-        NULL,           // Use parent's environment block
-        NULL,           // Use parent's starting directory
-        &si,            // Pointer to STARTUPINFO structure
-        pProcess))      // Pointer to PROCESS_INFORMATION structure
+    LLProcess* pProcess = new LLProcess;
+    if (!pProcess->Start(command))
     {
         delete pProcess;
         return NULL;
@@ -2055,18 +2009,15 @@ PROCESS_INFORMATION* RunCommands::Run(const char* command)
 
 // ---------------------------------------------------------------------------
 // Get Exit code for process, use index returned by RunCommand.
-DWORD RunCommands::GetExitCode(PROCESS_INFORMATION* pProcess, bool wait)
+DWORD RunCommands::GetExitCode(LLProcess* pProcess, bool wait)
 {
     if (wait)
-    {
-        // Wait until child process exits.
-        WaitForSingleObject(pProcess->hProcess, INFINITE);
-    }
+        pProcess->Wait(-1);     // Wait until child process exits.
 
-    // Must read the exit code before Close() invalidates/frees pProcess.
-    DWORD exitCode = 0;
-    if ( !GetExitCodeProcess(pProcess->hProcess, &exitCode))
-        exitCode = (DWORD)-1;
+    // Must read the exit code before Close() frees pProcess.
+    uint32_t exitCode = 0;
+    if (!pProcess->ExitCode(exitCode))
+        exitCode = (uint32_t)-1;
 
     if (wait)
         Close(pProcess);
@@ -2075,50 +2026,39 @@ DWORD RunCommands::GetExitCode(PROCESS_INFORMATION* pProcess, bool wait)
 }
 
 // ---------------------------------------------------------------------------
-void RunCommands::Close(PROCESS_INFORMATION* pProcess)
+void RunCommands::Close(LLProcess* pProcess)
 {
-    // Close process and thread handles.
-    CloseHandle(pProcess->hProcess);
-    pProcess->hProcess = INVALID_HANDLE_VALUE;
-    CloseHandle(pProcess->hThread);
-    pProcess->hThread = INVALID_HANDLE_VALUE;
-
     ProcessList::iterator iter = std::find(m_processList.begin(), m_processList.end(), pProcess);
     if (iter != m_processList.end())
         m_processList.erase(iter);
-    delete pProcess;
+    delete pProcess;    // closes the process handles
 }
 
 // ---------------------------------------------------------------------------
-void RunCommands::Abort(PROCESS_INFORMATION* pProcess)
+void RunCommands::Abort(LLProcess* pProcess)
 {
-    TerminateProcess(pProcess->hProcess, (UINT)-1);
+    pProcess->Kill((uint32_t)-1);
 }
 
 // ---------------------------------------------------------------------------
 bool RunCommands::AllDone() const
 {
-    for (ProcessList::const_iterator iter = m_processList.begin();
-        iter != m_processList.end();
-        iter++)
+    for (const LLProcess* pProcess : m_processList)
     {
-        const PROCESS_INFORMATION* pProcess = *iter;
-        if (pProcess->hProcess != INVALID_HANDLE_VALUE  &&
-            WaitForSingleObject(pProcess->hProcess, 0) == WAIT_TIMEOUT)
-                return false;
+        if (pProcess->IsStarted() && !const_cast<LLProcess*>(pProcess)->Wait(0))
+            return false;
     }
-
     return true;
 }
 
 // ---------------------------------------------------------------------------
 void RunCommands::Clear()
 {
-    // Close() now erases pProcess's node from m_processList itself, so advance
+    // Close() erases pProcess's node from m_processList itself, so advance
     // to the next node before calling it to avoid using the just-erased iterator.
     for (ProcessList::iterator iter = m_processList.begin(); iter != m_processList.end(); )
     {
-        PROCESS_INFORMATION* pProcess = *iter;
+        LLProcess* pProcess = *iter;
         ++iter;
         Abort(pProcess);
         Close(pProcess);
