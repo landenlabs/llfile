@@ -182,6 +182,8 @@ int LLMove::Run(const char* cmdOpts, int argc, const char* pDirs[])
                 m_chmod = _S_IREAD;
             else if (cmdOpts[1] == 'w')
                 m_chmod = _S_IWRITE;
+            if (cmdOpts[1] == 'r' || cmdOpts[1] == 'w')
+                cmdOpts++;   // consume the r/w so it isn't parsed as another option (-r recurse)
             break;
         case 'b':   // delay until boot  (cannot be used with MOVEFILE_COPY_ALLOWED)
             m_moveFlags = MOVEFILE_DELAY_UNTIL_REBOOT;

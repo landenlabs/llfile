@@ -5,4 +5,3 @@ exit=1
 --- stdout
 Move .\a.txt emptyDir\a.txt
 --- stderr
-Move warning - ignore overwrite (see -O and -o) 

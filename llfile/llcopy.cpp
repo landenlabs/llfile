@@ -184,6 +184,8 @@ int LLCopy::Run(const char* cmdOpts, int argc, const char* pDirs[])
                 m_chmod = _S_IREAD;
             else if (cmdOpts[1] == 'w')
                 m_chmod = _S_IWRITE;
+            if (cmdOpts[1] == 'r' || cmdOpts[1] == 'w')
+                cmdOpts++;   // consume the r/w so it isn't parsed as another option (-r recurse)
             break;
         case 'f':
             m_force = true;
