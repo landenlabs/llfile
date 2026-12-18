@@ -226,6 +226,8 @@
   { "name": "printf-precision", "cmd": "-xp", "args": ["-i=truncate", "-p=[%.3s]\\n"] },
   { "name": "printf-escapes", "cmd": "-xp", "args": ["-i=x", "-p=t\\tq\\qg\\gl\\lp\\p%s\\n"] },
   { "name": "printf-octal", "cmd": "-xp", "args": ["-i=x", "-p=%o\\n"] },
+  { "name": "printf-octal-number", "cmd": "-xp", "args": ["-i=8", "-p=%o\\n"] },
+  { "name": "printf-zero-pad", "cmd": "-xp", "args": ["-i=42", "-p=[%05d]\\n"] },
   { "name": "printf-counter", "cmd": "-xp", "args": ["-e=LLTEST_LIST", "-p=%4# %s\\n"] },
   { "name": "printf-env", "cmd": "-xp", "args": ["-e=LLTEST_VAR", "-p=%s\\n"] },
   { "name": "printf-env-split", "cmd": "-xp", "args": ["-e=LLTEST_LIST", "-p=<%s>\\n"] },

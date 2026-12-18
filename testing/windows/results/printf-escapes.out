@@ -3,5 +3,5 @@
 # cwd:  .
 exit=0
 --- stdout
-t	q"g<l<p|x
+t	q"g>l<p|x
 --- stderr

@@ -46,6 +46,7 @@
 
 #include <regex>
 #include <queue>
+#include <vector>
 #include <string>
 #include <fstream>
 
@@ -223,6 +224,7 @@ print_esc_char (char c)
       break;
     case 'g':			// greater than
       c = '>';
+      break;              // (was missing: \g printed '<')
     case 'l':           // less than
       c = '<';
       break;
@@ -354,94 +356,69 @@ print_esc_string (const char *str)
    HAVE_PRECISION are true, respectively.  ARGUMENT is the argument to
    be formatted.  */
 
-char PRIdMAX[] = "d";     // ??? not sure what this is
+// Format one value with the printf directive 'fmt'. Field width / precision given as '*'
+// (have_field_width / have_precision) are passed as int arguments, as printf expects.
+template <typename T>
+static void print_formatted(const char* fmt,
+         bool have_field_width, int field_width,
+         bool have_precision, int precision, T value)
+{
+    auto run = [&](char* buf, size_t size) -> int {
+        if (have_field_width && have_precision)
+            return snprintf(buf, size, fmt, field_width, precision, value);
+        if (have_field_width)
+            return snprintf(buf, size, fmt, field_width, value);
+        if (have_precision)
+            return snprintf(buf, size, fmt, precision, value);
+        return snprintf(buf, size, fmt, value);
+    };
+
+    char localBuf[256];
+    int len = run(localBuf, sizeof(localBuf));
+    if (len < 0)
+        return;
+    if ((size_t)len < sizeof(localBuf))
+    {
+        LLMsg::Out() << localBuf;
+        return;
+    }
+    std::vector<char> big(len + 1);
+    run(big.data(), big.size());
+    LLMsg::Out() << big.data();
+}
+
 static void
 print_direc (const char *start, size_t length, char conversion,
          bool have_field_width, int field_width,
          bool have_precision, int precision,
          char const *argument)
 {
-    char *p;        // Null-terminated copy of % directive.
-
-    /* Create a null-terminated copy of the % directive, with an
-    intmax_t-wide length modifier substituted for any existing
-    integer length modifier.  */
-    {
-        char *q;
-        char const *length_modifier;
-        size_t length_modifier_len;
-
-        switch (conversion)
-        {
-        case 'd': case 'i': case 'o': case 'u': case 'x': case 'X':
-            length_modifier = PRIdMAX;
-            length_modifier_len = sizeof PRIdMAX - 2;
-            break;
-
-        case 'a': case 'e': case 'f': case 'g':
-        case 'A': case 'E': case 'F': case 'G':
-            length_modifier = "";
-            length_modifier_len = 1;
-            break;
-
-        default:
-            length_modifier = start;  /* Any valid pointer will do.  */
-            length_modifier_len = 0;
-            break;
-        }
-
-        p = new char[length + length_modifier_len + 2];
-        q = strncpy(p, start, length) + length;
-        q = strncpy(q, length_modifier, length_modifier_len) + length_modifier_len;
-        *q++ = conversion;
-        *q = '\0';
-    }
+    // Rebuild the directive (flags, width, precision as written) with a length modifier that
+    // matches the argument type, then let snprintf do the formatting. The old code ignored the
+    // directive and wrote through iostream: widths and precision were dropped and %o printed hex.
+    std::string fmt;
+    for (size_t idx = 0; idx < length; idx++)
+        if (start[idx] != '\'')      // grouping flag is not supported by the MS CRT
+            fmt += start[idx];
 
     switch (conversion)
     {
     case 'd':
     case 'i':
-        {
-            intMax_t arg = strtol(argument, NULL, 10);
-            if ( !have_field_width)
-            {
-                if ( !have_precision)
-                    LLMsg::Out() << arg; //  printf(p, arg);
-                else
-                    LLMsg::Out() << std::setprecision(precision) << arg; //  printf(p, precision, arg);
-            }
-            else
-            {
-                if ( !have_precision)
-                    LLMsg::Out() << setw(field_width) << arg; //  printf(p, field_width, arg);
-                else
-                    LLMsg::Out() << std::setw(field_width) << std::setprecision(precision) << arg; // printf (p, field_width, precision, arg);
-            }
-        }
+        fmt += "ll";
+        fmt += conversion;
+        print_formatted(fmt.c_str(), have_field_width, field_width, have_precision, precision,
+            (long long)strtoll(argument, NULL, 10));
         break;
 
     case 'o':
     case 'u':
     case 'x':
     case 'X':
-        {
-            uintMax_t arg = strtoul(argument, 0, 10);
-            if ( !have_field_width)
-            {
-                if ( !have_precision)
-                    LLMsg::Out() << std::hex << arg; //  printf(p, arg);
-                else
-                    LLMsg::Out() << std::hex << std::setprecision(precision) << arg; //  printf(p, precision, arg);
-            }
-            else
-            {
-                if ( !have_precision)
-                    LLMsg::Out() << std::hex << setw(field_width) << arg; //  printf(p, field_width, arg);
-                else
-                    LLMsg::Out() << std::hex << std::setw(field_width) << std::setprecision(precision) << arg; // printf (p, field_width, precision, arg);
-                ;
-            }
-        }
+        fmt += "ll";
+        fmt += conversion;
+        print_formatted(fmt.c_str(), have_field_width, field_width, have_precision, precision,
+            (unsigned long long)strtoull(argument, NULL, 10));
         break;
 
     case 'a':
@@ -452,56 +429,29 @@ print_direc (const char *start, size_t length, char conversion,
     case 'F':
     case 'g':
     case 'G':
-        {
-            long double arg = strtod(argument, NULL);
-            if ( !have_field_width)
-            {
-                if ( !have_precision)
-                    LLMsg::Out() << std::fixed << arg; //  printf(p, arg);
-                else
-                    LLMsg::Out() << std::fixed << std::setprecision(precision) << arg; //  printf(p, precision, arg);
-
-            }
-            else
-            {
-                if ( !have_precision)
-                    LLMsg::Out() << std::fixed << setw(field_width) << arg; //  printf(p, field_width, arg);
-                else
-                    LLMsg::Out() << std::setw(field_width) << std::fixed << std::setprecision(precision) << arg; // printf (p, field_width, precision, arg);
-            }
-        }
+        fmt += 'L';
+        fmt += conversion;
+        print_formatted(fmt.c_str(), have_field_width, field_width, have_precision, precision,
+            (long double)strtold(argument, NULL));
         break;
 
     case 'c':
-        if ( !have_field_width)
-            LLMsg::Out() << *argument; //  printf (p, *argument);
-        else
-            LLMsg::Out() << setw(field_width) << *argument; //  printf (p, field_width, *argument);
+        fmt += conversion;
+        print_formatted(fmt.c_str(), have_field_width, field_width, have_precision, precision,
+            (int)(unsigned char)*argument);
         break;
 
     case 's':
-        if ( !have_field_width)
-        {
-            if ( !have_precision)
-                LLMsg::Out() << argument; //  printf (p, argument);
-            else
-                LLMsg::Out() << setw(field_width) << argument; //  printf (p, field_width,*argument);
-        }
-        else
-        {
-            if ( !have_precision)
-                LLMsg::Out() << std::fixed << setw(field_width) << argument; //  printf(p, field_width, argument);
-            else
-                LLMsg::Out() << std::setw(field_width) << std::fixed << std::setprecision(precision) << argument; // printf (p, field_width, argument, arg);
-        }
+        fmt += conversion;
+        print_formatted(fmt.c_str(), have_field_width, field_width, have_precision, precision,
+            argument);
+        break;
+
+    default:
+        // Unknown conversion (already reported by the caller): print nothing, as before.
         break;
     }
-
-    // fflush(stdout);
-
-    delete (p);
 }
-
 // ---------------------------------------------------------------------------
 // Print the text in FORMAT, using ARGV (with ARGC elements) for
 //   arguments to any `%' directives.

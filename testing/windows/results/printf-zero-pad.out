@@ -1,0 +1,7 @@
+# case: printf-zero-pad
+# run:  llfile -xp -i=42 -p=[%05d]\n
+# cwd:  .
+exit=0
+--- stdout
+[00042]
+--- stderr

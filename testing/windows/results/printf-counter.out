@@ -3,8 +3,8 @@
 # cwd:  .
 exit=0
 --- stdout
-1 
-2 one
-3 two
-4 three
+   1 
+   2 one
+   3 two
+   4 three
 --- stderr

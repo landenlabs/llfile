@@ -3,5 +3,5 @@
 # cwd:  .
 exit=0
 --- stdout
-[truncate]
+[tru]
 --- stderr
