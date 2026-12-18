@@ -365,7 +365,7 @@ int LLDel::ProcessEntry(
         if (GetFullPathName(m_srcPath, ARRAYSIZE(fullPath), fullPath, NULL) != 0 &&
             GetCurrentDirectory(ARRAYSIZE(cwd), cwd) != 0)
         {
-            auto trimSlash = [](char* p) { size_t n = strlen(p); if (n > 0 && (p[n-1] == '\\' || p[n-1] == '/')) p[n-1] = '\0'; };
+            auto trimSlash = [](char* p) { size_t n = strlen(p); if (n > 0 && LLPath::IsSlash(p[n-1])) p[n-1] = '\0'; };
             trimSlash(fullPath);
             trimSlash(cwd);
             if (_stricmp(fullPath, cwd) == 0)

@@ -702,7 +702,7 @@ void PushParts(StringQueue& inList, const char* pPushArgs, const char* file)
 {
     CaseFold caseFold = eDefCase;
     char* lastDot = (char*)strrchr(file, '.');
-    char* lastDir = (char*)strrchr(file, '\\');
+    char* lastDir = (char*)LLPath::FindLastDirChr(file);
     const char* root = (lastDir ? lastDir+1 : file);
 
     while (*pPushArgs != '\0')
@@ -750,7 +750,7 @@ void PushParts(StringQueue& inList, const char* pPushArgs, const char* file)
             {
                 *lastDir = '\0';
                 inList.push(ChangeCase(file, caseFold));
-                *lastDir = '\\';
+                *lastDir = LLPath::sDirChr();
             }
             else
                 inList.push("");

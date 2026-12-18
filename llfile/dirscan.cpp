@@ -40,8 +40,8 @@
 
 // Initialize static members
 //
-static char sDirChr = '\\';     // Same as LLPath::sDirChr();
-static char sDirSlash[] = "\\";   // Same as LLPath::sDirSlash
+static const char sDirChr = LL_DIR_CHR;      // Same as LLPath::sDirChr();
+static const char* sDirSlash = LL_DIR_SLASH;  // Same as LLPath::sDirSlash
 bool (*DirectoryScan::ChrCmp)(char c1, char c2) = DirectoryScan::NCaseChrCmp;
 
 //-----------------------------------------------------------------------------
@@ -317,8 +317,9 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
     size_t  fileCnt = 0;
     size_t  dirLen = strlen(m_dir);
 
-    strcat_s(m_dir, ARRAYSIZE(m_dir), "\\*");
-    RemoveDup(m_dir+1, '\\');      // Okay for \\ to appear in front, remove others.
+    strcat_s(m_dir, ARRAYSIZE(m_dir), sDirSlash);
+    strcat_s(m_dir, ARRAYSIZE(m_dir), "*");
+    RemoveDup(m_dir+1, sDirChr);      // Okay for \\ to appear in front, remove others.
 
     // Start searching for folder (directories), starting with srcdir directory.
 
@@ -443,7 +444,7 @@ WCHAR* DirectoryScan::getFullName_W(const char* inDir, size_t inDirLen, const LL
         LLHandle hSearch = FindFirstFileW(dstW, &FileDataW);
         if (hSearch != INVALID_HANDLE_VALUE) {
             wLen = inDirLen;
-            dstW[wLen++] = L'\\';
+            dstW[wLen++] = (wchar_t)sDirChr;
             dstW[wLen] = L'\0';
             wcscpy(dstW + wLen, FileDataW.cFileName);
             FindClose(hSearch);

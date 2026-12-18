@@ -509,7 +509,7 @@ bool LLDir::GetSoftLink(
         {
             char fullFile[LL_MAX_PATH];
             strcpy_s(fullFile, ARRAYSIZE(fullFile), pDir);
-            strcat_s(fullFile, ARRAYSIZE(fullFile), "\\");
+            strcat_s(fullFile, ARRAYSIZE(fullFile), LLPath::sDirSlash);
             strcat_s(fullFile, ARRAYSIZE(fullFile), fileData.cFileName);
 
             Handle reparseHnd =
@@ -604,7 +604,7 @@ bool LLDir::ShowAlternateDataStreams(
 
     char fullFile[LL_MAX_PATH];
     strcpy_s(fullFile, ARRAYSIZE(fullFile), pDir);
-    strcat_s(fullFile, ARRAYSIZE(fullFile), "\\");
+    strcat_s(fullFile, ARRAYSIZE(fullFile), LLPath::sDirSlash);
     strcat_s(fullFile, ARRAYSIZE(fullFile), fileData.cFileName);
 
     Handle hFile =
@@ -1239,7 +1239,7 @@ int LLDir::DirFile(const char* fullFile, int depth)
     char name[LL_MAX_PATH];
     char dir[LL_MAX_PATH];
 
-    const char* namePos = strrchr(fullFile, '\\');
+    const char* namePos = LLPath::FindLastDirChr(fullFile);
     if (namePos != NULL)
     {
         strncpy_s(dir, ARRAYSIZE(dir), fullFile, namePos - fullFile);
@@ -1295,7 +1295,7 @@ DWORD WINAPI MonitorDirThread(void* data)
     DWORD fileAttr = GetFileAttributes(dir.c_str());
     while (fileAttr == INVALID_FILE_ATTRIBUTES || (fileAttr & FILE_ATTRIBUTE_DIRECTORY) == 0)
     {
-        int pos = dir.find_last_of('\\');
+        int pos = dir.find_last_of(LLPath::sDirChr());
         if (pos == -1)
             break;
         filter = dir.substr(pos+1);
@@ -1385,7 +1385,7 @@ DWORD WINAPI MonitorDirThread(void* data)
 				std::string fileName;
 				LLSup::ToNarrow(wFilename, fileName);
 
-                std::string filePath = dir + std::string("\\") + fileName;
+                std::string filePath = dir + LLPath::sDirSlash + fileName;
 
                 if (filter.length() == 0 || PatternMatch(filter.c_str(), fileName.c_str()))
                 {
@@ -1707,7 +1707,7 @@ int LLDir::ProcessEntry(
                     {
                         // TODO - match command line pattern to determine depth to select dir to key off of.
                         //  or add -U<number> to select directory level to key off of.
-                        const char* pBaseDir = strchr(pDir, '\\');
+                        const char* pBaseDir = strchr(pDir, LLPath::sDirChr());
                         if (pBaseDir == NULL)
                             pBaseDir =  pDir;
                         sDepthUsage[0].Add(m_fileSize, pBaseDir);

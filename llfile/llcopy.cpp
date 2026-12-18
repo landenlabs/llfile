@@ -224,8 +224,8 @@ int LLCopy::Run(const char* cmdOpts, int argc, const char* pDirs[])
         // Help user and add * to end of destination path.
         if (m_onlyAttr == FILE_ATTRIBUTE_DIRECTORY && toDir.find('*') == -1)
         {
-            if (toDir.length() != 0 && toDir.back() != '\\')
-                toDir += '\\';
+            if (toDir.length() != 0 && toDir.back() != LLPath::sDirChr())
+                toDir += LLPath::sDirChr();
             toDir += '*';
         }
 #endif

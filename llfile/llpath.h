@@ -39,7 +39,21 @@ class LLPath
 public:
     static lstring sDirSlash;
     static char sDirChr()
-    {  return *sDirSlash; }
+    {  return LL_DIR_CHR; }
+    // True for the native separator and '/', which Windows also accepts.
+    static bool IsSlash(char c) noexcept
+    {  return c == LL_DIR_CHR || c == '/'; }
+    // Last native separator in path, or nullptr.
+    static const char* FindLastDirChr(const char* path) noexcept
+    {  return strrchr(path, LL_DIR_CHR); }
+    static char* FindLastDirChr(char* path) noexcept
+    {  return strrchr(path, LL_DIR_CHR); }
+    // dst = dir + separator + name (always adds the separator, like "%s\\%s").
+    static char* JoinBuf(char* dst, size_t dstSize, const char* dir, const char* name)
+    {
+        snprintf(dst, dstSize, "%s%c%s", dir, LL_DIR_CHR, name);
+        return dst;
+    }
 
     static std::string Join(const std::string& basePath, const char* filename)
     {

@@ -31,4 +31,4 @@
 
 #include "llpath.h"
 
-lstring LLPath::sDirSlash("\\");
+lstring LLPath::sDirSlash(LL_DIR_SLASH);

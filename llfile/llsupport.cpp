@@ -130,7 +130,7 @@ std::string& ReplaceString(
         std::string& dstStr, uint offset, int removeLen,
         const char* addStr, int addLen)
 {
-    if (addStr[0] == '\\' || addStr[0] == '/')
+    if (LLPath::IsSlash(addStr[0]))
     {
         addStr++;
         addLen--;
@@ -547,7 +547,7 @@ int ReadFileList(
         strcpy_s(findData.cFileName, ARRAYSIZE(findData.cFileName), fileName);
         const char* pDir = ".";
 
-        char* pEndDir = strrchr(fileName, '\\');
+        char* pEndDir = LLPath::FindLastDirChr(fileName);
         char* pEndDir2 = strrchr(fileName, '/');
         if (pEndDir2 > pEndDir)
             pEndDir = pEndDir2;
@@ -1632,7 +1632,7 @@ bool CreateDirectories(const char* directories, int nDirs, bool doIt)
     // Remove some directories or paths.
     for (int dirIdx = 0; dirIdx < nDirs; dirIdx++)
     {
-        char* pSlash = strrchr(ourDir, '\\');
+        char* pSlash = LLPath::FindLastDirChr(ourDir);
         if (pSlash)
             *pSlash = '\0';
         else
@@ -1654,7 +1654,7 @@ bool CreateDirectories(const char* directories, int nDirs, bool doIt)
         if (error == ERROR_ALREADY_EXISTS)
             break;
 
-        char* pSlash = strrchr(ourDir, '\\');
+        char* pSlash = LLPath::FindLastDirChr(ourDir);
         if (pSlash == NULL)
             break;
 
@@ -1670,7 +1670,7 @@ bool CreateDirectories(const char* directories, int nDirs, bool doIt)
 
     while (backCnt-- > 0)
     {
-        *strchr(ourDir, '\0') = '\\';
+        *strchr(ourDir, '\0') = LLPath::sDirChr();
         if (CreateDirectory(ourDir, NULL) == 0)
             LLMsg::PresentError(GetLastError(), "MkDir ", ourDir);
         else
@@ -1742,7 +1742,7 @@ int CopyDirTreeCb(void * pData, const char* pDir, const LLFindData * pFileData, 
 
     char srcFile[LL_MAX_PATH];
     strcpy_s(srcFile, ARRAYSIZE(srcFile), pDir);
-    strcat_s(srcFile, ARRAYSIZE(srcFile), "\\");
+    strcat_s(srcFile, ARRAYSIZE(srcFile), LLPath::sDirSlash);
     strcat_s(srcFile, ARRAYSIZE(srcFile), pFileData->cFileName);
 
     char dstFile[LL_MAX_PATH];

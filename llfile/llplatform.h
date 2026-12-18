@@ -23,6 +23,10 @@
   using LLHandle   = HANDLE;
   using LLAttr     = DWORD;   // file attribute bits
   using LLColor    = WORD;    // console color attribute
+
+  // Native directory separator. '/' is also accepted on input (see LLPath::IsSlash).
+  constexpr char        LL_DIR_CHR   = '\\';
+  constexpr const char* LL_DIR_SLASH = "\\";
 #else
   // Phase 7: struct LLFindData with the SAME field names (cFileName, dwFileAttributes,
   // ftCreationTime, ftLastAccessTime, ftLastWriteTime, nFileSizeHigh, nFileSizeLow),
