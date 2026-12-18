@@ -489,6 +489,7 @@ bool RunCommand(const char* command, DWORD* pExitCode, int waitMsec)
     // Wait until child process exits.
     DWORD createStatus = WaitForSingleObject(pi.hProcess, waitMsec);
 
+
     if (pExitCode)
     {
         *pExitCode = createStatus;
@@ -763,7 +764,7 @@ int FileTimeDifference(const FILETIME& ft1, const FILETIME& ft2, const ULONGLONG
     LIft2.LowPart = ft2.dwLowDateTime;
 
     LONGLONG delta = LIft1.QuadPart - LIft2.QuadPart;
-    delta = delta / resolution;
+    delta = delta / (LONGLONG)resolution;   // signed division (unsigned made "older" a huge positive)
     return (int)delta;
 }
 
