@@ -352,6 +352,7 @@
   { "name": "exec-grep", "cmd": "-xe", "args": ["-G=hello", "-c=cmd /c echo", "*"] },
   { "name": "exec-exit-status", "cmd": "-xe", "args": ["-c=cmd /c exit 3 &rem", "a.txt"] },
   { "name": "exec-echo-on-status", "cmd": "-xe", "args": ["-e=n0", "-c=cmd /c exit 2 &rem", "a.txt", "c.log"] },
+  { "name": "exec-timeout", "cmd": "-xe", "args": ["-Wt=300", "-c=cmd /c ping -n 3 127.0.0.1 >nul &rem", "a.txt"] },
   { "name": "exec-verbose", "cmd": "-xe", "args": ["-V", "-c=cmd /c echo", "a.txt"] },
   { "name": "exec-stdin-list", "cmd": "-xe", "args": ["-I=-", "-c=cmd /c echo"], "stdin": "a.txt\nc.log\n" },
   { "name": "exec-readonly-force", "cmd": "-xe", "args": ["-f", "-c=cmd /c echo", "attr\\readonly.txt"] },

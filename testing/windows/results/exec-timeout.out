@@ -1,0 +1,12 @@
+# case: exec-timeout
+# run:  llfile -xe -Wt=300 "-c=cmd /c ping -n 3 127.0.0.1 >nul &rem" a.txt
+# cwd:  .
+exit=12
+--- stdout
+cmd /c ping -n 3 127.0.0.1 >nul &rem .\a.txt
+
+1 Errors
+<TIME>
+<no newline at end>
+--- stderr
+Exec  Error:(1460) This operation returned because the timeout period expired.  cmd /c ping -n 3 127.0.0.1 >nul &rem .\a.txt

@@ -489,6 +489,19 @@ bool RunCommand(const char* command, DWORD* pExitCode, int waitMsec)
     // Wait until child process exits.
     DWORD createStatus = WaitForSingleObject(pi.hProcess, waitMsec);
 
+    if (createStatus == WAIT_TIMEOUT)
+    {
+        // Was reported as if the child had exited with code 258 (WAIT_TIMEOUT), and the hung
+        // child was left running. Stop it and report the timeout as a failure to run.
+        TerminateProcess(pi.hProcess, WAIT_TIMEOUT);
+        WaitForSingleObject(pi.hProcess, 1000);
+        CloseHandle(pi.hProcess);
+        CloseHandle(pi.hThread);
+        if (pExitCode)
+            *pExitCode = WAIT_TIMEOUT;
+        SetLastError(ERROR_TIMEOUT);
+        return false;
+    }
 
     if (pExitCode)
     {
