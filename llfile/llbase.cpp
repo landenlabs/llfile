@@ -483,7 +483,7 @@ bool LLBase::GrepOpt::Parse(const std::string& str)
 			repeatReplace = true;
 			break;
         case 'H':	// hide
-            while (islower(*strPtr))
+            while (islower((unsigned char)*strPtr))
             {
                 switch (*strPtr++)
                 {

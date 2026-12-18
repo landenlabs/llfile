@@ -1001,7 +1001,7 @@ const char* ParseTimeOp(
 
 #if 0
 // Doesnt work - eats up "now" as in -T=mGnow
-    while (NotEOC(*cmdOpts) && !(isdigit(*cmdOpts) || *cmdOpts == '-'))
+    while (NotEOC(*cmdOpts) && !(isdigit((unsigned char)*cmdOpts) || *cmdOpts == '-'))
     {
         cmdOpts++;
     }

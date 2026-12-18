@@ -542,7 +542,7 @@ no_more_flag_characters:;
                 have_field_width = true;
             }
             else
-                while (isdigit(*f))
+                while (isdigit((unsigned char)*f))
                 {
                     ++f;
                     ++direc_length;
@@ -578,7 +578,7 @@ no_more_flag_characters:;
                     }
                     else
                     {
-                        while (isdigit (*f))
+                        while (isdigit((unsigned char)*f))
                         {
                             ++f;
                             ++direc_length;

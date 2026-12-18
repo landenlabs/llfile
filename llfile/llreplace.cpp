@@ -491,7 +491,7 @@ int LLReplace::Run(const char* cmdOpts, int argc, const char* pDirs[])
             break;
 
         case 'R':   // Get Replacement string
-			if (isalpha(cmdOpts[1]))
+			if (isalpha((unsigned char)cmdOpts[1]))
 			{
 				// Check for special case -Rafter=... or -Rbefore=...
 				const char* eqPos = strchr(cmdOpts+2, '=');

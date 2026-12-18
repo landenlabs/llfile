@@ -38,8 +38,10 @@
 // ---------------------------------------------------------------------------
 char* PadRight(char* str, size_t maxLen, size_t padLen, char padChr)
 {
-    if (padLen > maxLen)
-        padLen = maxLen;
+    if (maxLen == 0)
+        return str;
+    if (padLen > maxLen - 1)    // leave room for the terminator (str[padLen] is written)
+        padLen = maxLen - 1;
 
     size_t wlen = strlen(str);
     if (padLen > wlen)
@@ -53,8 +55,10 @@ char* PadRight(char* str, size_t maxLen, size_t padLen, char padChr)
 // ---------------------------------------------------------------------------
 char* PadLeft(char* str, size_t maxLen, size_t padLen, char padChr)
 {
-    if (padLen > maxLen)
-        padLen = maxLen;
+    if (maxLen == 0)
+        return str;
+    if (padLen > maxLen - 1)    // leave room for the terminator (str[padLen] is written)
+        padLen = maxLen - 1;
 
     size_t wlen = strlen(str);
     if (padLen > wlen)
@@ -74,14 +78,14 @@ char* TrimString(char* str)
     char* pDst = str;
     char* pSrc = str;
 
-    while (*pSrc && isspace(*pSrc))
+    while (*pSrc && isspace((unsigned char)*pSrc))
         pSrc++;         // remove leader
 
     while (*pDst++ = *pSrc++)
     {}
 
     pDst--;
-    while (pDst != str && isspace(pDst[-1]))
+    while (pDst != str && isspace((unsigned char)pDst[-1]))
         *--pDst = '\0'; // remove trailer
 
     return str;

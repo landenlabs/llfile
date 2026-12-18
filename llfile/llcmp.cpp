@@ -306,12 +306,12 @@ int LLCmp::Run(const char* cmdOpts, int argc, const char* pDirs[])
 			{
 			case 'e':
 				m_delCmd = eMatchDel;
-                if (isdigit(str[1]))
+                if (isdigit((unsigned char)str[1]))
                     m_delFiles = (str[1] == '1') ? 0 : 1;
 				break;
 			case 'n':
 				m_delCmd = eNoMatchDel;
-                if (isdigit(str[1]))
+                if (isdigit((unsigned char)str[1]))
                     m_delFiles = (str[1] == '1') ? 0 : 1;
 				break;
 			case 'g':  // g or g2
