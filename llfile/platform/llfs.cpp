@@ -8,6 +8,47 @@
 #include "../llplatform.h"
 
 // ---------------------------------------------------------------------------
+#ifdef HAVE_WIN
+namespace {
+struct CopyProgressData
+{
+    LLProgressCb cb;
+    void*        data;
+};
+
+DWORD CALLBACK CopyProgressRoutine(
+    LARGE_INTEGER totalFileSize, LARGE_INTEGER totalBytesTransferred,
+    LARGE_INTEGER /*streamSize*/, LARGE_INTEGER /*streamBytesTransferred*/,
+    DWORD /*streamNumber*/, DWORD /*callbackReason*/,
+    HANDLE /*srcFile*/, HANDLE /*dstFile*/, LPVOID lpData)
+{
+    const CopyProgressData* pData = (const CopyProgressData*)lpData;
+    switch (pData->cb(totalFileSize.QuadPart, totalBytesTransferred.QuadPart, pData->data))
+    {
+    case LLProgressQuiet:  return PROGRESS_QUIET;
+    case LLProgressCancel: return PROGRESS_CANCEL;
+    default:               return PROGRESS_CONTINUE;
+    }
+}
+}
+#endif
+
+bool LLFs::Copy(const char* src, const char* dst, LLProgressCb progressCb, void* data,
+    int* pCancel, unsigned flags)
+{
+#ifdef HAVE_WIN
+    DWORD copyFlags = 0;
+    if (flags & LLCopyFailIfExists)
+        copyFlags |= COPY_FILE_FAIL_IF_EXISTS;
+    if (flags & LLCopySymlink)
+        copyFlags |= COPY_FILE_COPY_SYMLINK;
+    CopyProgressData progress = { progressCb, data };
+    return CopyFileEx(src, dst, progressCb ? CopyProgressRoutine : NULL,
+        progressCb ? &progress : NULL, (LPBOOL)pCancel, copyFlags) != 0;
+#endif
+}
+
+// ---------------------------------------------------------------------------
 bool LLFs::GetFileInfo(const char* path, LLFileInfo& info, bool allowDirs)
 {
 #ifdef HAVE_WIN

@@ -25,8 +25,22 @@
 using LLFileInfo = BY_HANDLE_FILE_INFORMATION;
 #endif
 
+// Copy progress: what the callback wants next.
+enum LLProgress { LLProgressContinue, LLProgressQuiet /* no more callbacks */, LLProgressCancel };
+// Called during a copy with the total size and the bytes copied so far.
+typedef LLProgress (*LLProgressCb)(int64_t totalSize, int64_t copiedSize, void* data);
+
+// LLFs::Copy flags
+constexpr unsigned LLCopyFailIfExists = 1;   // don't replace an existing destination
+constexpr unsigned LLCopySymlink      = 2;   // copy a symlink itself, not its target
+
 namespace LLFs
 {
+    // Copy src to dst (data, attributes, times). progressCb may be null. Setting
+    // *pCancel non-zero during the copy cancels it.
+    bool Copy(const char* src, const char* dst, LLProgressCb progressCb, void* data,
+        int* pCancel, unsigned flags);
+
     // Information about a file or directory. On failure returns false and zeroes info.
     // allowDirs=false fails for directories (GetFileId relies on that, see dirscan).
     bool GetFileInfo(const char* path, LLFileInfo& info, bool allowDirs = true);

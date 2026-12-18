@@ -255,16 +255,16 @@ int CopyDirTree(const char* srcDir, const char* dstDir,
 
 // Append src to dst, return GetLastError on error, else 0.  
 // dst can be "-" to write to stdout.
-DWORD AppendFile(const char* srcFile, const char* dstFile, LPPROGRESS_ROUTINE  pProgreeCb,
-	void* pData, BOOL* pCancel, DWORD flags);
+DWORD AppendFile(const char* srcFile, const char* dstFile, LLProgressCb  pProgreeCb,
+	void* pData, int* pCancel, DWORD flags);
 
-DWORD CopyFollowFile(const char* srcFile, const char* dstFile, LPPROGRESS_ROUTINE  pProgreeCb,
-	void* pData, BOOL* pCancel, DWORD flags);
+DWORD CopyFollowFile(const char* srcFile, const char* dstFile, LLProgressCb  pProgreeCb,
+	void* pData, int* pCancel, DWORD flags);
 
 DWORD OverWriteFile( const char* dstFile,
-    LPPROGRESS_ROUTINE  pProgreeCb = NULL, // nullable
+    LLProgressCb  pProgreeCb = NULL, // nullable
     void* pData = NULL,                    // nullable
-    BOOL* pCancel = NULL,                  // nullable
+    int* pCancel = NULL,                  // nullable
     DWORD flags = 0);                      // Not currently used
 
 };  // End-of-namespace LLSup

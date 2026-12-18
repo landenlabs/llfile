@@ -73,7 +73,7 @@ public:
 	bool		m_append;
 	bool		m_follow;
 
-    BOOL        m_cancel;         // used by ProgressCb
+    int         m_cancel;         // used by ProgressCb
     DWORD       m_copyTick;       // used by ProgressCb
     DWORD       m_chmod;          // change permission, 0=noChange, _S_IWRITE  or _S_IREAD
 
@@ -93,10 +93,10 @@ protected:
 	bool CopyFile(
 		const char* srcFile,
 		const char* dstFile,
-		LPPROGRESS_ROUTINE  pProgreeCb,
+		LLProgressCb pProgreeCb,
 		void* pData,
-		BOOL* pCancel,
-		DWORD flags);
+		int* pCancel,
+		unsigned flags);
 };
 
 

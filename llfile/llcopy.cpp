@@ -277,19 +277,10 @@ int LLCopy::Run(const char* cmdOpts, int argc, const char* pDirs[])
 }
 
 // ---------------------------------------------------------------------------
-static DWORD WINAPI CopyProgressCb(
-    LARGE_INTEGER totalFilesSize,
-    LARGE_INTEGER totalCopied,
-    LARGE_INTEGER streamSize,
-    LARGE_INTEGER streamCopied,
-    DWORD streamNumber,
-    DWORD reason,
-    LLHandle srcFile,
-    LLHandle m_dstPath,
-    LPVOID data)
+static LLProgress CopyProgressCb(int64_t totalFilesSize, int64_t totalCopied, void* data)
 {
-    if (totalFilesSize.QuadPart < 100000)
-        return PROGRESS_QUIET;
+    if (totalFilesSize < 100000)
+        return LLProgressQuiet;
 
     LLCopy* pLLCopy = (LLCopy*)data;
     char  msg[40];
@@ -297,33 +288,32 @@ static DWORD WINAPI CopyProgressCb(
     // const LONGLONG MB = 1LL << 20;
     double ticks = (LLTime::TickMsec() - pLLCopy->m_startTick) / 1000.0;
 
-    double bytesPerSec = (ticks==0) ? 0.0 : ((pLLCopy->m_totalBytes + totalCopied.QuadPart) / MB) / ticks;
+    double bytesPerSec = (ticks==0) ? 0.0 : ((pLLCopy->m_totalBytes + totalCopied) / MB) / ticks;
 
     msgLen = snprintf(msg, sizeof(msg), "#%u %.2f MBytes/Sec,  %3u%%   ",
         (uint)pLLCopy->m_countOutFiles, bytesPerSec,
-        (uint)(totalCopied.QuadPart*100/totalFilesSize.QuadPart));
+        (uint)(totalCopied*100/totalFilesSize));
 
     LLConsole::WriteInPlace(msg, msgLen);
 
-    // return (totalCopied.QuadPart < totalFilesSize.QuadPart) ? PROGRESS_CONTINUE : PROGRESS_QUIET;
-    return PROGRESS_CONTINUE;
+    return LLProgressContinue;
 }
 
 // ---------------------------------------------------------------------------
 bool LLCopy::CopyFile(
 	const char* srcFile,
 	const char* dstFile,
-	LPPROGRESS_ROUTINE  pProgreeCb,
+	LLProgressCb pProgreeCb,
 	void* pData,
-	BOOL* pCancel,
-	DWORD flags)
+	int* pCancel,
+	unsigned flags)
 {
 	if (m_follow)
 		return LLSup::CopyFollowFile(srcFile, dstFile, pProgreeCb, pData, pCancel, flags) == 0;
 	else if (m_append)
 		return LLSup::AppendFile(srcFile, dstFile, pProgreeCb, pData, pCancel, flags) == 0;
 
-	return CopyFileEx(srcFile, dstFile, pProgreeCb, pData, pCancel, flags) != 0;
+	return LLFs::Copy(srcFile, dstFile, pProgreeCb, pData, pCancel, flags);
 }
 
 // ---------------------------------------------------------------------------
@@ -525,7 +515,6 @@ int LLCopy::ProcessEntry(
                      retStatus = CopyCompressed(m_srcPath, m_dstPath);
                      break;
                 }
-                // (LPPROGRESS_ROUTINE)
                 else if (CopyFile(m_srcPath, m_dstPath, &CopyProgressCb, this, &m_cancel, 0) == false)
                 {
                     if (retry+1 == sMaxRetry)

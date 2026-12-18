@@ -1515,42 +1515,23 @@ struct CopyDirTreeData
 };
 
 // ---------------------------------------------------------------------------
-static  DWORD __stdcall ProgressCb(
-    LARGE_INTEGER totalFilesSize,
-    LARGE_INTEGER totalCopied,
-    LARGE_INTEGER streamSize,
-    LARGE_INTEGER streamCopied,
-    DWORD streamNumber,
-    DWORD reason,
-    LLHandle srcFile,
-    LLHandle dstFile,
-    LPVOID data)
+static LLProgress ProgressCb(int64_t totalFilesSize, int64_t totalCopied, void* data)
 {
-    if (totalFilesSize.QuadPart != 0 && totalFilesSize.QuadPart < 100000)
-        return PROGRESS_QUIET;
+    if (totalFilesSize != 0 && totalFilesSize < 100000)
+        return LLProgressQuiet;
 
     char  msg[10];
     DWORD msgLen = 0;
 
-	if (totalFilesSize.QuadPart == 0)
-		msgLen = snprintf(msg, sizeof(msg), "%u ",(uint)totalCopied.LowPart);
+	if (totalFilesSize == 0)
+		msgLen = snprintf(msg, sizeof(msg), "%u ",(uint)totalCopied);
 	else
 		msgLen = snprintf(msg, sizeof(msg), "%u%% ",
-			(uint)(totalCopied.QuadPart*100/totalFilesSize.QuadPart));
+			(uint)(totalCopied*100/totalFilesSize));
 
-#if 0
-    LLHandle consoleHandle = (LLHandle)data;
-    DWORD written;
-
-    CONSOLE_SCREEN_BUFFER_INFO consoleScreenBufferInfo;
-    GetConsoleScreenBufferInfo(consoleHandle, &consoleScreenBufferInfo);
-    WriteConsoleA(consoleHandle, msg, msgLen, &written, 0);
-    SetConsoleCursorPosition(consoleHandle, consoleScreenBufferInfo.dwCursorPosition);
-#else
     std::cout << msg << "\r";
-#endif
 
-    return (totalCopied.QuadPart < totalFilesSize.QuadPart) ? PROGRESS_CONTINUE : PROGRESS_QUIET;
+    return (totalCopied < totalFilesSize) ? LLProgressContinue : LLProgressQuiet;
 }
 
 //-----------------------------------------------------------------------------
@@ -1623,10 +1604,9 @@ int CopyDirTreeCb(void * pData, const char* pDir, const LLFindData * pFileData, 
             //
             // CopyFileEx() to monitor progress
             //
-            BOOL cancel = false;
-            DWORD flags = COPY_FILE_FAIL_IF_EXISTS | COPY_FILE_COPY_SYMLINK;
-            if (CopyFileEx(srcFile, dstFile, (LPPROGRESS_ROUTINE) &ProgressCb, pCopyData,
-                &cancel, flags) == 0)
+            int cancel = 0;
+            if (!LLFs::Copy(srcFile, dstFile, &ProgressCb, pCopyData,
+                &cancel, LLCopyFailIfExists | LLCopySymlink))
             {
                 LLErr error = LLError::Last();
                 if (error)
@@ -1692,9 +1672,9 @@ int CopyDirTree(
 DWORD AppendFile( 
 		const char* srcFile,
 		const char* dstFile,
-		LPPROGRESS_ROUTINE  pProgreeCb,
+		LLProgressCb  pProgreeCb,
 		void* pData,
-		BOOL* pCancel,
+		int* pCancel,
 		DWORD flags)
 {
 	LLFile srcFile_;
@@ -1729,9 +1709,9 @@ DWORD AppendFile(
 DWORD CopyFollowFile(
 	const char* srcFile,
 	const char* dstFile,
-	LPPROGRESS_ROUTINE  pProgreeCb,
+	LLProgressCb  pProgreeCb,
 	void* pData,
-	BOOL* pCancel,
+	int* pCancel,
 	DWORD flags)
 {
 	LLFile srcFile_;
@@ -1787,7 +1767,7 @@ DWORD CopyFollowFile(
 		if (--progressPeriodCnt == 0 && pProgreeCb != NULL)
 		{
 			progressPeriodCnt = sProgressPeriodCnt;
-			pProgreeCb(liSrcSize, liWritten, liSrcSize, liWritten, 0, 0, srcFile_.Native(), appendFile.Native(), pData);
+			pProgreeCb(liSrcSize.QuadPart, liWritten.QuadPart, pData);
 		}
 	}
 	return 0;
@@ -1797,9 +1777,9 @@ DWORD CopyFollowFile(
 // Overwrite file - used  prior to deletion to securely delete file.
 DWORD OverWriteFile(
     const char* dstFile,
-    LPPROGRESS_ROUTINE  pProgreeCb, // nullable
+    LLProgressCb  pProgreeCb, // nullable
     void* pData,                    // nullable
-    BOOL* pCancel,                  // nullable
+    int* pCancel,                  // nullable
     DWORD flags)                    // not currently used
 {
     LLFile overWrite;
@@ -1811,7 +1791,7 @@ DWORD OverWriteFile(
 
     liWritten.QuadPart = liZero.QuadPart = 0;
 
-    BOOL cancel;
+    int cancel;
     if (pCancel == NULL)
         pCancel = &cancel;
 
@@ -1839,7 +1819,7 @@ DWORD OverWriteFile(
         if (--progressPeriodCnt == 0 && pProgreeCb != NULL)
         {
             progressPeriodCnt = sProgressPeriodCnt;
-            pProgreeCb(liSrcSize, liWritten, liSrcSize, liWritten, 0, 0, NULL, overWrite.Native(), pData);
+            pProgreeCb(liSrcSize.QuadPart, liWritten.QuadPart, pData);
         }
     }
     return 0;
