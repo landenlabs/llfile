@@ -227,6 +227,7 @@
     <ClCompile Include="..\llfile\platform\lltime.cpp" />
     <ClCompile Include="..\llfile\platform\llconsole.cpp" />
     <ClCompile Include="..\llfile\platform\llprocess.cpp" />
+    <ClCompile Include="..\llfile\platform\lltrash.cpp" />
     <ClCompile Include="..\llfile\llfind.cpp" />
     <ClCompile Include="..\llfile\llinfo.cpp" />
     <ClCompile Include="..\llfile\llmove.cpp" />
@@ -263,6 +264,7 @@
     <ClInclude Include="..\llfile\platform\lltime.h" />
     <ClInclude Include="..\llfile\platform\llconsole.h" />
     <ClInclude Include="..\llfile\platform\llprocess.h" />
+    <ClInclude Include="..\llfile\platform\lltrash.h" />
     <ClInclude Include="..\llfile\llreplace.h" />
     <ClInclude Include="..\llfile\llsize.h" />
     <ClInclude Include="..\llfile\llstring.h" />

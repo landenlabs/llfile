@@ -1414,8 +1414,6 @@ const char* ParseOutput(const char* cmdOpts, bool tee)
 
 // ---------------------------------------------------------------------------
 
-#include <shellapi.h>
-#pragma comment(lib, "shell32")
 
 /*
 @rem works
@@ -1468,31 +1466,10 @@ int RemoveFile(const char* filePath, bool DelToRecycleBin, bool secureRemove)
     }
     if (DelToRecycleBin)
     {
-        SHFILEOPSTRUCT fileop;
-        ClearMemory(&fileop, sizeof(fileop));
-        fileop.wFunc = FO_DELETE;
-        fileop.fFlags = FOF_ALLOWUNDO |FOF_FILESONLY | FOF_SILENT | FOF_NOCONFIRMATION | FOF_NOERRORUI;
-
-        int len = strlen(filePath);
-        assert(len < LL_MAX_PATH);
-        char filePathzz[LL_MAX_PATH];
-
-        LLStrCopy(filePathzz, std::size(filePathzz), filePath);
-        if (len+2 < LL_MAX_PATH)
-        {
-            filePathzz[len+1] = '\0';
-            fileop.pFrom = filePathzz;
-            int result = SHFileOperation(&fileop);
-
-            if (result == 0)
-                return 0;
-
+        int result = LLTrash::Move(filePath, false);
+        if (result > 0)
             _doserrno = result;    // EIO, ENOENT, EACCES, EBUSY, EEXIST
-            return result;
-        }
-
-        // Filename to long
-        return -1;
+        return result;
     }
     else
     {
@@ -1519,29 +1496,11 @@ int RemoveDirectory(const char* dirPath, bool DelToRecycleBin)
 {
     if (DelToRecycleBin)
     {
-        SHFILEOPSTRUCT fileop;
-        ClearMemory(&fileop,sizeof(fileop));
-        fileop.wFunc = FO_DELETE;
-        fileop.fFlags = FOF_ALLOWUNDO | FOF_NORECURSION | FOF_SILENT | FOF_NOCONFIRMATION | FOF_NOERRORUI;
-
-        int len = strlen(dirPath);
-        assert(len < LL_MAX_PATH);
-        char dirPathzz[LL_MAX_PATH];
-
-        LLStrCopy(dirPathzz, std::size(dirPathzz), dirPath);
-        if (len+2 < LL_MAX_PATH)
-        {
-            dirPathzz[len+1] = '\0';
-            fileop.pFrom = dirPathzz;
-            int result =  SHFileOperation(&fileop);
-            if (result == 0)
-                return 0;
-
+        int result = LLTrash::Move(dirPath, true);
+        if (result == 0)
+            return 0;
+        if (result > 0)
             _doserrno = EACCES;    // EIO, ENOENT, EACCES, EBUSY, EEXIST
-            return -1;
-        }
-
-        // Filename to long
         return -1;
     }
     else

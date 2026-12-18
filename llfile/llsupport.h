@@ -46,6 +46,7 @@
 #include "platform/lltime.h"
 #include "platform/llconsole.h"
 #include "platform/llprocess.h"
+#include "platform/lltrash.h"
 
 
 
