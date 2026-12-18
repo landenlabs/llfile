@@ -117,7 +117,17 @@ public:
     }
 
     void Clear()
-    {  m_pShareItem = NULL; }
+    {
+        // Release our reference (was just nulled, leaking the item when this was the last ref).
+        if (m_pShareItem != NULL)
+        {
+            int refCnt = m_pShareItem->Dec();
+            assert(refCnt >= 0);
+            if (0 == refCnt)
+                delete m_pShareItem;
+            m_pShareItem = NULL;
+        }
+    }
 
     operator T*() const
     { 
