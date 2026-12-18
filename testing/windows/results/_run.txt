@@ -1,12 +1,12 @@
 llfile golden test run
-date:      2026-12-18 08:51:19 -05:00
+date:      2026-12-18 10:52:50 -05:00
 mode:      compare
-exe:       llfile.exe (copy)  (6.12.10.0, 2026-12-18 08:46)
-git:       54945f8 multi-os/phase2-5
+exe:       llfile.exe (copy)  (6.12.10.0, 2026-12-18 10:48)
+git:       73eb481 multi-os/phase6
 os:        Microsoft Windows NT 10.0.26200.0
 culture:   en-US   timezone: Eastern Standard Time
 powershell 5.1.26100.10248
-result:    compared: 356 passed, 0 failed, 0 skipped in 258.3s
+result:    compared: 356 passed, 0 failed, 0 skipped in 227.9s
 
 skipped:
 
