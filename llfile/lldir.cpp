@@ -288,15 +288,12 @@ static double time_d(const LLFileTime& ft)
 // ---------------------------------------------------------------------------
 static std::ostream& Format(std::ostream& out, const LLFileTime& utcFT)
 {
-    SYSTEMTIME sysTime;
+    LLSysTime sysTime;
 
 
 	if (LLDir::sConfig.m_refDateTime)
 	{
-		SYSTEMTIME nowStUtc;
-		GetSystemTime(&nowStUtc);
-		LLFileTime nowFtUtc;
-		SystemTimeToFileTime(&nowStUtc, &nowFtUtc);
+		LLFileTime nowFtUtc = LLTime::NowUtc();
 
 		LLFileTime deltaFt = nowFtUtc - utcFT;
 		__int64* delta64 = (__int64*)&deltaFt;
@@ -323,11 +320,11 @@ static std::ostream& Format(std::ostream& out, const LLFileTime& utcFT)
     if (LLDir::sConfig.m_fileTimeLocalTZ)
     {
         // Convert UTC to local Timezone
-        LLSup::FileTimeToLocalSystemTime(utcFT, sysTime);
+        LLTime::ToLocalSystemTime(utcFT, sysTime);
     }
     else
     {
-        FileTimeToSystemTime(&utcFT, &sysTime);
+        LLTime::ToSystemTime(utcFT, sysTime);
     }
     
 	// "yy/mm/dd hh:mm:ss.sss "
@@ -758,9 +755,7 @@ LLDir::LLDir()
     m_minCTime.dwHighDateTime = m_minCTime.dwLowDateTime = sMinus1;
     m_maxATime.dwHighDateTime = m_minCTime.dwLowDateTime = 0;
 
-    SYSTEMTIME utcTime;
-    GetSystemTime(&utcTime);
-    SystemTimeToFileTime(&utcTime, &m_setUtcTime);
+    m_setUtcTime = LLTime::NowUtc();
 
     sConfigp = &GetConfig();
 
@@ -902,9 +897,7 @@ int LLDir::Run(const char* cmdOpts, int argc, const char* pDirs[])
                 m_setTime = true;
                 cmdOpts++;
 
-                SYSTEMTIME utcTime;
-                GetSystemTime(&utcTime);
-                SystemTimeToFileTime(&utcTime, &m_setUtcTime);
+                m_setUtcTime = LLTime::NowUtc();
 
                 if (cmdOpts[1] == sEQchr)
                 {
@@ -1259,9 +1252,9 @@ int LLDir::DirFile(const char* fullFile, int depth)
     {
         fileData.nFileSizeLow = fileStat.st_size;
 
-        LLSup::UnixTimeToFileTime(fileStat.st_ctime, fileData.ftCreationTime);
-        LLSup::UnixTimeToFileTime(fileStat.st_atime, fileData.ftLastAccessTime);
-        LLSup::UnixTimeToFileTime(fileStat.st_mtime, fileData.ftLastWriteTime);
+        LLTime::FromUnix(fileStat.st_ctime, fileData.ftCreationTime);
+        LLTime::FromUnix(fileStat.st_atime, fileData.ftLastAccessTime);
+        LLTime::FromUnix(fileStat.st_mtime, fileData.ftLastWriteTime);
         fileData.dwFileAttributes = FILE_ATTRIBUTE_NORMAL;
         fileData.dwFileAttributes |= ((fileStat.st_mode & _S_IFDIR) != 0) ? FILE_ATTRIBUTE_DIRECTORY : 0;
         fileData.dwFileAttributes |= ((fileStat.st_mode & _S_IWRITE) == 0) ? FILE_ATTRIBUTE_READONLY : 0;
@@ -1972,9 +1965,9 @@ int LLDir::ProcessEntry(
     else
         m_fileCount++;
 
-    if (CompareFileTime(&pFileData->ftCreationTime, &m_minCTime) < 0)
+    if (LLTime::Compare(pFileData->ftCreationTime, m_minCTime) < 0)
         m_minCTime = pFileData->ftCreationTime;
-    if (CompareFileTime(&pFileData->ftLastAccessTime, &m_maxATime) > 0)
+    if (LLTime::Compare(pFileData->ftLastAccessTime, m_maxATime) > 0)
         m_maxATime = pFileData->ftLastAccessTime;
 
     return retStatus;   // sOkay = 1, means one file or directory was displayed.

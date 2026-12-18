@@ -43,6 +43,7 @@
 #include <string>
 #include <regex>
 #include "llplatform.h"
+#include "platform/lltime.h"
 
 
 
@@ -188,10 +189,7 @@ const char* ParseTimeOp(const char* cmdOpts, bool& valid, TimeFields&, SizeOp&, 
 bool ParseTime(const char*& inStr, LLFileTime& outFileUtcTime);
 // Return true if time operation passes.
 bool TimeOperation(const LLFindData* pDirEntry, SizeOp, TimeFields, LLFileTime& refTime);
-LLFileTime UnixTimeToFileTime(time_t t, LLFileTime& fileTime);
 std::ostream& Format(std::ostream& out, const LLFileTime& utcFT, bool localTz=true);
-// UTC file time to local wall-clock time, using the UTC offset in effect on that date (DST aware).
-bool FileTimeToLocalSystemTime(const LLFileTime& utcFT, SYSTEMTIME& localST);
 
 
 // Get Fieinformation

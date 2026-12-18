@@ -569,10 +569,7 @@ int ReadFileList(
         }
         else
         {
-            SYSTEMTIME nowStUtc;
-            GetSystemTime(&nowStUtc);
-            LLFileTime nowFtUtc;
-            SystemTimeToFileTime(&nowStUtc, &nowFtUtc);
+            LLFileTime nowFtUtc = LLTime::NowUtc();
 
             findData.dwFileAttributes = 0;
             findData.ftCreationTime = nowFtUtc;
@@ -696,13 +693,10 @@ bool SetFileModTime(const char *path)
         return false;
 
     LLFileTime modtime;
-    SYSTEMTIME st;
 
     if (GetFileTime(fh, NULL, NULL, &modtime) != 0)
     {
-        FileTimeToSystemTime(&modtime, &st);
-        GetSystemTime(&st);
-        SystemTimeToFileTime(&st, &modtime);
+        modtime = LLTime::NowUtc();
         bool okay = (SetFileTime(fh, NULL, NULL, &modtime) != 0);
         // CloseHandle(fh);
         return okay;
@@ -760,27 +754,9 @@ bool SetFileModTime(const char* dstPath, const char* srcPath)
 // Return difference (ft1-ft2)%mod
 int FileTimeDifference(const LLFileTime& ft1, const LLFileTime& ft2, const ULONGLONG& resolution)
 {
-    LARGE_INTEGER LIft1, LIft2;
-    LIft1.HighPart = ft1.dwHighDateTime;
-    LIft1.LowPart = ft1.dwLowDateTime;
-    LIft2.HighPart = ft2.dwHighDateTime;
-    LIft2.LowPart = ft2.dwLowDateTime;
-
-    LONGLONG delta = LIft1.QuadPart - LIft2.QuadPart;
+    LONGLONG delta = LLTime::ToTicks(ft1) - LLTime::ToTicks(ft2);
     delta = delta / (LONGLONG)resolution;   // signed division (unsigned made "older" a huge positive)
     return (int)delta;
-}
-
-//-----------------------------------------------------------------------------
-inline LLFileTime UnixTimeToFileTime(time_t t, LLFileTime& fileTime)
-{
-    // Note that LONGLONG is a 64-bit value
-    LONGLONG ll;
-
-    ll = Int32x32To64(t, 10000000) + 116444736000000000;
-    fileTime.dwLowDateTime = (DWORD)ll;
-    fileTime.dwHighDateTime = ll >> 32;
-    return fileTime;
 }
 
 //-----------------------------------------------------------------------------
@@ -806,7 +782,7 @@ bool ParseTime(const char*& inStr, LLFileTime& outFileUtcTime)
         const lstring tmStr = timePieces[0];
         if (LLStrICmp(tmStr, "now") == 0 || LLStrICmp(tmStr, "latest") == 0)
         {
-            UnixTimeToFileTime(utcSeconds, outFileUtcTime);
+            LLTime::FromUnix(utcSeconds, outFileUtcTime);
             inStr += tmStr.length();
             return true;
         }
@@ -838,7 +814,7 @@ bool ParseTime(const char*& inStr, LLFileTime& outFileUtcTime)
             return false;
         }
 
-        UnixTimeToFileTime(utcSeconds + seconds, outFileUtcTime);
+        LLTime::FromUnix(utcSeconds + seconds, outFileUtcTime);
 
         inStr += tmStr.length();
         return true;
@@ -887,7 +863,7 @@ bool ParseTime(const char*& inStr, LLFileTime& outFileUtcTime)
         tmLocValues.tm_sec  = timeParts[5];
 
         time_t utcTime = _mkgmtime(&tmLocValues);
-        UnixTimeToFileTime(utcTime, outFileUtcTime);
+        LLTime::FromUnix(utcTime, outFileUtcTime);
 
         inStr += strcspn(inStr, sEOCstr);
         return true;
@@ -895,27 +871,17 @@ bool ParseTime(const char*& inStr, LLFileTime& outFileUtcTime)
 }
 
 // ---------------------------------------------------------------------------
-bool FileTimeToLocalSystemTime(const LLFileTime& utcFT, SYSTEMTIME& localST)
-{
-    // FileTimeToLocalFileTime applies the current UTC offset, so a summer date
-    // viewed in winter would be off by an hour. Convert via the time zone rules instead.
-    SYSTEMTIME utcST;
-    return FileTimeToSystemTime(&utcFT, &utcST) &&
-        SystemTimeToTzSpecificLocalTime(NULL, &utcST, &localST);
-}
-
-// ---------------------------------------------------------------------------
 std::ostream& Format(std::ostream& out, const LLFileTime& utcFT, bool asLocal)
 {
-    SYSTEMTIME sysTime;
+    LLSysTime sysTime;
 
     if (asLocal)
     {
-        FileTimeToLocalSystemTime(utcFT, sysTime);      // Convert UTC to local Timezone
+        LLTime::ToLocalSystemTime(utcFT, sysTime);      // Convert UTC to local Timezone
     }
     else
     {
-        FileTimeToSystemTime(&utcFT, &sysTime);
+        LLTime::ToSystemTime(utcFT, sysTime);
     }
 
     char szLocalDate[255], szLocalTime[255];
@@ -1023,7 +989,7 @@ const char* ParseTimeOp(
 // Use to debug time test
 int CompareFileTimeDbg(const LLFileTime* ft1, const LLFileTime* ft2, const LLFindData* pDirEntry)
 {
-    int diff = CompareFileTime(ft1, ft2);
+    int diff = LLTime::Compare(*ft1, *ft2);
 
     LLMsg::Out() << pDirEntry->cFileName << " ";
     LLSup::Format(LLMsg::Out(), *ft1, true);
@@ -1052,27 +1018,27 @@ bool TimeOperation(
     switch (timeOp)
     {
     case eOpEqual:
-        if (isAccTm && CompareFileTime(&pDirEntry->ftLastAccessTime, &refFtime) == 0)
+        if (isAccTm && LLTime::Compare(pDirEntry->ftLastAccessTime, refFtime) == 0)
             return true;
-        if (isCrtTm && CompareFileTime(&pDirEntry->ftCreationTime, &refFtime) == 0)
+        if (isCrtTm && LLTime::Compare(pDirEntry->ftCreationTime, refFtime) == 0)
             return true;
-        if (isModTm && CompareFileTime(&pDirEntry->ftLastWriteTime, &refFtime) == 0)
+        if (isModTm && LLTime::Compare(pDirEntry->ftLastWriteTime, refFtime) == 0)
             return true;
         break;
     case eOpGreater:
-        if (isAccTm && CompareFileTime(&pDirEntry->ftLastAccessTime, &refFtime) > 0)
+        if (isAccTm && LLTime::Compare(pDirEntry->ftLastAccessTime, refFtime) > 0)
             return true;
-        if (isCrtTm && CompareFileTime(&pDirEntry->ftCreationTime, &refFtime) > 0)
+        if (isCrtTm && LLTime::Compare(pDirEntry->ftCreationTime, refFtime) > 0)
             return true;
-        if (isModTm && CompareFileTime(&pDirEntry->ftLastWriteTime, &refFtime) > 0)
+        if (isModTm && LLTime::Compare(pDirEntry->ftLastWriteTime, refFtime) > 0)
             return true;
         break;
     case eOpLess:
-        if (isAccTm && CompareFileTime(&pDirEntry->ftLastAccessTime, &refFtime) < 0)
+        if (isAccTm && LLTime::Compare(pDirEntry->ftLastAccessTime, refFtime) < 0)
             return true;
-        if (isCrtTm && CompareFileTime(&pDirEntry->ftCreationTime, &refFtime) < 0)
+        if (isCrtTm && LLTime::Compare(pDirEntry->ftCreationTime, refFtime) < 0)
             return true;
-        if (isModTm && CompareFileTime(&pDirEntry->ftLastWriteTime, &refFtime) < 0)
+        if (isModTm && LLTime::Compare(pDirEntry->ftLastWriteTime, refFtime) < 0)
             return true;
         break;
     case eOpNone:

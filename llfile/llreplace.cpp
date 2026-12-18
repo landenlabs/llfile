@@ -752,10 +752,6 @@ int LLReplace::Run(const char* cmdOpts, int argc, const char* pDirs[])
     {
     case 'a':   // age,  -0=a
         {
-        LLFileTime   ltzFT;
-        SYSTEMTIME sysTime;
-        FileTimeToLocalFileTime(&m_fileData.ftLastWriteTime, &ltzFT);    // convert UTC to local Timezone
-        FileTimeToSystemTime(&ltzFT, &sysTime);
 
         // TODO - compare to local time and return age.
         return 0;

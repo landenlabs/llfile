@@ -338,10 +338,6 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
     {
     case 'a':   // age,  -0=a
         {
-        LLFileTime   ltzFT;
-        SYSTEMTIME sysTime;
-        FileTimeToLocalFileTime(&m_fileData.ftLastWriteTime, &ltzFT);    // convert UTC to local Timezone
-        FileTimeToSystemTime(&ltzFT, &sysTime);
 
         // TODO - compare to local time and return age.
         return 0;
@@ -408,15 +404,12 @@ static double time_d(const LLFileTime& ft)
 static std::ostream& Format(std::ostream& out, const LLFileTime& utcFT)
 {
     // LLFileTime   locTmFT;
-    SYSTEMTIME sysTime;
+    LLSysTime sysTime;
 
 
     if (LLFind::sConfig.m_refDateTime)
     {
-        SYSTEMTIME nowStUtc;
-        GetSystemTime(&nowStUtc);
-        LLFileTime nowFtUtc;
-        SystemTimeToFileTime(&nowStUtc, &nowFtUtc);
+        LLFileTime nowFtUtc = LLTime::NowUtc();
 
         LLFileTime deltaFt = nowFtUtc - utcFT;
         __int64* delta64 = (__int64*)&deltaFt;
@@ -440,7 +433,7 @@ static std::ostream& Format(std::ostream& out, const LLFileTime& utcFT)
         return out;
     }
 
-    FileTimeToSystemTime(&utcFT, &sysTime);
+    LLTime::ToSystemTime(utcFT, sysTime);
     LLSup::Format(out, utcFT);
 
     return out;

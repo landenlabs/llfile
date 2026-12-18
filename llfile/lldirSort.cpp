@@ -231,7 +231,7 @@ void FillFindDataMtime(LLFindData& findData, const LLDirEntry& dirEntry, const L
 // ---------------------------------------------------------------------------
 int CompareDataFtimeInc(const LLDirEntry* pDirLeft, const LLDirEntry* pDirRight)
 {
-    int tmDiff =  CompareFileTime(&pDirLeft->lvalue[0].ft, &pDirRight->lvalue[0].ft);
+    int tmDiff =  LLTime::Compare(pDirLeft->lvalue[0].ft, pDirRight->lvalue[0].ft);
     return (tmDiff == 0) ? CompareDataNameInc(pDirLeft, pDirRight) : tmDiff;
 }
 

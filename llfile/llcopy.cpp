@@ -437,7 +437,7 @@ int LLCopy::ProcessEntry(
     // Get Destination age relative to source file
     //  > 0 newer
     //  < 0 older
-    int dstAge = CompareFileTime(&dstFileInfo.ftLastWriteTime, &pFileData->ftLastWriteTime);
+    int dstAge = LLTime::Compare(dstFileInfo.ftLastWriteTime, pFileData->ftLastWriteTime);
     // int dstAge = LLSup::FileTimeDifference(dstWriteTime, pFileData->ftLastWriteTime);
     const char* action = "";
 
