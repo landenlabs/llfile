@@ -447,7 +447,7 @@ int LLMove::ProcessEntry(
         {
             retStatus = sOkay;
             if (dstExists && !LLPath::IsWriteable(dstAttributes))
-                SetFileAttributes(m_dstPath, dstAttributes & ~FILE_ATTRIBUTE_READONLY);
+                LLFs::SetAttributes(m_dstPath, dstAttributes & ~FILE_ATTRIBUTE_READONLY);
 
 
             const int sMaxRetry = 2;  // TODO - retry does nothing in this code block
@@ -461,7 +461,7 @@ int LLMove::ProcessEntry(
                 DWORD moveFlags = m_moveFlags;
                 if (dstExists)
                     moveFlags |= MOVEFILE_REPLACE_EXISTING;
-                if (MoveFileEx(m_srcPath, m_dstPath, moveFlags) == 0)
+                if (LLFs::Move(m_srcPath, m_dstPath, moveFlags) == 0)
                 {
                     LLErr error = LLError::Last();
 
@@ -510,7 +510,7 @@ int LLMove::ProcessEntry(
 						if (m_force)
 						{
 							DWORD srcAttributes = srcFileInfo.dwFileAttributes;
-							SetFileAttributes(m_srcPath, srcAttributes & ~FILE_ATTRIBUTE_READONLY);
+							LLFs::SetAttributes(m_srcPath, srcAttributes & ~FILE_ATTRIBUTE_READONLY);
 							showWarning = (LLSup::RemoveFile(m_srcPath, true) != 0);
 						}
 

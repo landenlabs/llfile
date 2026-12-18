@@ -638,7 +638,7 @@ void ChangeAttributes(const lstring& srcPath, const std::set<char>& chattr) {
     if (chattr.empty())
         return;
 
-    DWORD attributes = GetFileAttributes(srcPath);
+    DWORD attributes = LLFs::GetAttributes(srcPath);
     for(char attrCmd : chattr) {
         switch(attrCmd) {
         case 'H':   // Set hidden
@@ -648,7 +648,7 @@ void ChangeAttributes(const lstring& srcPath, const std::set<char>& chattr) {
             attributes &= ~FILE_ATTRIBUTE_HIDDEN;
             break;
         }
-        if (0 == SetFileAttributes(srcPath, attributes)) {
+        if (0 == LLFs::SetAttributes(srcPath, attributes)) {
             LLMsg::PresentError(LLError::Last(), "Open failed,", srcPath);
         }
    }
@@ -1535,7 +1535,7 @@ bool CreateDirectories(const char* directories, int nDirs, bool doIt)
 
     // Make
     int backCnt = 0;
-    while (CreateDirectory(ourDir, NULL) == 0)
+    while (LLFs::MakeDir(ourDir) == 0)
     {
         error = LLError::Last();
         if (error == LLErrAlreadyExists)
@@ -1558,7 +1558,7 @@ bool CreateDirectories(const char* directories, int nDirs, bool doIt)
     while (backCnt-- > 0)
     {
         *strchr(ourDir, '\0') = LLPath::sDirChr();
-        if (CreateDirectory(ourDir, NULL) == 0)
+        if (LLFs::MakeDir(ourDir) == 0)
             LLMsg::PresentError(LLError::Last(), "MkDir ", ourDir);
         else
             madeDir = true;

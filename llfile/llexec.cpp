@@ -235,7 +235,7 @@ int LLExec::Run(const char* cmdOpts, int argc, const char* pDirs[])
 	if (m_appendCount == 0)
 	{
 		char currentDir[LL_MAX_PATH];
-		GetCurrentDirectory(std::size(currentDir), currentDir);
+		LLFs::CurrentDir(currentDir, std::size(currentDir));
 		LLFindData data;
 		ClearMemory(&data, sizeof(data));
 		strcpy(data.cAlternateFileName, "none");

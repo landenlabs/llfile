@@ -415,7 +415,7 @@ size_t DirectoryScan::GetFilesInDirectory2(int depth)
     if (m_entryType != eFile)
     {
         // Set attribute for end-of-directory
-        FileData.dwFileAttributes = GetFileAttributes(m_dir);  
+        FileData.dwFileAttributes = LLFs::GetAttributes(m_dir);  
         FileData.cFileName[0] = '\0';
         int dirDepth = -1 - depth;
 
@@ -467,7 +467,7 @@ void DirectoryScan::Init(
     if (pCwd == NULL)
     {
 #if 1
-        GetCurrentDirectory(std::size(currentDir), currentDir);
+        LLFs::CurrentDir(currentDir, std::size(currentDir));
         pCwd = currentDir;
 #else
         pCwd = ".\\";
@@ -498,7 +498,7 @@ void DirectoryScan::Init(
         //    \dir1\foo   =>  \dir1\foo\
         //    \dir1\*     =>  \dir1\*
         //    \d*\dir2    =>  \d*\dir2  (users should avoid this and pass /d*/dir2/*)
-        DWORD attr = GetFileAttributes(pPathPat);
+        DWORD attr = LLFs::GetAttributes(pPathPat);
         LLErr err = LLError::Last();
         if ((attr == INVALID_FILE_ATTRIBUTES && pPathPat[strcspn(pPathPat, "*?")] == '\0')
             ||
@@ -565,9 +565,9 @@ void DirectoryScan::Init(
 bool DirectoryScan::IsSameFile(const char* path1, const char* path2)
 {
     char fullPath1[LL_MAX_PATH];
-    DWORD len1 = GetFullPathName(path1, std::size(fullPath1), fullPath1, NULL);
+    DWORD len1 = LLFs::FullPath(path1, fullPath1, std::size(fullPath1));
     char fullPath2[LL_MAX_PATH];
-    DWORD len2 = GetFullPathName(path2, std::size(fullPath2), fullPath2, NULL);
+    DWORD len2 = LLFs::FullPath(path2, fullPath2, std::size(fullPath2));
 
     if (len1 == 0 || len2 == 0)
         return false;   // Bad paths.
@@ -584,7 +584,7 @@ bool DirectoryScan::IsSameFile(const char* path1, const char* path2)
 std::string DirectoryScan::GetFullPath(const char* path)
 {
     char fullPath[LL_MAX_PATH];
-    DWORD len = GetFullPathName(path, std::size(fullPath), fullPath, NULL);
+    DWORD len = LLFs::FullPath(path, fullPath, std::size(fullPath));
     if (len != 0)
         return std::string(fullPath);
     else

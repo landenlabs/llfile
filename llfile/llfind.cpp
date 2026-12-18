@@ -161,7 +161,7 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
 
     // Get current directory as default starting point.
     char currentDir[LL_MAX_PATH];
-    GetCurrentDirectory(std::size(currentDir), currentDir);
+    LLFs::CurrentDir(currentDir, std::size(currentDir));
     m_pCwd = currentDir;
  
 

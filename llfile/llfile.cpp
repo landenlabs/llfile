@@ -395,7 +395,7 @@ int main(int argc, const char* argv[])
         case eInstall:
             {
                 // Drive + directory of the exe (_splitpath dropped the drive).
-                SetCurrentDirectory(LLPath::GetDirectory(argv[0]).c_str());
+                LLFs::SetCurrentDir(LLPath::GetDirectory(argv[0]).c_str());
 
                 // std::string: argv[0] is a full path and overflowed the old char[120].
                 const char* installArgs[2];
@@ -426,7 +426,7 @@ int main(int argc, const char* argv[])
             {
                 // Drive + directory of the exe (_splitpath dropped the drive).
                 const std::string dir = (passArgc == 1) ? std::string(passArgv[0]) : LLPath::GetDirectory(argv[0]);
-                SetCurrentDirectory(dir.c_str());
+                LLFs::SetCurrentDir(dir.c_str());
 
                 // std::string: argv[0] is a full path and overflowed the old char[120].
                 const char* installArgs[2];

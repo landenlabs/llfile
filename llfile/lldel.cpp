@@ -362,8 +362,8 @@ int LLDel::ProcessEntry(
         // starting directory '.' last; removing it fails (it's our own cwd) and used to fall into
         // the in-use path below, which schedules a delete-on-reboot when running elevated.
         char fullPath[MAX_PATH], cwd[MAX_PATH];
-        if (GetFullPathName(m_srcPath, std::size(fullPath), fullPath, NULL) != 0 &&
-            GetCurrentDirectory(std::size(cwd), cwd) != 0)
+        if (LLFs::FullPath(m_srcPath, fullPath, std::size(fullPath)) != 0 &&
+            LLFs::CurrentDir(cwd, std::size(cwd)) != 0)
         {
             auto trimSlash = [](char* p) { size_t n = strlen(p); if (n > 0 && LLPath::IsSlash(p[n-1])) p[n-1] = '\0'; };
             trimSlash(fullPath);
@@ -423,7 +423,7 @@ int LLDel::ProcessEntry(
             int rmErr = -1;
 
             if ( !LLPath::IsWriteable(pFileData->dwFileAttributes))
-                SetFileAttributes(m_srcPath, pFileData->dwFileAttributes & ~FILE_ATTRIBUTE_READONLY);
+                LLFs::SetAttributes(m_srcPath, pFileData->dwFileAttributes & ~FILE_ATTRIBUTE_READONLY);
 
             if (m_isDir)
             {
@@ -444,7 +444,7 @@ int LLDel::ProcessEntry(
                         }
                         else if (werr == LLErrSharingViolation)
                         {
-                            if (0 != MoveFileEx(m_srcPath, NULL, MOVEFILE_DELAY_UNTIL_REBOOT))
+                            if (0 != LLFs::Move(m_srcPath, NULL, MOVEFILE_DELAY_UNTIL_REBOOT))
                             {
                                 SetColor(LLDel::sConfig.m_colorError);
                                 ErrorMsg() << "Object in use, Marked to delete on boot:" << m_srcPath << std::endl;

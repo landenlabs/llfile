@@ -1239,7 +1239,7 @@ int LLDir::DirFile(const char* fullFile, int depth)
     }
     else
     {
-        GetCurrentDirectory(std::size(dir), dir);
+        LLFs::CurrentDir(dir, std::size(dir));
         LLStrCopy(name, std::size(name), fullFile);
     }
 
@@ -1284,7 +1284,7 @@ DWORD WINAPI MonitorDirThread(void* data)
     std::string filter = "*";
 
     // Directory Watcher only works on Directories, so trim dir path until it works.
-    DWORD fileAttr = GetFileAttributes(dir.c_str());
+    DWORD fileAttr = LLFs::GetAttributes(dir.c_str());
     while (fileAttr == INVALID_FILE_ATTRIBUTES || (fileAttr & FILE_ATTRIBUTE_DIRECTORY) == 0)
     {
         int pos = dir.find_last_of(LLPath::sDirChr());
@@ -1294,7 +1294,7 @@ DWORD WINAPI MonitorDirThread(void* data)
         if (dir[pos-1] == ':')
             pos++;
         dir.resize(pos);
-        fileAttr = GetFileAttributes(dir.c_str());
+        fileAttr = LLFs::GetAttributes(dir.c_str());
     }
 
     DWORD err=0;

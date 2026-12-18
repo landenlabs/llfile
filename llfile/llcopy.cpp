@@ -507,9 +507,9 @@ int LLCopy::ProcessEntry(
         if (m_exec)
         {
             if (dstExists && !LLPath::IsWriteable(dstAttributes))
-                SetFileAttributes(m_dstPath, FILE_ATTRIBUTE_NORMAL); //  dstAttributes & ~FILE_ATTRIBUTE_READONLY);
+                LLFs::SetAttributes(m_dstPath, FILE_ATTRIBUTE_NORMAL); //  dstAttributes & ~FILE_ATTRIBUTE_READONLY);
             // if (dstExists && LLPath::IsHidden(dstAttributes))
-            //     SetFileAttributes(m_dstPath, dstAttributes & ~FILE_ATTRIBUTE_HIDDEN);
+            //     LLFs::SetAttributes(m_dstPath, dstAttributes & ~FILE_ATTRIBUTE_HIDDEN);
 
             //
             // CopyFileEx() to monitor progress

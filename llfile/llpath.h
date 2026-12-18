@@ -76,14 +76,14 @@ public:
     }
     static bool IsFile(const char* path) noexcept
     {
-        const DWORD attr = GetFileAttributes(path);
+        const DWORD attr = LLFs::GetAttributes(path);
         return (attr != INVALID_FILE_ATTRIBUTES &&  (attr & FILE_ATTRIBUTE_DIRECTORY) == 0);
     }
 
     // Return true if path points to a directory.
     static bool IsDirectory(const char* path) noexcept
     {
-        const DWORD attr = GetFileAttributes(path);
+        const DWORD attr = LLFs::GetAttributes(path);
         return (attr != INVALID_FILE_ATTRIBUTES &&  (attr & FILE_ATTRIBUTE_DIRECTORY) != 0);
     }
 
@@ -104,7 +104,7 @@ public:
     // Return true if path points a file or directory
     static bool PathExists(const char* path) noexcept
     {
-        const DWORD attr = GetFileAttributes(path);
+        const DWORD attr = LLFs::GetAttributes(path);
         return (attr != INVALID_FILE_ATTRIBUTES);
     }
 

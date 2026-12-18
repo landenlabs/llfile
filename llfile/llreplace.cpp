@@ -1437,7 +1437,7 @@ bool LLReplace::BackupAndRenameFile()
     if (!m_tmpOutFilename.empty() && m_tmpOutFilename != m_srcPath)
     {
         // int error = renameFiles(m_tmpOutFilename.c_str(), m_srcPath.c_str());
-        if (0 == MoveFileEx(m_tmpOutFilename.c_str(), m_srcPath.c_str(), MOVEFILE_COPY_ALLOWED | MOVEFILE_REPLACE_EXISTING))
+        if (0 == LLFs::Move(m_tmpOutFilename.c_str(), m_srcPath.c_str(), MOVEFILE_COPY_ALLOWED | MOVEFILE_REPLACE_EXISTING))
         {
             LLErr lastError = LLError::Last();
             LLMsg::PresentError(lastError, "Renaming tmp failed\n", m_srcPath);
@@ -1453,7 +1453,7 @@ bool LLReplace::BackupAndRenameFile()
 void LLReplace::RemoveTmpFile()
 {
      if (m_tmpOutFilename != m_srcPath)
-         DeleteFile(m_tmpOutFilename.c_str());
+         LLFs::Delete(m_tmpOutFilename.c_str());
 }
 
 // ---------------------------------------------------------------------------
