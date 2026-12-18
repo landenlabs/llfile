@@ -190,6 +190,8 @@ bool ParseTime(const char*& inStr, FILETIME& outFileUtcTime);
 bool TimeOperation(const WIN32_FIND_DATA* pDirEntry, SizeOp, TimeFields, FILETIME& refTime);
 FILETIME UnixTimeToFileTime(time_t t, FILETIME& fileTime);
 std::ostream& Format(std::ostream& out, const FILETIME& utcFT, bool localTz=true);
+// UTC file time to local wall-clock time, using the UTC offset in effect on that date (DST aware).
+bool FileTimeToLocalSystemTime(const FILETIME& utcFT, SYSTEMTIME& localST);
 
 
 // Get Fieinformation

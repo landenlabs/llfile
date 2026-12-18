@@ -67,11 +67,9 @@ age ("6.1 years") changes over time.
 ## How determinism is achieved
 
 * **Fresh fixture per case**, so cases can't affect each other.
-* **Timestamps:** llfile converts UTC to local time with `FileTimeToLocalFileTime`, which applies the
-  *current* UTC offset rather than the one in effect on the file's date. The fixture therefore stores
-  `UTC = fixed wall time - current offset`, and llfile always shows the same wall-clock values in any
-  timezone and season. `.tree` files use the same arithmetic. (If DST switches *during* a run,
-  re-run.)
+* **Timestamps:** the fixture stamps fixed local wall-clock times (09:00-17:00, converted to UTC with
+  the time zone rules for each date, so DST aware). llfile displays local time the same way, so it
+  shows the same values in any timezone and season. `.tree` files use .NET's local `LastWriteTime`.
 * **No console:** llfile runs with `CreateNoWindow`, the same locally and on CI. Console-only output
   (copy progress via `WriteConsoleA`, colors) is therefore not captured.
 * **stdout and stderr are captured separately** (their interleaving isn't stable) and read as

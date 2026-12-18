@@ -61,9 +61,6 @@ namespace LLFixture {
 
 $script:LLLatin1 = [Text.Encoding]::GetEncoding(28591)
 
-# Offset llfile applies when displaying file times (current UTC offset, see New-LLFixture).
-function Get-LLDisplayBias { [TimeZoneInfo]::Local.GetUtcOffset([DateTime]::UtcNow) }
-
 function New-LLFixture {
     param([Parameter(Mandatory)][string]$Root)
 
@@ -178,16 +175,15 @@ function New-LLFixture {
     # (e.g. GitHub runners) and not others, and change every listing that includes links\.
 
     # ---- timestamps: files in creation order, then directories deepest-first, then root
-    # llfile converts UTC->local with FileTimeToLocalFileTime, which applies the CURRENT UTC
-    # offset (not the one in effect on that date). So store UTC = wall - currentOffset; llfile
-    # then always displays exactly these wall-clock values, in any timezone and any season.
-    $bias = Get-LLDisplayBias
+    # Times are local wall-clock values converted with the time zone rules for that date
+    # (DST aware), which is how llfile displays them. All fall between 09:00 and 17:00, so none
+    # land in a DST gap or overlap. llfile shows exactly these values in any timezone.
     $base = [datetime]::new(2020, 1, 10, 9, 0, 0, [DateTimeKind]::Unspecified)
     $i = 0
     $stamp = {
         param($path, $idx)
         $w = $base.AddDays($idx * 29).AddMinutes(($idx * 37) % 480).AddSeconds(($idx * 13) % 60)
-        $toUtc = { param($d) [datetime]::SpecifyKind($d - $bias, [DateTimeKind]::Utc) }
+        $toUtc = { param($d) [TimeZoneInfo]::ConvertTimeToUtc($d, [TimeZoneInfo]::Local) }
         [LLFixture.Native]::SetTimes($path, (& $toUtc $w.AddDays(-10)), (& $toUtc $w.AddDays(1)), (& $toUtc $w))
     }
     foreach ($rel in $timed) { if ($rel) { & $stamp (Get-FxPath $rel) $i }; $i++ }
@@ -218,7 +214,6 @@ function New-LLFixture {
 function Get-LLTree {
     param([Parameter(Mandatory)][string]$Root)
     $Root = (Resolve-Path -LiteralPath $Root).ProviderPath
-    $bias = Get-LLDisplayBias
     $sha = [Security.Cryptography.SHA256]::Create()
     $out = New-Object System.Collections.Generic.List[string]
     $stack = New-Object System.Collections.Generic.Stack[object]
@@ -240,8 +235,8 @@ function Get-LLTree {
         # lazily (a dir's mtime may still be old after a child was created). Re-read the item itself.
         $e.Refresh()
         $attr = ($e.Attributes.ToString() -replace ' ', '')
-        # Same wall-clock value llfile displays (UTC + current offset), see New-LLFixture
-        $mt = ($e.LastWriteTimeUtc + $bias).ToString('yyyy-MM-ddTHH:mm:ss')
+        # Local wall-clock time (DST aware), the same value llfile displays
+        $mt = $e.LastWriteTime.ToString('yyyy-MM-ddTHH:mm:ss')
         if ($e.Attributes -band [IO.FileAttributes]::ReparsePoint) {
             $out.Add(("L {0}  {1}  {2}" -f $rel, $mt, $attr))
         } elseif ($e -is [IO.DirectoryInfo]) {

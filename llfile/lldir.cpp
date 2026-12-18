@@ -290,7 +290,6 @@ static double time_d(const FILETIME& ft)
 // ---------------------------------------------------------------------------
 static std::ostream& Format(std::ostream& out, const FILETIME& utcFT)
 {
-    FILETIME   locTmFT;
     SYSTEMTIME sysTime;
 
 
@@ -326,8 +325,7 @@ static std::ostream& Format(std::ostream& out, const FILETIME& utcFT)
     if (LLDir::sConfig.m_fileTimeLocalTZ)
     {
         // Convert UTC to local Timezone
-        FileTimeToLocalFileTime(&utcFT, &locTmFT);
-        FileTimeToSystemTime(&locTmFT, &sysTime);
+        LLSup::FileTimeToLocalSystemTime(utcFT, sysTime);
     }
     else
     {

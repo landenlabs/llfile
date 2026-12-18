@@ -905,15 +905,23 @@ bool ParseTime(const char*& inStr, FILETIME& outFileUtcTime)
 }
 
 // ---------------------------------------------------------------------------
+bool FileTimeToLocalSystemTime(const FILETIME& utcFT, SYSTEMTIME& localST)
+{
+    // FileTimeToLocalFileTime applies the current UTC offset, so a summer date
+    // viewed in winter would be off by an hour. Convert via the time zone rules instead.
+    SYSTEMTIME utcST;
+    return FileTimeToSystemTime(&utcFT, &utcST) &&
+        SystemTimeToTzSpecificLocalTime(NULL, &utcST, &localST);
+}
+
+// ---------------------------------------------------------------------------
 std::ostream& Format(std::ostream& out, const FILETIME& utcFT, bool asLocal)
 {
-    FILETIME   localtzFT;
     SYSTEMTIME sysTime;
 
     if (asLocal)
     {
-        FileTimeToLocalFileTime(&utcFT, &localtzFT);    // Convert UTC to local Timezone
-        FileTimeToSystemTime(&localtzFT, &sysTime);
+        FileTimeToLocalSystemTime(utcFT, sysTime);      // Convert UTC to local Timezone
     }
     else
     {
