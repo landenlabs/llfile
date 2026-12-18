@@ -504,7 +504,7 @@ int LLMove::ProcessEntry(
 						bool showWarning = true;
 						if (m_force)
 						{
-							DWORD srcAttributes = dstFileInfo.dwFileAttributes;
+							DWORD srcAttributes = srcFileInfo.dwFileAttributes;
 							SetFileAttributes(m_srcPath, srcAttributes & ~FILE_ATTRIBUTE_READONLY);
 							showWarning = (LLSup::RemoveFile(m_srcPath, true) != 0);
 						}
