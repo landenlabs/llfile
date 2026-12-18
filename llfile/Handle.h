@@ -70,10 +70,12 @@ public:
     ~Handle()
     { Close(); }
 
+    // Win32 is inconsistent: CreateFile fails with INVALID_HANDLE_VALUE, CreateFileMapping (and
+    // most other APIs) with NULL. Treat both as invalid (a failed mapping used to pass as valid).
     bool IsValid() const noexcept
-    { return (m_handle != INVALID_HANDLE_VALUE); }
-     bool NotValid() const noexcept
-    { return  (m_handle == INVALID_HANDLE_VALUE); }
+    { return (m_handle != INVALID_HANDLE_VALUE && m_handle != NULL); }
+    bool NotValid() const noexcept
+    { return !IsValid(); }
 
     operator HANDLE() const noexcept
     { return m_handle; }
