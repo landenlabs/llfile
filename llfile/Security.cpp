@@ -268,7 +268,7 @@ Cleanup:
 int RemoveFile(const char* filePath, bool DelToRecycleBin, bool force)
 {
     DWORD attributes = GetFileAttributes(filePath);
-    if ((attributes & FILE_ATTRIBUTE_READONLY) != 0)
+    if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY) != 0)
         SetFileAttributes(filePath, attributes & ~FILE_ATTRIBUTE_READONLY);
 
     int result = LLSup::RemoveFile(filePath, DelToRecycleBin);
