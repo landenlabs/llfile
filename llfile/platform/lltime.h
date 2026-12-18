@@ -56,10 +56,11 @@ namespace LLTime
         return fileTime;
     }
 
-    // <0, 0, >0 like strcmp (CompareFileTime).
+    // <0, 0, >0 like strcmp (CompareFileTime). Unsigned, like CompareFileTime, so
+    // sentinels such as {0, 0xFFFFFFFF} compare as the largest time.
     inline int Compare(const LLFileTime& ft1, const LLFileTime& ft2)
     {
-        const int64_t t1 = ToTicks(ft1), t2 = ToTicks(ft2);
+        const uint64_t t1 = (uint64_t)ToTicks(ft1), t2 = (uint64_t)ToTicks(ft2);
         return (t1 < t2) ? -1 : (t1 > t2) ? 1 : 0;
     }
 
