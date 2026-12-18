@@ -4,12 +4,12 @@
 exit=5
 --- stdout
 Text Compare
-!=, left\diff.txt, right\diff.txt!=, left\diff.txt, right\diff.txt, DiffLineCnt: 1, FirstDiffLine:1
+!=, left\diff.txt, right\diff.txt, DiffLineCnt: 1, FirstDiffLine:1
 Skip, left\leftonly.txt
 Skip, right\rightonly.txt
 ==, left\same.txt, right\same.txt
-!=, left\size.txt, right\size.txt!=, left\size.txt, right\size.txt, DiffLineCnt: 1, FirstDiffLine:1
-!=, left\trail.txt, right\trail.txt!=, left\trail.txt, right\trail.txt, DiffLineCnt: 1, FirstDiffLine:2
+!=, left\size.txt, right\size.txt, DiffLineCnt: 1, FirstDiffLine:1
+!=, left\trail.txt, right\trail.txt, DiffLineCnt: 1, FirstDiffLine:2
 ==, left\ws.txt, right\ws.txt
 
  Equal Files:2, Differ Files:3, SkippedLeft:1, SkippedRight:1 left\*, right\*

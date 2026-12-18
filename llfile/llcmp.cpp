@@ -1004,7 +1004,6 @@ int LLCmp::CompareFileData(DirEntryList& dirEntryList)
                 resultStatus = sOkay;
                 if (m_compareDataMode == eCompareText)
                 {
-					LLMsg::Out() << "!=, " << filePath1 << ", " << filePath2;
 					PrintPath("!=, ", dirEntryList[0], dirEntryList[fileIdx])
                         << ", DiffLineCnt: " << compareInfo.diffCnt
                         << ", FirstDiffLine:" << compareInfo.differAt 

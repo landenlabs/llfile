@@ -4,7 +4,7 @@
 exit=1
 --- stdout
 Text Compare
-!=, right\trail.txt, left\trail.txt!=, right\trail.txt, left\trail.txt, DiffLineCnt: 1, FirstDiffLine:2
+!=, right\trail.txt, left\trail.txt, DiffLineCnt: 1, FirstDiffLine:2
 
 , Differ Files:1 left\trail.txt, right\trail.txt
 --- stderr
