@@ -32,6 +32,7 @@
 #include <iostream>
 #include <assert.h>
 #include "llinfo.h"
+#include "platform/llsecurity.h"
 
 #include <string>
 #include "llplatform.h"
@@ -74,6 +75,8 @@ static const char sHelp[] =
 "  List information about executables and dlls\n"
 "  Includes version strings, PE header info, download zone (Mark-of-the-Web),\n"
 "  requested elevation (manifest) and Authenticode signature status.\n"
+"  With -S list permissions, ownership and OS protection of any file or\n"
+"  directory to explain why it can not be deleted or modified.\n"
 "\n"
 "  !0eSyntax:!0f\n"
 "    [<switches>]... \n"
@@ -81,6 +84,10 @@ static const char sHelp[] =
 "  !0eWhere switches are:!0f\n"
 "   !02-?!0f                ; Show this help\n"
 "   !02-G!0f=<regPattern>   ; Grep output \n"
+"   !02-S!0f                ; Security: attributes, owner, permissions (ACL), integrity,\n"
+"                       ;  effective access, who has file open, pending reboot delete,\n"
+"                       ;  Windows Resource Protection, Controlled Folder Access\n"
+"                       ;  (Ransomware protection) and Smart App Control\n"
 "\n"
 "  !0eExamples:!0f\n"
 "   ; List executable properties if machine type is 64 bit\n"
@@ -91,6 +98,11 @@ static const char sHelp[] =
 "   x -G=\"Signed: No\" *.exe \n"
 "   ; List executables which require admin\n"
 "   x -G=\"Elevation: requireAdministrator\" *.exe \n"
+"   ; Explain why a file or directory can not be deleted or changed\n"
+"   x -S c:\\path\\file.txt \n"
+"   x -S c:\\path\\folder \n"
+"   ; List files in a tree which can not be deleted\n"
+"   x -S -r -G=\"Can delete: No\" c:\\path\\* \n"
 "\n"
 "\n";
 
@@ -530,7 +542,8 @@ LLInfo::LLInfo() :
 	m_exitOp(LLSup::eOpNone),
 	m_exitValue(0),
 	m_countExitOkayCnt(0),
-	m_countExitShowCnt(0)
+	m_countExitShowCnt(0),
+	m_security(false)
 {
     sConfigp = &GetConfig();
 }
@@ -575,6 +588,9 @@ int LLInfo::Run(const char* cmdOpts, int argc, const char* pDirs[])
         case '?':
             Colorize(std::cout, sHelp);
             return sIgnore;
+        case 'S':   // Security report on files and directories
+            m_security = true;
+            break;
         default:
             if ( !ParseBaseCmds(cmdOpts))
                  return sError;
@@ -594,6 +610,13 @@ int LLInfo::Run(const char* cmdOpts, int argc, const char* pDirs[])
     // Iterate over dir patterns.
     for (int argn = 0; argn < argc; argn++)
     {
+        // -S on a directory (no wildcard) reports the directory itself.
+        if (m_security && LLPath::IsDirectory(pDirs[argn]) && strpbrk(pDirs[argn], "*?") == NULL)
+        {
+            ReportSecurity(pDirs[argn]);
+            nFiles++;
+            continue;
+        }
         bool recurse = m_dirScan.m_recurse;
         m_dirScan.m_recurse &= !LLPath::IsFile(pDirs[argn]);
         m_dirScan.Init(pDirs[argn], NULL, m_dirScan.m_recurse);
@@ -628,6 +651,23 @@ int LLInfo::Run(const char* cmdOpts, int argc, const char* pDirs[])
 
 
 // ---------------------------------------------------------------------------
+void LLInfo::ReportSecurity(const char* path)
+{
+    std::ostringstream sout;
+    bool isDir = LLPath::IsDirectory(path);
+    LLFileSecurity::Report(sout, path);
+    if (!isDir)
+        PrintZoneInfo(sout, path);     // Mark-of-the-Web feeds Smart App Control
+
+    std::string str = sout.str();
+    if (m_grepLinePat.flags() == 0 || std::regex_search(str.begin(), str.end(), m_grepLinePat)) {
+        std::cout << (isDir ? "Directory: " : "File: ") << path << "\n";
+        std::cout << str;
+        std::cout << "\n";
+    }
+}
+
+// ---------------------------------------------------------------------------
 int LLInfo::ProcessEntry(
         const char* pDir,
         const LLFindData* pFileData,
@@ -635,6 +675,12 @@ int LLInfo::ProcessEntry(
 {
     if (!FilterDir(pDir, pFileData, depth))
         return sIgnore;
+
+    if (m_security) {
+        if (depth >= 0)     // skip end-of-directory callback
+            ReportSecurity(m_srcPath);
+        return sIgnore;
+    }
 
     if (m_isDir)
         return sIgnore;

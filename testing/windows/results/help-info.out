@@ -8,6 +8,8 @@ exit=0
   List information about executables and dlls
   Includes version strings, PE header info, download zone (Mark-of-the-Web),
   requested elevation (manifest) and Authenticode signature status.
+  With -S list permissions, ownership and OS protection of any file or
+  directory to explain why it can not be deleted or modified.
 
   Syntax:
     [<switches>]... 
@@ -15,6 +17,10 @@ exit=0
   Where switches are:
    -?                ; Show this help
    -G=<regPattern>   ; Grep output 
+   -S                ; Security: attributes, owner, permissions (ACL), integrity,
+                       ;  effective access, who has file open, pending reboot delete,
+                       ;  Windows Resource Protection, Controlled Folder Access
+                       ;  (Ransomware protection) and Smart App Control
 
   Examples:
    ; List executable properties if machine type is 64 bit
@@ -25,6 +31,11 @@ exit=0
    x -G="Signed: No" *.exe 
    ; List executables which require admin
    x -G="Elevation: requireAdministrator" *.exe 
+   ; Explain why a file or directory can not be deleted or changed
+   x -S c:\path\file.txt 
+   x -S c:\path\folder 
+   ; List files in a tree which can not be deleted
+   x -S -r -G="Can delete: No" c:\path\* 
 
 
 --- stderr

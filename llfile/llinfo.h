@@ -56,11 +56,15 @@ public:
 	LONGLONG		m_exitValue;
 	uint			m_countExitOkayCnt;
 	uint			m_countExitShowCnt;
+	bool			m_security;     // -S, report permissions/ownership/protection
 
     static LLInfoConfig sConfig;
     LLConfig&       GetConfig();
 
 protected:
+    // -S report for one file or directory, honors -G grep filter.
+    void ReportSecurity(const char* path);
+
     // Return 1 if output anything, 0 if nothing, -1 if error.
     virtual int ProcessEntry(const char* pDir, const LLFindData* pFileData, int depth);
 };
