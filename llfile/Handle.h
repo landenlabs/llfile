@@ -30,6 +30,11 @@
 
 #pragma once
 
+#include "llplatform.h"
+
+// Owns a Win32 HANDLE. POSIX code uses LLFile (platform/llfs.h) instead; there a
+// Handle only holds the value and Close() just forgets it.
+
 //-----------------------------------------------------------------------------
 // Simple handle wrapper to close when it goes out of scope.
 class Handle
@@ -84,7 +89,9 @@ public:
     {
         if (IsValid())
         {
+#ifdef HAVE_WIN
             ::CloseHandle(m_handle);
+#endif
             m_handle = INVALID_HANDLE_VALUE;
         }
     }
@@ -92,6 +99,7 @@ public:
 protected:
     LLHandle Duplicate() const noexcept
     {
+#ifdef HAVE_WIN
         if (IsValid())
         {
             LLHandle handle;
@@ -107,6 +115,7 @@ protected:
                 return handle;
             }
         }
+#endif
 
         return INVALID_HANDLE_VALUE;
     }

@@ -27,3 +27,5 @@ dist/
 *.pfx
 *.msix
 *.appx
+/build
+xcuserdata/

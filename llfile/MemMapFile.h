@@ -52,6 +52,9 @@ class MemMapFile
 
 	Handle              m_hFile;
 	Handle              m_hFileMapping;
+#else
+	int                 m_fd = -1;
+	size_t              m_mapLength = 0;    // whole file is mapped on first MapView
 #endif
 
 	uint64_t    m_fileSize;
@@ -61,9 +64,15 @@ class MemMapFile
 	char*               m_view;
 
 public:
+#ifdef HAVE_WIN
 	MemMapFile()
 		: m_hFile(), m_hFileMapping(NULL), m_view(NULL)
 	{ }
+#else
+	MemMapFile()
+		: m_fileSize(0), m_viewOffset(0), m_viewLength(0), m_minViewLength(0), m_view(NULL)
+	{ }
+#endif
 
 	MemMapFile(const char* fileName, size_t minViewLength = MinViewLength);
 	~MemMapFile(void);

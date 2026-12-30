@@ -37,11 +37,159 @@
   // Native directory separator. '/' is also accepted on input (see LLPath::IsSlash).
   constexpr char        LL_DIR_CHR   = '\\';
   constexpr const char* LL_DIR_SLASH = "\\";
+
+  // Extra stream open() argument: let other processes read/write the file while we
+  // have it open (MSVC extension). Use as  in.open(path, mode LL_SH_DENYNO).
+  #define LL_SH_DENYNO    , _SH_DENYNO
+
+  // Separator between directories in PATH-like environment variables.
+  constexpr const char* LL_PATH_SEP = ";";
 #else
-  // Phase 7: struct LLFindData with the SAME field names (cFileName, dwFileAttributes,
-  // ftCreationTime, ftLastAccessTime, ftLastWriteTime, nFileSizeHigh, nFileSizeLow),
-  // LLFileTime kept as 100ns-since-1601 so all time logic is unchanged.
-  #error "llplatform.h: non-Windows platform not implemented yet (Phase 7)"
+  // POSIX (macOS, Linux). The Win32 names the code still uses (DWORD, FILETIME,
+  // FILE_ATTRIBUTE_*, MAX_PATH, ...) are defined here with the same widths and
+  // values as on Windows, so command code compiles unchanged. LLFindData has the
+  // same field names as WIN32_FIND_DATA and LLFileTime stays 100ns-since-1601, so
+  // all time logic is unchanged. LLDirIter fills these from lstat().
+  #define HAVE_POSIX
+  #include <stdint.h>
+  #include <limits.h>
+  #include <strings.h>
+  #include <unistd.h>
+  #include <sys/types.h>
+  #include <sys/stat.h>
+
+  typedef uint32_t DWORD;
+  typedef uint16_t WORD;
+  typedef uint8_t  BYTE;
+  typedef int32_t  BOOL;
+  typedef int32_t  LONG;      // 32-bit, like Windows (not C long)
+  typedef uint32_t ULONG;
+  typedef uint32_t UINT;
+  typedef int64_t  LONGLONG;
+  typedef uint64_t ULONGLONG;
+  typedef void*    HANDLE;
+  typedef void*    PVOID;
+  typedef wchar_t  WCHAR;
+  #ifndef TRUE
+    #define TRUE  1
+    #define FALSE 0
+  #endif
+
+  struct FILETIME
+  {
+      DWORD dwLowDateTime;
+      DWORD dwHighDateTime;
+  };
+  union LARGE_INTEGER
+  {
+      struct { DWORD LowPart; LONG HighPart; };
+      struct { DWORD LowPart; LONG HighPart; } u;
+      LONGLONG QuadPart;
+  };
+  union ULARGE_INTEGER
+  {
+      struct { DWORD LowPart; DWORD HighPart; };
+      struct { DWORD LowPart; DWORD HighPart; } u;
+      ULONGLONG QuadPart;
+  };
+
+  #define MAX_PATH     PATH_MAX
+  #define _MAX_PATH    PATH_MAX
+  #define _MAX_DRIVE   3
+  #define _MAX_DIR     PATH_MAX
+  #define _MAX_FNAME   NAME_MAX
+  #define _MAX_EXT     NAME_MAX
+
+  struct LLFindData
+  {
+      DWORD    dwFileAttributes;
+      FILETIME ftCreationTime;
+      FILETIME ftLastAccessTime;
+      FILETIME ftLastWriteTime;
+      DWORD    nFileSizeHigh;
+      DWORD    nFileSizeLow;
+      DWORD    dwReserved0;       // Windows: reparse tag
+      DWORD    dwReserved1;
+      char     cFileName[MAX_PATH];
+      char     cAlternateFileName[14];
+  };
+  using LLFileTime = FILETIME;
+  using LLHandle   = HANDLE;
+  using LLAttr     = DWORD;
+  using LLColor    = WORD;    // Windows console color bits, translated to ANSI by LLConsole
+
+  #define INVALID_HANDLE_VALUE    ((HANDLE)(intptr_t)-1)
+  #define MAXLONGLONG             INT64_MAX
+  #define INVALID_FILE_ATTRIBUTES ((DWORD)-1)
+
+  // File attribute bits, Windows values. POSIX mapping is done by LLDirIter / LLFs.
+  #define FILE_ATTRIBUTE_READONLY             0x00000001
+  #define FILE_ATTRIBUTE_HIDDEN               0x00000002
+  #define FILE_ATTRIBUTE_SYSTEM               0x00000004
+  #define FILE_ATTRIBUTE_DIRECTORY            0x00000010
+  #define FILE_ATTRIBUTE_ARCHIVE              0x00000020
+  #define FILE_ATTRIBUTE_DEVICE               0x00000040
+  #define FILE_ATTRIBUTE_NORMAL               0x00000080
+  #define FILE_ATTRIBUTE_TEMPORARY            0x00000100
+  #define FILE_ATTRIBUTE_SPARSE_FILE          0x00000200
+  #define FILE_ATTRIBUTE_REPARSE_POINT        0x00000400
+  #define FILE_ATTRIBUTE_COMPRESSED           0x00000800
+  #define FILE_ATTRIBUTE_OFFLINE              0x00001000
+  #define FILE_ATTRIBUTE_NOT_CONTENT_INDEXED  0x00002000
+  #define FILE_ATTRIBUTE_ENCRYPTED            0x00004000
+  #define FILE_ATTRIBUTE_INTEGRITY_STREAM     0x00008000
+  #define FILE_ATTRIBUTE_VIRTUAL              0x00010000
+  #define FILE_ATTRIBUTE_NO_SCRUB_DATA        0x00020000
+  #define FILE_ATTRIBUTE_RECALL_ON_OPEN       0x00040000
+  #define FILE_ATTRIBUTE_PINNED               0x00080000
+  #define FILE_ATTRIBUTE_UNPINNED             0x00100000
+  #define FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS 0x00400000
+
+  // LLFs::Move flags, Windows values.
+  #define MOVEFILE_REPLACE_EXISTING       0x00000001
+  #define MOVEFILE_COPY_ALLOWED           0x00000002
+  #define MOVEFILE_DELAY_UNTIL_REBOOT     0x00000004
+  #define MOVEFILE_WRITE_THROUGH          0x00000008
+  #define MOVEFILE_CREATE_HARDLINK        0x00000010
+  #define MOVEFILE_FAIL_IF_NOT_TRACKABLE  0x00000020
+
+  // Console color bits, Windows values (LLColor).
+  #define FOREGROUND_BLUE      0x0001
+  #define FOREGROUND_GREEN     0x0002
+  #define FOREGROUND_RED       0x0004
+  #define FOREGROUND_INTENSITY 0x0008
+  #define BACKGROUND_BLUE      0x0010
+  #define BACKGROUND_GREEN     0x0020
+  #define BACKGROUND_RED       0x0040
+  #define BACKGROUND_INTENSITY 0x0080
+
+  // MSVC CRT names still used by command code.
+  #define _stat           stat
+  #define _stat64i32      stat
+  #define _S_IFREG        S_IFREG
+  #define _S_IFDIR        S_IFDIR
+  #define _S_IREAD        S_IRUSR     // same value as Windows (0x100)
+  #define _S_IWRITE       S_IWUSR     // same value as Windows (0x80)
+  #define _doserrno       errno       // CRT's OS error code; on POSIX that is errno
+  #ifndef _CrtCheckMemory
+  #define _CrtCheckMemory() ((int)1)  // as in a Windows release build
+  #endif
+  #define _strtoi64       strtoll
+  #define _strtoui64      strtoull
+  #define _dup2           dup2
+  #define _fileno         fileno
+  #define _isatty         isatty
+  #define _rmdir          rmdir
+  #define _mkgmtime       timegm
+  #define _tzset          tzset
+  #define _fsopen(name, mode, share) fopen(name, mode)
+
+  constexpr char        LL_DIR_CHR   = '/';
+  constexpr const char* LL_DIR_SLASH = "/";
+
+  #define LL_SH_DENYNO    // POSIX files are always shared
+
+  constexpr const char* LL_PATH_SEP = ":";
 #endif
 
 // ---- Portable C-string helpers (Phase 5: replace MSVC strcpy_s/strcat_s/_stricmp) ----
@@ -150,5 +298,22 @@ inline struct tm* LLGmTime(const time_t* t, struct tm* out)
     return (gmtime_s(out, t) == 0) ? out : nullptr;
 #else
     return gmtime_r(t, out);
+#endif
+}
+
+// Replace the trailing XXXXXX of tmpl (size includes the NUL) with a unique name,
+// like _mktemp_s. POSIX creates the file (mkstemp, no race) and closes it.
+// 0 on success, else an errno value.
+inline int LLMakeTempName(char* tmpl, size_t size)
+{
+#ifdef _WIN32
+    return _mktemp_s(tmpl, size);
+#else
+    (void)size;
+    int fd = mkstemp(tmpl);
+    if (fd < 0)
+        return errno;
+    close(fd);
+    return 0;
 #endif
 }

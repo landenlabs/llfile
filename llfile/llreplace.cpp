@@ -34,7 +34,9 @@
 #include <string.h>
 #include <assert.h>
 #include <fcntl.h>
+#ifdef _WIN32
 #include <io.h>
+#endif
 #include <map>
 
 #include <algorithm>
@@ -47,7 +49,7 @@
 // #pragma comment(lib, "bzip2.lib")
 #endif
 
-#include "LLReplace.h"
+#include "llreplace.h"
 #include "MemMapFile.h"
 
 #ifdef ZipLib
@@ -935,7 +937,7 @@ unsigned LLReplace::FindGrep()
             {
                 EnableFiltersForFile(m_srcPath);
 				int inMode = std::ios::in | std::ios::binary;
-                std::ifstream in(m_srcPath, inMode, _SH_DENYNO);
+                std::ifstream in(m_srcPath, inMode LL_SH_DENYNO);
                 matchCnt += FindGrep(in);    
             }
             else
@@ -1285,7 +1287,7 @@ unsigned LLReplace::FindReplace(const LLFindData* pFileData)
 
                 // ----- Find and Replace by line -----
                 std::smatch match;
-                std::ifstream in(m_srcPath, inMode, _SH_DENYNO);
+                std::ifstream in(m_srcPath, inMode LL_SH_DENYNO);
                 std::ofstream out;
                 std::streampos inPos = in.tellg();
 
@@ -1469,14 +1471,14 @@ std::ofstream& LLReplace::OpenOutput(
     //  moves the temp file over m_srcPath once reading is done.
     m_tmpOutFilename = m_srcPath + "_tmp_XXXXXX";
     m_tmpOutFilename.push_back('\0');
-    _mktemp_s((char*)m_tmpOutFilename.c_str(), m_tmpOutFilename.length());
-    out.open(m_tmpOutFilename, outMode, _SH_DENYNO);
+    LLMakeTempName((char*)m_tmpOutFilename.c_str(), m_tmpOutFilename.length());
+    out.open(m_tmpOutFilename, outMode LL_SH_DENYNO);
 
     streamoff inOff = inPos;
     if (out && in && inOff > 0)
     {
         size_t inLen = (size_t)inOff;
-        m_tmpBuffer.resize(min(8192, inLen));
+        m_tmpBuffer.resize(min((size_t)8192, inLen));
         std::streamsize inCnt = 1;
         while (inLen > 0 && inCnt > 0)
         {
@@ -1485,7 +1487,7 @@ std::ofstream& LLReplace::OpenOutput(
             {
                 out.write(m_tmpBuffer.data(), inCnt);
                 inLen -= (size_t)inCnt;
-                m_tmpBuffer.resize(min(8192, inLen));
+                m_tmpBuffer.resize(min((size_t)8192, inLen));
             }
         }
     }

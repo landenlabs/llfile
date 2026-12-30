@@ -34,6 +34,14 @@ std::string LLError::Message(LLErr error)
             errMsg = pszMessage;
             LocalFree(pszMessage);
         }
+#else
+        if (error == LLErrNoMoreFiles)
+            errMsg = "There are no more files.";
+        else
+        {
+            const char* msg = strerror(error);
+            errMsg = (msg != nullptr && *msg != '\0') ? msg : ("Error " + std::to_string(error));
+        }
 #endif
         // Trim at the first line break; resize(npos) threw when there was no '\r'.
         size_t eolPos = errMsg.find_first_of("\r\n");

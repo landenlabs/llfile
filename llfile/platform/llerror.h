@@ -27,6 +27,20 @@ constexpr LLErr LLErrInvalidName       = ERROR_INVALID_NAME;
 constexpr LLErr LLErrInvalidParameter  = ERROR_INVALID_PARAMETER;
 constexpr LLErr LLErrTimeout           = ERROR_TIMEOUT;
 constexpr LLErr LLErrNoMemory          = ERROR_NOT_ENOUGH_SERVER_MEMORY;  // CreateFile on huge files
+#else
+using LLErr = int;          // errno
+constexpr LLErr LLErrNone              = 0;
+constexpr LLErr LLErrFileNotFound      = ENOENT;
+constexpr LLErr LLErrPathNotFound      = ENOENT;     // POSIX doesn't tell file and parent apart
+constexpr LLErr LLErrAccessDenied      = EACCES;
+constexpr LLErr LLErrAlreadyExists     = EEXIST;
+constexpr LLErr LLErrSharingViolation  = EBUSY;
+constexpr LLErr LLErrNoMoreFiles       = 100001;     // not an errno value; set by LLDirIter at the end
+constexpr LLErr LLErrInvalidName       = EINVAL;
+constexpr LLErr LLErrInvalidParameter  = EINVAL;
+constexpr LLErr LLErrTimeout           = ETIMEDOUT;
+constexpr LLErr LLErrNoMemory          = ENOMEM;
+constexpr LLErr LLErrNotSupported      = ENOTSUP;    // feature not available on this platform
 #endif
 
 namespace LLError
@@ -36,12 +50,16 @@ namespace LLError
     {
 #ifdef HAVE_WIN
         return GetLastError();
+#else
+        return errno;
 #endif
     }
     inline void SetLast(LLErr err)
     {
 #ifdef HAVE_WIN
         SetLastError(err);
+#else
+        errno = err;
 #endif
     }
 

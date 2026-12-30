@@ -20,6 +20,19 @@
 
 #ifdef HAVE_WIN
 using LLSysTime = SYSTEMTIME;
+#else
+// Same field names and widths as SYSTEMTIME.
+struct LLSysTime
+{
+    WORD wYear;
+    WORD wMonth;
+    WORD wDayOfWeek;
+    WORD wDay;
+    WORD wHour;
+    WORD wMinute;
+    WORD wSecond;
+    WORD wMilliseconds;
+};
 #endif
 
 namespace LLTime
@@ -39,6 +52,25 @@ namespace LLTime
         ft.dwHighDateTime = (uint32_t)((uint64_t)ticks >> 32);
         return ft;
     }
+
+#ifndef HAVE_WIN
+    // POSIX timespec (since 1970) <-> file time (100ns since 1601).
+    inline LLFileTime FromTimespec(const struct timespec& ts)
+    {
+        return FromTicks((int64_t)ts.tv_sec * sTicksPerSecond + ts.tv_nsec / 100 + sUnixEpochTicks);
+    }
+    inline struct timespec ToTimespec(const LLFileTime& ft)
+    {
+        const int64_t ticks = ToTicks(ft) - sUnixEpochTicks;
+        int64_t sec = ticks / sTicksPerSecond;
+        int64_t rem = ticks % sTicksPerSecond;
+        if (rem < 0) { rem += sTicksPerSecond; sec--; }
+        struct timespec ts;
+        ts.tv_sec = (time_t)sec;
+        ts.tv_nsec = (long)(rem * 100);
+        return ts;
+    }
+#endif
 
     // Current time, UTC.
     LLFileTime NowUtc();

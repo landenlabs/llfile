@@ -244,6 +244,19 @@ void PresentError(LLErr error,
 }
 
 // ------------------------------------------------------------------------------------------------
+void NotSupported(const char* feature)
+{
+#if defined(_WIN32)
+    const char* osName = "Windows";
+#elif defined(__APPLE__)
+    const char* osName = "macOS";
+#else
+    const char* osName = "this platform";
+#endif
+    ErrorMsg() << feature << " is not supported on " << osName << std::endl;
+}
+
+// ------------------------------------------------------------------------------------------------
 void Alarm()
 {
      LLConsole::Beep(750, 300);
@@ -261,7 +274,9 @@ BaseMsg::~BaseMsg()
             int pos = (int)msg.find('\01');
             if (pos != -1)
                 msg.resize(pos);
+#ifdef HAVE_WIN
             OutputDebugString(msg.c_str());
+#endif
 
             LLConsole::SetColor(FOREGROUND_RED + FOREGROUND_INTENSITY);
             LLMsg::Err() << msg;

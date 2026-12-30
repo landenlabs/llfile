@@ -287,7 +287,9 @@ int LLExec::Run(const char* cmdOpts, int argc, const char* pDirs[])
 }
 
 #if 0
+#ifdef _WIN32
 #include <shellapi.h>
+#endif
 //---------------------------------------------------------------------------
 void Explore(HWND mainWnd, const char* doc)
 {

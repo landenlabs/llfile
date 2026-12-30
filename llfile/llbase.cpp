@@ -28,7 +28,9 @@
 // CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 //-----------------------------------------------------------------------------
 
+#ifdef _WIN32
 #include <share.h>
+#endif
 #include <fstream>
 #include <string>
 
@@ -333,7 +335,7 @@ bool LLBase::FilterGrep()
             size_t lineCnt = 0;
             try
             {
-                std::ifstream in(m_srcPath, std::ios::in, _SH_DENYNO);
+                std::ifstream in(m_srcPath, std::ios::in LL_SH_DENYNO);
                 std::string str;
                 while (std::getline(in, str))
                 {

@@ -31,3 +31,28 @@ jobs:
         with:
           name: golden-actual
           path: golden-actual
+
+  # Phase 7: macOS build and smoke run. Golden tests for macOS come in Phase 7c.
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build (Xcode)
+        run: xcodebuild -project llfile.xcodeproj -scheme llfile -configuration Release -derivedDataPath DerivedData build
+
+      - name: Build (direct, as on Linux)
+        run: csh -f ./build.csh direct
+
+      # llfile's exit code is a count (files found, etc.), so only a crash (>= 128) fails.
+      - name: Smoke run
+        shell: bash {0}
+        run: |
+          exe=DerivedData/Build/Products/Release/llfile
+          fail=0
+          run() { "$exe" "$@"; rc=$?; echo "[exit $rc] llfile $*"; [ $rc -lt 128 ] || fail=1; }
+          run '-?'
+          run -xd -r llfile/platform
+          run -xf '*.h'
+          run -xx -S README.md
+          exit $fail

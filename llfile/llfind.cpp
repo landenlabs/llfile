@@ -32,7 +32,7 @@
 #include <string.h>
 #include <assert.h>
 
-#include "LLFind.h"
+#include "llfind.h"
 #include "comma.h"
 
 
@@ -141,7 +141,7 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
     const char missingRetMsg[] = "Missing return value, c=file count, d=depth, s=size, a=age, syntax -0=<code>";
     const char missingEnvMsg[] = "Environment variable name, syntax -E=<envName> ";
 
-    const std::string endPathStr(";");
+    const std::string endPathStr(LL_PATH_SEP);
     LLSup::StringList envList;
     std::string str;
 
@@ -188,7 +188,7 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
             {
                 std::string pathStr = LLSup::GetEnvStr("PATH", "");     // pointer needs to be freed
                 VerboseMsg() << "Searching PATH " << pathStr << std::endl;
-                pathStr.insert(0, ".\\;");      // Force local directory search first
+                pathStr.insert(0, std::string(".") + LL_DIR_SLASH + LL_PATH_SEP);   // Force local directory search first
                 m_envStr += pathStr;
                 m_envStr += endPathStr;
             }
@@ -294,7 +294,11 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
             lstring lookFor = inFileList[argn];
             size_t pos = lookFor.find_last_of('.');
             size_t extCnt = 1;
+#ifdef HAVE_WIN
             const char* sExeExtn[] = { "", ".exe", ".bat", ".cmd", ".com", ".ps1" };
+#else
+            const char* sExeExtn[] = { "" };      // POSIX programs have no extension
+#endif
             if (pos == std::string::npos) {
                 pos = lookFor.length();
                 extCnt = std::size(sExeExtn);
@@ -308,7 +312,7 @@ int LLFind::Run(const char* cmdOpts, int argc, const char* pDirs[])
         }
 
         // Iterate over env paths
-        Split envPaths(m_envStr, ";");
+        Split envPaths(m_envStr, LL_PATH_SEP);
 		for (uint envIdx = 0; envIdx != envPaths.size(); envIdx++)
 		{
 			// lstring  dirPat = LLPath::Join(envPaths[envIdx], inFileList[argn].c_str());
@@ -375,13 +379,13 @@ static LLFileTime operator-(const LLFileTime& leftFt, const LLFileTime& rightFt)
 
     v_ui.LowPart = leftFt.dwLowDateTime;
     v_ui.HighPart = leftFt.dwHighDateTime;
-    __int64 v_left = v_ui.QuadPart;
+    int64_t v_left = v_ui.QuadPart;
 
     v_ui.LowPart = rightFt.dwLowDateTime;
     v_ui.HighPart = rightFt.dwHighDateTime;
-    __int64 v_right = v_ui.QuadPart;
+    int64_t v_right = v_ui.QuadPart;
 
-    __int64 v_res = v_left - v_right;
+    int64_t v_res = v_left - v_right;
 
     v_ui.QuadPart = v_res;
     fTime.dwLowDateTime = v_ui.LowPart;
@@ -395,7 +399,7 @@ static LLFileTime operator-(const LLFileTime& leftFt, const LLFileTime& rightFt)
 static double time_d(const LLFileTime& ft)
 {
     // GetSystemTimeAsFileTime(&ft);
-    const __int64* val = (const __int64*)&ft;
+    const int64_t* val = (const int64_t*)&ft;
     return static_cast<double>(*val) / 10000000.0 - 11644473600.0;   // epoch is Jan. 1, 1601: 134774 days to Jan. 1, 1970
 }
 #endif
@@ -412,7 +416,7 @@ static std::ostream& Format(std::ostream& out, const LLFileTime& utcFT)
         LLFileTime nowFtUtc = LLTime::NowUtc();
 
         LLFileTime deltaFt = nowFtUtc - utcFT;
-        __int64* delta64 = (__int64*)&deltaFt;
+        int64_t* delta64 = (int64_t*)&deltaFt;
         double seconds = static_cast<double>(*delta64) / 10000000.0;
         double minutes = seconds / 60.0;
         double hours = minutes / 60.0;

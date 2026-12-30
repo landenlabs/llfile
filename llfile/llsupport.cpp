@@ -39,8 +39,10 @@
 #include <time.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#ifdef _WIN32
 #include <io.h>
 #include <direct.h> // rmdir
+#endif
 
 #include "llsupport.h"
 #include "llbase.h"
@@ -413,6 +415,10 @@ const char* RunExtension(std::string& exeName)
         return ext;
     */
 
+#ifndef HAVE_WIN
+    // POSIX runs programs by name, no extension to add.
+    return s_extn;
+#else
     // Expensive - search PATH for executable.
     char fullPath[LL_MAX_PATH];
     static const char* s_extns[] = { NULL, ".exe", ".com", ".cmd", ".bat", ".ps" };
@@ -425,6 +431,7 @@ const char* RunExtension(std::string& exeName)
     }
 
     return NULL;
+#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -791,8 +798,17 @@ std::ostream& Format(std::ostream& out, const LLFileTime& utcFT, bool asLocal)
     szLocalDate[0] = szLocalTime[0] = '\0';
 
     // GetDateFormat(LOCALE_SYSTEM_DEFAULT, DATE_SHORTDATE, &sysTime, NULL, szLocalDate, sizeof(szLocalDate) );
+#ifdef HAVE_WIN
     GetDateFormat(LOCALE_SYSTEM_DEFAULT, 0, &sysTime, "MM'/'dd'/'yyyy", szLocalDate, std::size(szLocalDate) );
     GetTimeFormat(LOCALE_SYSTEM_DEFAULT, TIME_NOSECONDS, &sysTime, "hh':'mm tt", szLocalTime, std::size(szLocalTime) );
+#else
+    // Same fixed pictures as above: MM/dd/yyyy and 12-hour hh:mm AM|PM.
+    const unsigned hour12 = (sysTime.wHour % 12 == 0) ? 12 : (sysTime.wHour % 12);
+    snprintf(szLocalDate, sizeof(szLocalDate), "%02u/%02u/%04u",
+        sysTime.wMonth, sysTime.wDay, sysTime.wYear);
+    snprintf(szLocalTime, sizeof(szLocalTime), "%02u:%02u %s",
+        hour12, sysTime.wMinute, (sysTime.wHour < 12) ? "AM" : "PM");
+#endif
 
     out << PadRight(szLocalDate, sizeof(szLocalDate), 10, ' ')
         << ' '
@@ -1306,7 +1322,7 @@ const char* ParseOutput(const char* cmdOpts)
     cmdOpts = ParseString(cmdOpts, outFile, "Missing redirected output filename, -2=<filename>");
     if (outFile.length() != 0)
     {
-        out.open(outFile.c_str(), ios::app, _SH_DENYNO); //  filebuf::sh_read | filebuf::sh_writ);
+        out.open(outFile.c_str(), ios::app LL_SH_DENYNO); //  filebuf::sh_read | filebuf::sh_writ);
         if (out)
             LLMsg::RedirectOutput(out);
         else
@@ -1324,7 +1340,7 @@ const char* ParseOutput(const char* cmdOpts, bool tee)
     cmdOpts = ParseString(cmdOpts, outFile, "Missing redirected output filename, -1=<filename>");
     if (outFile.length() != 0)
     {
-        out.open(outFile.c_str(), ios::app, _SH_DENYNO);
+        out.open(outFile.c_str(), ios::app LL_SH_DENYNO);
         if (out) {
             LLMsg::RedirectOutput(out, tee);
 
@@ -1391,7 +1407,7 @@ int RemoveFile(const char* filePath, bool DelToRecycleBin, bool secureRemove)
             *name = '\0';
             char tempPath[LL_MAX_PATH];
             tempPath[0] = '\0';
-            GetTempFileNameA(newPath, "", 0, tempPath);
+            LLFs::TempFileName(newPath, tempPath, sizeof(tempPath));
             remove(tempPath);
             int status = rename(filePath, tempPath);
             filePath = tempPath;

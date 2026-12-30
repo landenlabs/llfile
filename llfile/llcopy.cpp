@@ -34,7 +34,9 @@
 #include <errno.h>
 #include <sys/types.h>
 #include <sys/stat.h>
+#ifdef _WIN32
 #include <io.h>
+#endif
 
 #include "llcopy.h"
 
@@ -561,7 +563,7 @@ int LLCopy::ProcessEntry(
 
                     if (m_chmod != 0)
                     {
-                        if (_chmod(m_dstPath, m_chmod) == -1)
+                        if (LLFs::Chmod(m_dstPath, m_chmod) == -1)
                         {
                             perror(m_dstPath);
                         }

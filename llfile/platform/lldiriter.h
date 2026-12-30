@@ -32,5 +32,9 @@ public:
 private:
 #ifdef HAVE_WIN
     HANDLE m_search = INVALID_HANDLE_VALUE;
+#else
+    void*       m_dir = nullptr;    // DIR*
+    std::string m_dirPath;          // directory part of the pattern, with trailing slash
+    std::string m_namePattern;      // file part of the pattern ("*" for all)
 #endif
 };

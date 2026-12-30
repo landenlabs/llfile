@@ -59,6 +59,10 @@ std::string GetLastErrorMsg();
 // Present error message (calls Alarm)
 void PresentError(LLErr error, const char* frontMsg, const char* tailMsg, const char* eol="\n");
 
+// Report an option or feature this platform can't do: "<feature> is not supported on <OS>".
+// Callers count it as an error, so the command exits non-zero.
+void NotSupported(const char* feature);
+
 void Alarm();
 }
 

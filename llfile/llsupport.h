@@ -59,6 +59,10 @@
 
 #if defined(__WIN64__) || defined(_WIN64) || defined(WIN64)
 #define LLBLDBITS "(x64)"
+#elif defined(__aarch64__) || defined(__arm64__)
+#define LLBLDBITS "(arm64)"
+#elif defined(__x86_64__)
+#define LLBLDBITS "(x64)"
 #else
 #define LLBLDBITS "(x32)"
 #endif
@@ -68,7 +72,16 @@
 
  // C++ version _CPPLIB_VER 
 #define VERSION "v6.12.10"
-#define LLVERSION VERSION LLBLDBITS LLCHAR " C++_" QUOTE(_CPPLIB_VER) " " __DATE__
+#if defined(_CPPLIB_VER)
+#define LLCPPLIB " C++_" QUOTE(_CPPLIB_VER)
+#elif defined(_LIBCPP_VERSION)
+#define LLCPPLIB " libc++_" QUOTE(_LIBCPP_VERSION)
+#elif defined(__GLIBCXX__)
+#define LLCPPLIB " libstdc++_" QUOTE(__GLIBCXX__)
+#else
+#define LLCPPLIB ""
+#endif
+#define LLVERSION VERSION LLBLDBITS LLCHAR LLCPPLIB " " __DATE__
 
 
 #include "ll_stdhdr.h"

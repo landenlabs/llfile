@@ -6,16 +6,17 @@
 
 
 
-#define byte win_byte_override  // Fix for c++ v17
-#include <windows.h>
-#undef byte  
+#include "../llplatform.h"
 #include <iostream>
+#ifdef _MSC_VER
 #pragma warning (disable:4464)
+#endif
 
-#include "..\dirscan.h"
-#include "..\llbase.h"
-#include "..\llmsg.h"
+#include "../dirscan.h"
+#include "../llbase.h"
+#include "../llmsg.h"
 #include "minilzo.h"
+#include "../platform/llfs.h"
 
 
 /* Work-memory needed for compression. Allocate memory in units
@@ -41,31 +42,18 @@ int SaveCompressed(const char* srcFile, const char* dstFile)
         return sError;
     }
 
-    Handle srcHnd(
-         CreateFile(srcFile,      // Open One.txt
-                  GENERIC_READ,           // Open for reading
-                  0,                      // Do not share
-                  NULL,                   // No security
-                  OPEN_EXISTING,          // Existing file only
-                  FILE_ATTRIBUTE_NORMAL,  // Normal file
-                  NULL));                  // No template file
-    if ( !srcHnd.IsValid())
+    LLFile srcHnd;
+    if (!srcHnd.Open(srcFile, LLFile::eRead))
         return sError;
 
-    Handle dstHnd(
-        CreateFile(dstFile,      // Open Two.txt.
-                    GENERIC_WRITE,          // Open for writing
-                    0,                      // Do not share
-                    NULL,                   // No security
-                    OPEN_ALWAYS,            // Open or create
-                    FILE_ATTRIBUTE_NORMAL,  // Normal file
-                    NULL));                  // No template file
-    if ( !dstHnd.IsValid())
+    // Open or create, not truncated (an existing longer file keeps its tail).
+    LLFile dstHnd;
+    if (!dstHnd.Open(dstFile, LLFile::eWriteCreate))
         return sError;
 
     static unsigned char sInBuff[4096];
     static unsigned char sCmpBuff[4096*2];
-    DWORD dwBytesRead, dwBytesWritten;
+    size_t dwBytesRead = 0, dwBytesWritten;
     size_t readCnt = 0;
     size_t writeCnt = 0;
     lzo_uint cmpLen;
@@ -73,13 +61,13 @@ int SaveCompressed(const char* srcFile, const char* dstFile)
     do
     {
         dwBytesWritten = 0;
-        if (ReadFile(srcHnd, sInBuff, sizeof(sInBuff), &dwBytesRead, NULL))
+        if (srcHnd.Read(sInBuff, sizeof(sInBuff), dwBytesRead))
         {
             readCnt += dwBytesRead;
             int status = lzo1x_1_compress(sInBuff, dwBytesRead, sCmpBuff, &cmpLen, wrkmem);
             if (status == LZO_E_OK)
             {
-                WriteFile(dstHnd, sCmpBuff, (DWORD)cmpLen, &dwBytesWritten, NULL);
+                dstHnd.Write(sCmpBuff, (size_t)cmpLen, dwBytesWritten);
                 writeCnt += dwBytesWritten;
             }
         }
@@ -105,43 +93,30 @@ int SaveUncompressed(const char* srcFile, const char* dstFile)
         return sError;
     }
 
-    Handle srcHnd(
-         CreateFile(srcFile,      // Open One.txt
-                  GENERIC_READ,           // Open for reading
-                  0,                      // Do not share
-                  NULL,                   // No security
-                  OPEN_EXISTING,          // Existing file only
-                  FILE_ATTRIBUTE_NORMAL,  // Normal file
-                  NULL));                  // No template file
-    if ( !srcHnd.IsValid())
+    LLFile srcHnd;
+    if (!srcHnd.Open(srcFile, LLFile::eRead))
         return sError;
 
-    Handle dstHnd(
-        CreateFile(dstFile,      // Open Two.txt.
-                    GENERIC_WRITE,          // Open for writing
-                    0,                      // Do not share
-                    NULL,                   // No security
-                    OPEN_ALWAYS,            // Open or create
-                    FILE_ATTRIBUTE_NORMAL,  // Normal file
-                    NULL));                  // No template file
-    if ( !dstHnd.IsValid())
+    // Open or create, not truncated (an existing longer file keeps its tail).
+    LLFile dstHnd;
+    if (!dstHnd.Open(dstFile, LLFile::eWriteCreate))
         return sError;
 
     unsigned char inBuff[4096];
     unsigned char cmpBuff[4096];
-    DWORD dwBytesRead, dwBytesWritten;
+    size_t dwBytesRead = 0, dwBytesWritten;
     size_t written = 0;
     lzo_uint cmpLen;
 
     do
     {
         dwBytesWritten = 0;
-        if (ReadFile(srcHnd, inBuff, sizeof(inBuff), &dwBytesRead, NULL))
+        if (srcHnd.Read(inBuff, sizeof(inBuff), dwBytesRead))
         {
             int status = lzo1x_decompress(inBuff, dwBytesRead, cmpBuff, &cmpLen, NULL);
             if (status == LZO_E_OK)
             {
-                WriteFile(dstHnd, cmpBuff, (DWORD)cmpLen, &dwBytesWritten, NULL);
+                dstHnd.Write(cmpBuff, (size_t)cmpLen, dwBytesWritten);
                 written += dwBytesWritten;
             }
         }

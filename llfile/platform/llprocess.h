@@ -40,5 +40,9 @@ private:
 #ifdef HAVE_WIN
     HANDLE m_process = NULL;
     HANDLE m_thread = NULL;
+#else
+    int              m_pid = 0;         // pid_t
+    mutable bool     m_exited = false;  // set by ExitCode() too
+    mutable uint32_t m_exitCode = 0;
 #endif
 };

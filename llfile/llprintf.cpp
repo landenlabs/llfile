@@ -34,15 +34,21 @@
 
 #include <iostream>
 #include <assert.h>
+#ifdef _WIN32
 #include <tchar.h>
+#endif
 
 #include <fcntl.h>
+#ifdef _WIN32
 #include <io.h>
+#endif
 
 #include <time.h>
 #include <stdio.h>
 #include <sys/types.h>
+#ifdef _WIN32
 #include <sys/timeb.h>
+#endif
 #include <sys/stat.h>
 
 #include <regex>
@@ -52,6 +58,10 @@
 #include <fstream>
 
 #include "llprintf.h"
+
+#ifndef HAVE_WIN
+extern char** environ;
+#endif
 
 // ---------------------------------------------------------------------------
 
@@ -995,6 +1005,7 @@ int LLPrintf::Run(const char* cmdOpts, int argc, const char* pDirs[])
         case 'e':   // -e=<envName> or -e=* or -e
             cmdOpts = LLSup::ParseString(cmdOpts+1, str, NULL);
             if (str.empty() || str[0] == '*')  {
+#ifdef HAVE_WIN
                 const char* pEnvList = GetEnvironmentStrings();
                 if (pEnvList)
                 while (*pEnvList)
@@ -1004,6 +1015,14 @@ int LLPrintf::Run(const char* cmdOpts, int argc, const char* pDirs[])
                         inList.push(envItem);
                     pEnvList += envItem.length() + 1;
                 }
+#else
+                for (char** ppEnv = environ; ppEnv != nullptr && *ppEnv != nullptr; ppEnv++)
+                {
+                    std::string envItem = *ppEnv;
+                    if (Count(envItem, '=') == 1 && LLSup::PatternListMatches(m_grepSrcPathPat, envItem, true))
+                        inList.push(envItem);
+                }
+#endif
             } else {
                 m_env += LLSup::GetEnvStr(str.c_str(), "");
             }
@@ -1119,13 +1138,17 @@ int LLPrintf::Run(const char* cmdOpts, int argc, const char* pDirs[])
             cmdOpts = LLSup::ParseString(cmdOpts+1, m_timeFmt, sMissingTimeMsg);
             if (!m_timeFmt.empty())
             {
+#ifdef HAVE_WIN
                 _invalid_parameter_handler oldHandler;
                 oldHandler = _set_invalid_parameter_handler(InvalidParameterHandler);
+#endif
 
                 if (strftime(obuf, std::size(obuf), m_timeFmt, &today) > 0)
                     LLMsg::Out() <<  obuf;
 
+#ifdef HAVE_WIN
                 _set_invalid_parameter_handler(oldHandler);
+#endif
 
                 LLLocalTime(&now, &today);
             }
@@ -1169,7 +1192,7 @@ int LLPrintf::Run(const char* cmdOpts, int argc, const char* pDirs[])
     {
         if (argc == 0 && inList.size() == 0)
         {
-            Split envDirs(m_env, ";");
+            Split envDirs(m_env, LL_PATH_SEP);
             for (uint envIdx = 0; envIdx != envDirs.size(); envIdx++)
             {
                 inList.push(envDirs[envIdx]);
@@ -1178,7 +1201,7 @@ int LLPrintf::Run(const char* cmdOpts, int argc, const char* pDirs[])
         else
         {
             VerboseMsg() << " EnvDir:" << m_env << "\n";
-            Split envDirs(m_env, ";");
+            Split envDirs(m_env, LL_PATH_SEP);
             for (uint envIdx = 0; envIdx != envDirs.size(); envIdx++)
             {
                 lstring dirPath = LLPath::Join(envDirs[envIdx], pDirs[0]);

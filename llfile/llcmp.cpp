@@ -38,7 +38,9 @@
 #include <set>
 
 #include "llplatform.h"
+#ifdef _WIN32
 #include <winioctl.h>
+#endif
 
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -145,7 +147,9 @@ static const char sHelp[] =
 
 
 LLCmpConfig LLCmp::sConfig;
+#ifdef HAVE_WIN
 DWORD SHARE_ALL = FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE;
+#endif
 
 // ---------------------------------------------------------------------------
 static bool CmpMatchName(const LLDirEntry* p1, const LLDirEntry* p2, unsigned levels)
@@ -926,7 +930,7 @@ int LLCmp::CompareFileData(DirEntryList& dirEntryList)
 
         bool okayToSkip = ((isLeft && m_showSkipLeft) || ( !isLeft && m_showSkipRight));
 
-        unsigned cmpResult = 
+        int cmpResult = (int)
                 (this->*compareFileMethod)(filePath1, filePath2, compareInfo, quitAfter, cmpResults);
 
 

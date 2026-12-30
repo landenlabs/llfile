@@ -34,6 +34,9 @@
 #include <assert.h>
 #include <string>
 #include <vector>
+#ifndef _WIN32
+#include "llplatform.h"     // _CrtCheckMemory (no-op)
+#endif
 
 class lstring : public std::string
 {

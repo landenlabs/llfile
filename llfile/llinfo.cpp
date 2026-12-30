@@ -36,15 +36,21 @@
 
 #include <string>
 #include "llplatform.h"
+#ifdef _WIN32
 #include <winioctl.h>
+#endif
 #include <format>
 
 #include <vector>
+#ifdef _WIN32
 #include <SetupAPI.h>
 #include <devguid.h>
+#endif
 
+#ifdef _WIN32
 #include <Wbemidl.h> // For WMI
 #include <comdef.h>  // For _bstr_t
+#endif
 
 #pragma comment(lib, "wbemuuid.lib")
 #pragma comment(lib, "setupapi.lib")
@@ -57,11 +63,13 @@
 #pragma comment(lib, "version.lib")
 
 // Authenticode signature verification (WIN32_LEAN_AND_MEAN excludes wincrypt.h)
+#ifdef _WIN32
 #include <wincrypt.h>
 #include <wintrust.h>
 #include <softpub.h>
 #include <mscat.h>
 #include <bcrypt.h>
+#endif
 
 #pragma comment(lib, "wintrust.lib")
 #pragma comment(lib, "crypt32.lib")
@@ -106,6 +114,7 @@ static const char sHelp[] =
 "\n"
 "\n";
 
+#ifdef HAVE_WIN
 bool PrintVersionStrings(std::ostream& out, const char* filePath) {
     bool okay = false;
     DWORD dwHandle = 0;
@@ -533,6 +542,16 @@ bool PrintSignatureInfo(std::ostream& out, const char* filePath) {
     }
     return true;
 }
+#else
+// POSIX: version resources, PE headers, Mark-of-the-Web, manifests and Authenticode
+// are Windows executable features. Without version strings a file is not listed
+// (see ProcessEntry); -S (security report) works on all platforms.
+bool PrintVersionStrings(std::ostream&, const char*) { return false; }
+bool PrintBinaryInfo(std::ostream&, const char*) { return false; }
+bool PrintZoneInfo(std::ostream&, const char*) { return false; }
+bool PrintElevationInfo(std::ostream&, const char*) { return false; }
+bool PrintSignatureInfo(std::ostream&, const char*) { return false; }
+#endif
 
 
 LLInfoConfig LLInfo::sConfig;
@@ -601,6 +620,14 @@ int LLInfo::Run(const char* cmdOpts, int argc, const char* pDirs[])
         LLSup::AdvCmd(cmdOpts);
     }
 
+#ifndef HAVE_WIN
+    // Only the -S security report works off Windows (see PrintVersionStrings).
+    if (!m_security)
+    {
+        LLMsg::NotSupported("Executable info (version, PE header, signature; use -S for security)");
+        return sError;
+    }
+#endif
 
     if (m_inFile.length() != 0)
     {
@@ -635,7 +662,7 @@ int LLInfo::Run(const char* cmdOpts, int argc, const char* pDirs[])
 		if (m_countExitShowCnt != 0)
 			LLMsg::Out() << m_countExitShowCnt << " ExitShow\n";
 
-        DWORD mseconds = GetTickCount() - m_startTick;
+        DWORD mseconds = LLTime::TickMsec() - m_startTick;
         LLMsg::PresentMseconds(mseconds);
     }  
 	else if (m_exitOp != LLSup::eOpNone)

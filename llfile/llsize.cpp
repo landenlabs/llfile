@@ -35,15 +35,32 @@
 
 #include <string>
 #include "llplatform.h"
+#ifdef _WIN32
 #include <winioctl.h>
+#endif
 #include <format>
 
 #include <vector>
+#ifdef _WIN32
 #include <SetupAPI.h>
 #include <devguid.h>
+#endif
 
+#ifdef _WIN32
 #include <Wbemidl.h> // For WMI
 #include <comdef.h>  // For _bstr_t
+#else
+#include <iomanip>
+#include <locale>
+#include <stdint.h>
+#ifdef __APPLE__
+#include <sys/mount.h>
+#include <sys/param.h>
+#else
+#include <mntent.h>
+#include <sys/statvfs.h>
+#endif
+#endif
 
 #pragma comment(lib, "wbemuuid.lib")
 #pragma comment(lib, "setupapi.lib")
@@ -69,6 +86,7 @@ static const char sHelp[] =
 
  
 
+#ifdef HAVE_WIN
 bool IsProcessElevated() {
     BOOL isElevated = FALSE;
     LLHandle hToken = NULL;
@@ -732,6 +750,62 @@ void ListStorageSizes() {
     ListMediaNoAdmin();
 }
 
+#else
+// POSIX: mounted file systems with size and free space (no physical device list).
+namespace {
+void ShowMount(const char* mountPoint, const char* fsType, uint64_t totalSize, uint64_t freeSize)
+{
+    const uint64_t GB = 1024ull * 1024 * 1024;
+    std::cout << " " << std::left << std::setw(30) << mountPoint << std::right
+        << " " << std::setw(8) << fsType
+        << " Size:" << std::setw(7) << std::format("{:L}", totalSize / GB) << " GB"
+        << " Free:" << std::setw(7) << std::format("{:L}", freeSize / GB) << " GB";
+    if (totalSize > 0)
+        std::cout << " (" << std::setw(3) << (freeSize * 100 / totalSize) << "%)";
+    std::cout << std::endl;
+}
+}
+
+void ListStorageSizes() {
+    try {
+        std::locale::global(std::locale("en_US.UTF-8"));    // comma grouping in format("{:L}")
+    } catch (...) {
+    }
+    std::cout << "Mounted file systems:" << std::endl;
+    int count = 0;
+#ifdef __APPLE__
+    struct statfs* pMounts = nullptr;
+    int nMounts = getmntinfo(&pMounts, MNT_NOWAIT);
+    for (int idx = 0; idx < nMounts; idx++)
+    {
+        const struct statfs& fs = pMounts[idx];
+        if (fs.f_blocks == 0)
+            continue;       // devfs, autofs, ...
+        ShowMount(fs.f_mntonname, fs.f_fstypename,
+            (uint64_t)fs.f_blocks * fs.f_bsize, (uint64_t)fs.f_bavail * fs.f_bsize);
+        count++;
+    }
+#else
+    FILE* mounts = setmntent("/proc/mounts", "r");
+    if (mounts != nullptr)
+    {
+        while (struct mntent* pEnt = getmntent(mounts))
+        {
+            struct statvfs vfs;
+            if (statvfs(pEnt->mnt_dir, &vfs) != 0 || vfs.f_blocks == 0)
+                continue;   // proc, sysfs, cgroup, ...
+            ShowMount(pEnt->mnt_dir, pEnt->mnt_type,
+                (uint64_t)vfs.f_blocks * vfs.f_frsize, (uint64_t)vfs.f_bavail * vfs.f_frsize);
+            count++;
+        }
+        endmntent(mounts);
+    }
+#endif
+    if (count == 0)
+        std::cout << "No storage devices found." << std::endl;
+}
+#endif
+
 
 LLSizeConfig LLSize::sConfig;
 
@@ -809,7 +883,7 @@ int LLSize::Run(const char* cmdOpts, int argc, const char* pDirs[])
 		if (m_countExitShowCnt != 0)
 			LLMsg::Out() << m_countExitShowCnt << " ExitShow\n";
 
-        DWORD mseconds = GetTickCount() - m_startTick;
+        DWORD mseconds = LLTime::TickMsec() - m_startTick;
         LLMsg::PresentMseconds(mseconds);
     }  
 	else if (m_exitOp != LLSup::eOpNone)

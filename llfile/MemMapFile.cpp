@@ -33,7 +33,15 @@
 
 #include "MemMapFile.h"
 
+#ifndef HAVE_WIN
+#include <fcntl.h>
+#include <sys/mman.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#endif
+
 //=================================================================================================
+#ifdef HAVE_WIN
 MemMapFile::MemMapFile(const char* fileName, size_t minViewLength) :
     m_hFile(), 
     m_hFileMapping(NULL), m_view(NULL)
@@ -195,3 +203,81 @@ void* MemMapFile::MapView(uint64_t viewOffset, size_t& viewLength)
 
 	return pChar;
 }
+
+#else
+
+MemMapFile::MemMapFile(const char* fileName, size_t minViewLength) :
+    m_fileSize(0), m_viewOffset(0), m_viewLength(0), m_minViewLength(0), m_view(NULL)
+{
+	Open(fileName, minViewLength);
+}
+
+
+MemMapFile::~MemMapFile()
+{
+	Close();
+}
+
+// Same results as the Windows version: Open fails for a missing or empty file
+// (CreateFileMapping can't map 0 bytes); MapView(offset, len=0) maps to the end.
+bool MemMapFile::Open(const char* fileName, size_t minViewLength)
+{
+	Close();
+
+	m_minViewLength = minViewLength;
+	m_fileSize = 0;
+	m_fd = open(fileName, O_RDONLY);
+	if (m_fd < 0)
+		return false;
+	struct stat st;
+	if (fstat(m_fd, &st) != 0 || st.st_size == 0)
+	{
+		Close();
+		return false;
+	}
+	m_fileSize = (uint64_t)st.st_size;
+	return true;
+}
+
+
+void MemMapFile::Close()
+{
+	if (m_view != NULL)
+	{
+		munmap(m_view, m_mapLength);
+		m_view = NULL;
+		m_mapLength = 0;
+	}
+	if (m_fd >= 0)
+	{
+		close(m_fd);
+		m_fd = -1;
+	}
+}
+
+void* MemMapFile::MapView(uint64_t viewOffset, size_t& viewLength)
+{
+	if (m_fd < 0 || viewOffset >= m_fileSize)
+		return NULL;
+	if (viewLength == 0 || viewOffset + viewLength > m_fileSize)
+	{
+		uint64_t fileViewLength = m_fileSize - viewOffset;
+		if (fileViewLength > (uint64_t)(size_t)~0)
+			return NULL;
+		viewLength = (size_t)fileViewLength;
+	}
+	if (m_view == NULL)
+	{
+		if (m_fileSize > (uint64_t)(size_t)~0)
+			return NULL;
+		void* view = mmap(NULL, (size_t)m_fileSize, PROT_READ, MAP_SHARED, m_fd, 0);
+		if (view == MAP_FAILED)
+			return NULL;
+		m_view = (char*)view;
+		m_mapLength = (size_t)m_fileSize;
+		m_viewOffset = 0;
+		m_viewLength = m_mapLength;
+	}
+	return m_view + viewOffset;
+}
+#endif

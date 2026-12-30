@@ -45,7 +45,9 @@
 
 #include <sys/types.h>
 #include <sys/stat.h>
+#ifdef _WIN32
 #include <io.h>
+#endif
 
 #include "lldir.h"
 #include "comma.h"
@@ -62,9 +64,21 @@
 #define NOWINABLE
 
 #include "llplatform.h"
+#ifdef _WIN32
 #include <winioctl.h>
 #include <aclapi.h>
 #include <authz.h>
+#else
+#include <grp.h>
+#include <pwd.h>
+#include <unistd.h>
+// ReadDirectoryChanges action numbers, used for the -W option bits.
+constexpr int FILE_ACTION_ADDED            = 1;
+constexpr int FILE_ACTION_REMOVED          = 2;
+constexpr int FILE_ACTION_MODIFIED         = 3;
+constexpr int FILE_ACTION_RENAMED_OLD_NAME = 4;
+constexpr int FILE_ACTION_RENAMED_NEW_NAME = 5;
+#endif
 
 // ---------------------------------------------------------------------------
 
@@ -260,13 +274,13 @@ static LLFileTime operator-(const LLFileTime& leftFt, const LLFileTime& rightFt)
 
     v_ui.LowPart = leftFt.dwLowDateTime;
     v_ui.HighPart = leftFt.dwHighDateTime;
-    __int64 v_left = v_ui.QuadPart;
+    int64_t v_left = v_ui.QuadPart;
 
     v_ui.LowPart = rightFt.dwLowDateTime;
     v_ui.HighPart = rightFt.dwHighDateTime;
-    __int64 v_right = v_ui.QuadPart;
+    int64_t v_right = v_ui.QuadPart;
 
-    __int64 v_res = v_left - v_right;
+    int64_t v_res = v_left - v_right;
 
     v_ui.QuadPart = v_res;
     fTime.dwLowDateTime = v_ui.LowPart;
@@ -280,7 +294,7 @@ static LLFileTime operator-(const LLFileTime& leftFt, const LLFileTime& rightFt)
 static double time_d(const LLFileTime& ft)
 {
 	// GetSystemTimeAsFileTime(&ft);
-	const __int64* val = (const __int64*)&ft;
+	const int64_t* val = (const int64_t*)&ft;
 	return static_cast<double>(*val) / 10000000.0 - 11644473600.0;   // epoch is Jan. 1, 1601: 134774 days to Jan. 1, 1970
 }
 #endif
@@ -296,7 +310,7 @@ static std::ostream& Format(std::ostream& out, const LLFileTime& utcFT)
 		LLFileTime nowFtUtc = LLTime::NowUtc();
 
 		LLFileTime deltaFt = nowFtUtc - utcFT;
-		__int64* delta64 = (__int64*)&deltaFt;
+		int64_t* delta64 = (int64_t*)&deltaFt;
 		double seconds = static_cast<double>(*delta64) / 10000000.0;
 		double minutes = seconds / 60.0;
 		double hours = minutes / 60.0;
@@ -502,6 +516,18 @@ bool LLDir::GetSoftLink(
 
     if ((fileAttribute & FILE_ATTRIBUTE_REPARSE_POINT)!=0)
     {
+#ifndef HAVE_WIN
+        // POSIX: reparse point = symlink.
+        std::string fullFile = LLPath::Join(pDir, fileData.cFileName);
+        char target[LL_MAX_PATH];
+        ssize_t len = readlink(fullFile.c_str(), target, sizeof(target) - 1);
+        if (len >= 0)
+        {
+            target[len] = '\0';
+            outLinkPath = target;
+            isLink = true;
+        }
+#else
         if (IsReparseTagMicrosoft(fileData.dwReserved0) != 0)
         {
             char fullFile[LL_MAX_PATH];
@@ -585,6 +611,7 @@ bool LLDir::GetSoftLink(
                 // CloseHandle(reparseHnd);
             }
         }
+#endif
     }
 
     return isLink;
@@ -604,6 +631,10 @@ bool LLDir::ShowAlternateDataStreams(
     LLStrCat(fullFile, std::size(fullFile), LLPath::sDirSlash);
     LLStrCat(fullFile, std::size(fullFile), fileData.cFileName);
 
+#ifndef HAVE_WIN
+    // POSIX has no alternate data streams (extended attributes are not listed yet).
+    return false;
+#else
     Handle hFile =
         CreateFile(fullFile, GENERIC_READ, FILE_SHARE_READ, NULL,
         OPEN_EXISTING,
@@ -716,6 +747,7 @@ bool LLDir::ShowAlternateDataStreams(
     ShowStream(true);
 
     return true;
+#endif
 }
 
 // ---------------------------------------------------------------------------
@@ -1263,6 +1295,7 @@ int LLDir::DirFile(const char* fullFile, int depth)
 }
 
 /* ------------------------------------------------------------------------- */
+#ifdef HAVE_WIN
 struct MonitorDirInfo
 {
     MonitorDirInfo() : pLLDir(NULL), dir(NULL), abort(false), subDir(true), count(0) {}
@@ -1467,6 +1500,16 @@ void LLDir::WatchDir(int argc, const char* pDirs[])
     delete[] pThreadId;
     delete[] pDirInfo;
 }
+#else
+// ---------------------------------------------------------------------------
+void LLDir::WatchDir(int argc, const char* pDirs[])
+{
+    // Phase 8: inotify (Linux) / FSEvents or kqueue (macOS).
+    m_watchDir = false;
+    m_countError++;
+    LLMsg::NotSupported("-W (watch directory)");
+}
+#endif
 
 // ---------------------------------------------------------------------------
 // http://www.codeproject.com/KB/cs/console_apps__colour_text.aspx
@@ -1735,7 +1778,7 @@ int LLDir::ProcessEntry(
         if (m_chmod != 0)
         {
             // snprintf(m_srcPath, sizeof(m_srcPath), "%s\\%s", pDir, pFileData->cFileName);
-            if (_chmod(m_srcPath, m_chmod) == -1)
+            if (LLFs::Chmod(m_srcPath, m_chmod) == -1)
             {
                 perror(m_srcPath);
             }
@@ -1792,6 +1835,16 @@ int LLDir::ProcessEntry(
             LARGE_INTEGER fileId;
             fileId.QuadPart = 0;
 
+#ifndef HAVE_WIN
+            // Files only, like the Windows open below (no backup semantics).
+            LLFileInfo fileInfo;
+            if (LLFs::GetFileInfo(m_srcPath, fileInfo, false))
+            {
+                nLinks = fileInfo.nNumberOfLinks;
+                fileId.LowPart  = fileInfo.nFileIndexLow;
+                fileId.HighPart = (LONG)fileInfo.nFileIndexHigh;
+            }
+#else
             BY_HANDLE_FILE_INFORMATION ByHandleFileInformation;
             // snprintf(m_srcPath, sizeof(m_srcPath), "%s\\%s", pDir, pFileData->cFileName);
             Handle fileHnd =
@@ -1832,6 +1885,7 @@ int LLDir::ProcessEntry(
                 }
                 // CloseHandle(fileHnd);
             }
+#endif
 
             LLMsg::Out() << std::setw(3) << nLinks << LLDir::sConfig.m_dirFieldSep;
 
@@ -1901,6 +1955,22 @@ int LLDir::ProcessEntry(
 
         if (m_showSecurity)
         {
+#ifndef HAVE_WIN
+            // POSIX: owner, group and the current user's effective access.
+            struct stat st;
+            if (stat(m_srcPath, &st) == 0)
+            {
+                std::string msg;
+                struct passwd* pw = getpwuid(st.st_uid);
+                struct group* gr = getgrgid(st.st_gid);
+                msg += "\tOWNER=" + (pw ? std::string(pw->pw_name) : std::to_string(st.st_uid));
+                msg += " GROUP=" + (gr ? std::string(gr->gr_name) : std::to_string(st.st_gid)) + "\n";
+                if (access(m_srcPath, R_OK) == 0) msg += "\tREAD\n";
+                if (access(m_srcPath, W_OK) == 0) msg += "\tWRITE\n";
+                if (access(m_srcPath, X_OK) == 0) msg += S_ISDIR(st.st_mode) ? "\tTRAVERSE\n" : "\tEXECUTE\n";
+                LLMsg::Out() << msg.c_str() << LLDir::sConfig.m_dirFieldSep << std::endl;
+            }
+#else
             // http://www.ionicwind.com/forums/index.php?topic=3526.5;wap2
             // Also look at GetFileSecurity(), GetNamedSecurityInfo()
 
@@ -1949,7 +2019,7 @@ int LLDir::ProcessEntry(
 
                 // CloseHandle(fileHnd);
             }
-
+#endif
         }
 
         if (m_showStream)

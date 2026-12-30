@@ -32,8 +32,10 @@
 
 #include "llplatform.h"
 #include <stdio.h>
+#ifdef _WIN32
 #include <accctrl.h>
 #include <aclapi.h>
+#endif
 
 #include "llsupport.h"
 #include "llmsg.h"
@@ -46,6 +48,7 @@ namespace LLSec
 // #pragma comment(lib, "cmcfg32.lib")
 #pragma comment(lib, "advapi32.lib")
 
+#ifdef HAVE_WIN
 bool SetPrivilege(
     LLHandle hToken,              // access token handle
     const char* lpszPrivilege,  // name of privilege to enable/disable
@@ -261,13 +264,27 @@ Cleanup:
 
     return bRetval;
 }
+#else
+// POSIX: no token privileges or ACL ownership; root can already delete anything.
+bool SetPrivilege(LLHandle, const char*, bool)
+{
+    errno = ENOTSUP;
+    return false;
+}
+
+bool TakeOwnership(const char*)
+{
+    errno = ENOTSUP;
+    return false;
+}
+#endif
 
 //-----------------------------------------------------------------------------
 int RemoveFile(const char* filePath, bool DelToRecycleBin, bool force)
 {
-    DWORD attributes = GetFileAttributes(filePath);
+    LLAttr attributes = LLFs::GetAttributes(filePath);
     if (attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_READONLY) != 0)
-        SetFileAttributes(filePath, attributes & ~FILE_ATTRIBUTE_READONLY);
+        LLFs::SetAttributes(filePath, attributes & ~FILE_ATTRIBUTE_READONLY);
 
     int result = LLSup::RemoveFile(filePath, DelToRecycleBin);
     if (_doserrno == EIO && force)
@@ -281,6 +298,7 @@ int RemoveFile(const char* filePath, bool DelToRecycleBin, bool force)
 //-----------------------------------------------------------------------------
 bool IsElevated( )
 {
+#ifdef HAVE_WIN
     bool fRet = false;
     LLHandle hToken = NULL;
 
@@ -315,6 +333,9 @@ bool IsElevated( )
     }
 
     return fRet;
+#else
+    return geteuid() == 0;
+#endif
 }
 
 #if 0

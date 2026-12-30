@@ -118,9 +118,13 @@
 #include "llsize.h"
 
 #include <vector>
+#ifdef _WIN32
 #include <crtdbg.h>   // memory/heap debugger
+#endif
 // _setmode
+#ifdef _WIN32
 #include <io.h>
+#endif
 #include <fcntl.h>
 
 using namespace std;
@@ -202,6 +206,10 @@ static CmdAlias sCmdAlias[] =
     {"w",       eWhere},
     {"p",       ePrintf},
     {"printf",  ePrintf},
+#ifndef HAVE_WIN
+    {"llwhere", eWhere},        // Unix installs only ll* names (see InstallName)
+    {"llprintf", ePrintf},
+#endif
     {"llgrep",  eGrep},
  //   {"llreplace",eGrep},
     {"lg",      eGrep},
@@ -209,6 +217,9 @@ static CmdAlias sCmdAlias[] =
     {"g",       eGrep},
     {"lx", eQuery},
     {"x", eQuery},
+#ifndef HAVE_WIN
+    {"llinfo",  eQuery},
+#endif
     {"s", eSize},
     {"llsize", eSize},
     {"llinstall",eInstall},
@@ -217,6 +228,19 @@ static CmdAlias sCmdAlias[] =
     {"u",       eUninstall},
     {nullptr,      eNone},
 };
+
+// ---------------------------------------------------------------------------
+// File name install/uninstall uses for an alias, empty to skip it.
+// Windows: <alias>.exe for every alias. Unix: only the ll* names, since short
+// names such as ld, cmp, w, printf and grep are standard Unix commands.
+static std::string InstallName(const char* alias)
+{
+#ifdef HAVE_WIN
+    return std::string(alias) + ".exe";
+#else
+    return (strncmp(alias, "ll", 2) == 0) ? std::string(alias) : std::string();
+#endif
+}
 
 // ---------------------------------------------------------------------------
 // Use program name to find default command mode, see table above.
@@ -401,8 +425,10 @@ int main(int argc, const char* argv[])
                 const char* installArgs[2];
                 std::string srcFile = argv[0];
                 std::string dstAlias;
+#ifdef HAVE_WIN
                 if (strchr(srcFile.c_str(), '.') == nullptr)
                     srcFile += ".exe";
+#endif
 
                 installArgs[0] = srcFile.c_str();
                 exitStatus = 0;
@@ -412,7 +438,9 @@ int main(int argc, const char* argv[])
                     pCmdAlias->cmd != eNone;
                     pCmdAlias++)
                 {
-                    dstAlias = std::string(pCmdAlias->name) + ".exe";
+                    dstAlias = InstallName(pCmdAlias->name);
+                    if (dstAlias.empty())
+                        continue;
                     installArgs[1] = dstAlias.c_str();
                     // Hardlink llfile.exe to <alias>.exe
 
@@ -432,8 +460,10 @@ int main(int argc, const char* argv[])
                 const char* installArgs[2];
                 std::string srcFile = argv[0];
                 std::string dstAlias;
+#ifdef HAVE_WIN
                 if (strchr(srcFile.c_str(), '.') == nullptr)
                     srcFile += ".exe";
+#endif
 
                 exitStatus = 0;
 
@@ -444,7 +474,9 @@ int main(int argc, const char* argv[])
                     pCmdAlias->cmd != eNone;
                     pCmdAlias++)
                 {
-                    dstAlias = std::string(pCmdAlias->name) + ".exe";
+                    dstAlias = InstallName(pCmdAlias->name);
+                    if (dstAlias.empty())
+                        continue;
                     installArgs[0] = dstAlias.c_str();
                     // Hardlink llfile.exe to <alias>.exe
 
@@ -453,7 +485,11 @@ int main(int argc, const char* argv[])
                     exitStatus |= LLDel::StaticRun(sDelOptions, 1, installArgs);
 
                     // Can't break links while app is running, instead output commands to be run in batch file.
+#ifdef HAVE_WIN
                     LLMsg::Out() << "del " << installArgs[0] << std::endl;
+#else
+                    LLMsg::Out() << "rm " << installArgs[0] << std::endl;
+#endif
                 }
                 break;
             }
