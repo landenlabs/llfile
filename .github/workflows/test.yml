@@ -58,7 +58,8 @@ jobs:
       - name: Build (direct, as on Linux) and unit tests
         run: csh -f ./build.csh test
 
-      # llfile's exit code is a count (files found, etc.), so only a crash (>= 128) fails.
+      # llfile's exit code is a count (files found, etc.), so only a crash (>= 128) fails;
+      # keep each run's count well under 128.
       - name: Smoke run
         shell: bash {0}
         run: |
@@ -67,6 +68,6 @@ jobs:
           run() { "$exe" "$@"; rc=$?; echo "[exit $rc] llfile $*"; [ $rc -lt 128 ] || fail=1; }
           run '-?'
           run -xd -r llfile/platform
-          run -xf '*.h'
+          run -xf 'llfile/platform/*.h'     # keep counts small: the exit code is the file count
           run -xx -S README.md
           exit $fail

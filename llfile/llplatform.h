@@ -26,6 +26,7 @@
   #define HAVE_WIN
   #define byte win_byte_override  // <windows.h> byte clashes with std::byte in C++17
   #include <windows.h>
+  #include <io.h>         // _mktemp_s (LLMakeTempName)
   #undef byte
 
   using LLFindData = WIN32_FIND_DATA;
