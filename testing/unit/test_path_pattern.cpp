@@ -27,9 +27,9 @@ TEST_SUITE("LLPath")
     {
         char buf[64];
         CHECK(std::string(LLPath::JoinBuf(buf, sizeof(buf), "a", "b")) == NP("a/b"));
-        char small[4];
-        LLPath::JoinBuf(small, sizeof(small), "abc", "def");
-        CHECK(std::string(small) == NP("abc"));
+        char tiny[4];   // not "small": <windows.h> defines small as char
+        LLPath::JoinBuf(tiny, sizeof(tiny), "abc", "def");
+        CHECK(std::string(tiny) == NP("abc"));
     }
 
     TEST_CASE("GetDirectory keeps the drive and the last separator")
