@@ -32,6 +32,20 @@ jobs:
           name: golden-actual
           path: golden-actual
 
+  # Phase 1 leftover: doctest unit tests (testing/unit). Separate job so the golden run is untouched.
+  unit-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: microsoft/setup-msbuild@v3
+
+      - name: Build unit tests
+        run: msbuild llfile-ms\llfile-tests.vcxproj /m /p:Configuration=Release /p:Platform=x64 /p:PlatformToolset=v143
+
+      - name: Run unit tests
+        run: llfile-ms\Bin\x64\Release\llfile-tests.exe
+
   # Phase 7: macOS build and smoke run. Golden tests for macOS come in Phase 7c.
   build-macos:
     runs-on: macos-latest
@@ -41,8 +55,8 @@ jobs:
       - name: Build (Xcode)
         run: xcodebuild -project llfile.xcodeproj -scheme llfile -configuration Release -derivedDataPath DerivedData build
 
-      - name: Build (direct, as on Linux)
-        run: csh -f ./build.csh direct
+      - name: Build (direct, as on Linux) and unit tests
+        run: csh -f ./build.csh test
 
       # llfile's exit code is a count (files found, etc.), so only a crash (>= 128) fails.
       - name: Smoke run

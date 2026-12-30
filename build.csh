@@ -2,11 +2,13 @@
 #
 # Build llfile on macOS / Linux.
 #
-#   build.csh [release|debug] [direct] [clean]
+#   build.csh [release|debug] [direct] [clean] [test]
 #
 #   macOS default : xcodebuild -project llfile.xcodeproj  -> DerivedData/Build/Products/<Config>/llfile
 #   direct (or Linux): compile with c++ directly          -> build/<config>/llfile
 #   clean         : remove build output first
+#   test          : direct build, then build and run the doctest unit tests (testing/unit)
+#                   -> build/<config>/llfile-tests   (extra doctest args: setenv LLTEST_ARGS "...")
 #
 # Windows builds use build.bat / llfile-ms/llfile.sln.
 
@@ -14,6 +16,7 @@ set app=llfile
 set config=release
 set direct=0
 set clean=0
+set test=0
 
 foreach arg ($argv)
     switch ($arg)
@@ -29,9 +32,13 @@ foreach arg ($argv)
     case clean:
         set clean=1
         breaksw
+    case test:
+        set test=1
+        set direct=1
+        breaksw
     default:
         echo "Unknown option: $arg"
-        echo "Usage: build.csh [release|debug] [direct] [clean]"
+        echo "Usage: build.csh [release|debug] [direct] [clean] [test]"
         exit 1
     endsw
 end
@@ -130,3 +137,31 @@ if ($status != 0) then
     exit 1
 endif
 echo "---- Program ${root}/${out}/${app}"
+
+if ($test == 0) exit 0
+
+# ---- Unit tests: every llfile object except llfile.cpp (main), plus testing/unit/*.cpp.
+echo "---- Unit tests ($config)"
+mkdir -p ${obj}/unit
+set tobjs=()
+foreach o ($objs)
+    if ("$o" != "${obj}/llfile_llfile.cpp.o") set tobjs=($tobjs $o)
+end
+foreach f (testing/unit/*.cpp)
+    set o=${obj}/unit/`basename $f`.o
+    $CXX -std=c++20 $opt $warn -Illfile -Illfile/platform -Itesting/unit -c $f -o $o
+    if ($status != 0) set failed=1
+    set tobjs=($tobjs $o)
+end
+if ($failed == 1) then
+    echo "---- Unit test compile failed"
+    exit 1
+endif
+$CXX -o ${out}/${app}-tests $tobjs ${obj}/minilzo.o $ziplib -lpthread
+if ($status != 0) then
+    echo "---- Unit test link failed"
+    exit 1
+endif
+if ($?LLTEST_ARGS == 0) setenv LLTEST_ARGS ""
+${out}/${app}-tests $LLTEST_ARGS
+exit $status

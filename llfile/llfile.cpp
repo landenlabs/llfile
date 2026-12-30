@@ -289,7 +289,7 @@ int main(int argc, const char* argv[])
     const char* pCmdEnd  = pCmdOpts + sMaxCmdOpts- 1;
     ClearMemory(cmdOpts, sizeof(cmdOpts));
 
-#ifdef _DEBUG
+#if defined(_DEBUG) && defined(HAVE_WIN)
         // Enable Microsoft built-in memory debugger
         _CrtSetReportMode( _CRT_WARN, _CRTDBG_MODE_FILE );
         _CrtSetReportFile( _CRT_WARN, _CRTDBG_FILE_STDOUT );
@@ -509,7 +509,7 @@ int main(int argc, const char* argv[])
             << std::endl;
     }
 
-#ifdef _DEBUG
+#if defined(_DEBUG) && defined(HAVE_WIN)
     _CrtCheckMemory();
 #endif
 

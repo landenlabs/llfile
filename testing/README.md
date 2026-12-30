@@ -89,3 +89,27 @@ display/tests, size ops, regex, depth, input lists, stdin, redirect/tee, attribu
 where, cmp, grep and replace (inline, backup, regex groups, match file), printf, copy, move, del,
 exec, info, size (smoke). Not covered: `-W` watch, install/uninstall, recycle bin, delete-on-reboot,
 interactive prompts, anything needing admin.
+
+## Unit tests (`testing/unit`, doctest)
+
+The golden cases above test the program from outside. The unit tests call the helpers directly:
+`LLPath`, `PatternMatch`/`WildCompare`, llstring, `LLSup` parsing (size, time, list, attributes,
+numbers), the `#`/`*` destination rename tokens, and, in a temp directory, `LLFs`, `LLFile`,
+`LLDirIter`, `DirectoryScan` file ids, `MemMapFile`, `CreateDirectories`, `RemoveFile` and
+`SetFileModTime`. They are built from every llfile source except `llfile.cpp` (which has `main`),
+and `doctest.h` 2.4.11 is vendored.
+
+| Platform | Build and run |
+|---|---|
+| macOS / Linux | `./build.csh test` (or `./build.csh debug test`) → `build/<config>/llfile-tests` |
+| Windows | `msbuild llfile-ms\llfile-tests.vcxproj /p:Configuration=Release /p:Platform=x64`, then `llfile-ms\Bin\x64\Release\llfile-tests.exe` |
+
+`llfile-tests.vcxproj` is not in `llfile.sln`, so it can't break the main build; keep its source
+list in sync with `llfile.vcxproj`. Pass doctest options such as `-tc="*Pattern*"` or `-s` to the
+exe (on Unix: `setenv LLTEST_ARGS "-s"`).
+
+The tests record current behavior. A known bug gets a test that states the correct behavior,
+marked `* doctest::may_fail()`; it reports as an error but doesn't fail the run. Fix the bug and
+remove the marker. Open ones: `IsSameFile` is true for two missing files, `CreateDirectories`
+returns false after creating a single directory, and `#c` doesn't capitalize a name that has a
+directory in front.
